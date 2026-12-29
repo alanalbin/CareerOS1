@@ -46,7 +46,7 @@ export default function DashboardLayout({
     const saved = localStorage.getItem(SIDEBAR_WIDTH_KEY);
     return saved ? parseInt(saved, 10) : DEFAULT_WIDTH;
   });
-  const { loading, user } = useAuth();
+  const { loading } = useAuth();
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_WIDTH_KEY, sidebarWidth.toString());
@@ -54,46 +54,6 @@ export default function DashboardLayout({
 
   if (loading) {
     return <DashboardLayoutSkeleton />
-  }
-
-  if (!user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f8f5] p-4 text-[#14221f]">
-        <div className="flex max-w-md w-full flex-col items-center gap-6 rounded-2xl border border-[#dce7e1] bg-white p-8 shadow-xl text-center">
-          <img src="/logo.svg" alt="Career OS" className="h-14 w-auto object-contain" />
-          <div className="space-y-2">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#14221f]">
-              Career OS Authentication
-            </h1>
-            <p className="text-sm text-[#71817b]">
-              Access to this workspace requires verified credentials. Choose your role to sign in.
-            </p>
-          </div>
-          <div className="w-full space-y-2.5 pt-2">
-            <Button
-              asChild
-              className="w-full bg-[#135f52] font-semibold text-white hover:bg-[#0d5146]"
-            >
-              <a href="/login/student">Sign in as Student</a>
-            </Button>
-            <div className="grid grid-cols-2 gap-2">
-              <Button asChild variant="outline" className="border-[#cbdad3] text-xs font-semibold">
-                <a href="/login/college">College Portal</a>
-              </Button>
-              <Button asChild variant="outline" className="border-[#cbdad3] text-xs font-semibold">
-                <a href="/login/recruiter">Recruiter Portal</a>
-              </Button>
-            </div>
-          </div>
-          <div className="border-t border-[#edf2ef] pt-4 text-xs text-[#71817b]">
-            New to Career OS?{" "}
-            <a href="/register/student" className="font-semibold text-[#135f52] hover:underline">
-              Register here
-            </a>
-          </div>
-        </div>
-      </div>
-    );
   }
 
   return (

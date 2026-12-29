@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { useAuth, setPersistedUser } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
 import {
@@ -96,7 +95,6 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 export default function Platform({ role }: { role: Role }) {
   const [active, setActive] = useState<string>(navByRole[role][0].id);
   const [mobileNav, setMobileNav] = useState(false);
-  const { isAuthenticated, user, profile, logout } = useAuth();
   const utils = trpc.useUtils();
 
   const title =
@@ -112,13 +110,6 @@ export default function Platform({ role }: { role: Role }) {
       : role === "college"
       ? "Institutional placement readiness and departmental capability tracking."
       : "Find verified candidate capabilities with deterministic consent controls.";
-
-  const userFirst = user?.firstName?.trim() || "";
-  const userLast = user?.lastName?.trim() || "";
-  const userInitials = user
-    ? (`${userFirst.charAt(0)}${userLast.charAt(0)}`.toUpperCase() || userFirst.slice(0, 2).toUpperCase() || "CO")
-    : "CO";
-  const userFullName = user ? ([userFirst, userLast].filter(Boolean).join(" ") || user.email || "Career OS User") : "Guest User";
 
   return (
     <div className="flex min-h-screen bg-[#f7f8f5] text-[#14221f]">
@@ -186,41 +177,18 @@ export default function Platform({ role }: { role: Role }) {
 
           {/* User Profile Footer */}
           <div className="mt-auto border-t border-[#dce7e1] px-2 pt-4">
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
-                  {userInitials}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-[#14221f]">{userFullName}</p>
-                  <p className="text-[11px] capitalize text-[#81908a]">
-                    {(user.role || "STUDENT").replace("_", " ").toLowerCase()}
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    logout();
-                    toast.success("Logged out successfully");
-                  }}
-                  className="rounded-md p-1.5 text-[#87958f] hover:bg-white hover:text-[#a33f3f]"
-                  aria-label="Log out"
-                  title="Log out"
-                >
-                  <LogOut size={16} />
-                </button>
-              </div>
-            ) : (
-              <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center">
-                <p className="text-xs text-[#62776e]">Signed out</p>
-                <Button
-                  asChild
-                  size="sm"
-                  className="mt-2.5 w-full bg-[#135f52] text-xs font-semibold text-white hover:bg-[#0d5146]"
-                >
-                  <a href={`/login/${role}`}>Sign in to {role}</a>
-                </Button>
-              </div>
-            )}
+            <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center">
+              <p className="text-xs font-medium text-[#31574d]">Open Workspace</p>
+              <p className="mt-0.5 text-[11px] text-[#7a8983]">No account connected</p>
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="mt-2.5 w-full border-[#cbdad3] text-xs font-semibold text-[#135f52] hover:bg-[#f2f6f3]"
+              >
+                <Link href="/">Back to Home</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </aside>
@@ -244,62 +212,21 @@ export default function Platform({ role }: { role: Role }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {!isAuthenticated && (
-              <Button
-                asChild
-                size="sm"
-                className="bg-[#135f52] text-xs text-white hover:bg-[#0d5146]"
-              >
-                <a href={`/login/${role}`}>Sign In</a>
-              </Button>
-            )}
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-[#cbdad3] text-xs font-semibold text-[#31574d] hover:bg-white"
+            >
+              <Link href="/">Home</Link>
+            </Button>
           </div>
         </header>
 
         <main className="flex-1 px-5 py-7 lg:px-8 lg:py-9">
-          {isAuthenticated && user && (
-            (role === "student" && user.role !== "STUDENT") ||
-            (role === "college" && user.role !== "COLLEGE_ADMIN") ||
-            (role === "recruiter" && user.role !== "RECRUITER")
-          ) ? (
-            <div className="mx-auto max-w-lg rounded-2xl border border-[#dce7e1] bg-white p-8 text-center panel-shadow my-12">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-[#fff4dc] text-[#8b671f] mx-auto mb-4">
-                <AlertCircle size={26} />
-              </div>
-              <h2 className="font-display text-2xl font-bold text-[#14221f]">Role Access Limitation</h2>
-              <p className="mt-2 text-sm text-[#71817b]">
-                You are currently signed in as a <strong>{user.role.replace("_", " ").toLowerCase()}</strong>. You do not have permission to access the <strong>{role}</strong> portal.
-              </p>
-              <div className="mt-6 flex flex-col gap-2.5">
-                <Button asChild className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146]">
-                  <a href={`/login/${role}`}>
-                    Sign In as {role === "student" ? "Student" : role === "college" ? "College Admin" : "Recruiter"}
-                  </a>
-                </Button>
-                <Button asChild variant="outline" className="border-[#cbdad3] text-xs font-semibold">
-                  <a href={user.role === "STUDENT" ? "/student" : user.role === "COLLEGE_ADMIN" ? "/college" : "/recruiter"}>
-                    Return to Your Workspace ({user.role.replace("_", " ")})
-                  </a>
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    logout();
-                    toast.success("Signed out successfully");
-                  }}
-                  className="text-xs text-[#71817b] hover:text-[#a33f3f]"
-                >
-                  Sign Out of Current Account
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {role === "student" && <StudentWorkspace active={active} />}
-              {role === "college" && <CollegeWorkspace active={active} />}
-              {role === "recruiter" && <RecruiterWorkspace active={active} />}
-            </>
-          )}
+          {role === "student" && <StudentWorkspace active={active} />}
+          {role === "college" && <CollegeWorkspace active={active} />}
+          {role === "recruiter" && <RecruiterWorkspace active={active} />}
         </main>
       </div>
     </div>
@@ -310,10 +237,7 @@ export default function Platform({ role }: { role: Role }) {
 /* STUDENT WORKSPACE                                                         */
 /* ========================================================================= */
 function StudentWorkspace({ active }: { active: string }) {
-  const { isAuthenticated, loading } = useAuth();
-  const dashboardQuery = trpc.student.getDashboardData.useQuery(undefined, {
-    enabled: isAuthenticated,
-  });
+  const dashboardQuery = trpc.student.getDashboardData.useQuery();
   const recalculateMutation = trpc.student.recalculateReadiness.useMutation({
     onSuccess: (res) => {
       toast.success(`Career Readiness Score updated to ${res.breakdown.overallScore}/100`);
@@ -324,50 +248,6 @@ function StudentWorkspace({ active }: { active: string }) {
   const data = dashboardQuery.data;
   const profile = data?.profile;
   const score = profile?.employabilityScore ?? 0;
-
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="animate-spin text-[#135f52]" size={32} />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#dce7e1] bg-white p-10 text-center panel-shadow">
-        <Target size={36} className="mx-auto text-[#135f52]" />
-        <h2 className="font-display mt-4 text-2xl font-bold">Student Career Readiness Workspace</h2>
-        <p className="mt-2 text-sm text-[#62776e]">
-          Sign in with your student account to manage your evidence library, track your Career Readiness Score, and control recruiter discovery.
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Button
-            onClick={() => {
-              setPersistedUser({
-                id: 1,
-                firstName: "Alex",
-                lastName: "Vance",
-                email: "student@university.edu",
-                role: "STUDENT",
-              }, "careeros_jwt_token_sample");
-              toast.success("Welcome, Alex Vance!");
-            }}
-            className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146] text-xs px-5 py-2.5 shadow-sm"
-          >
-            <Sparkles size={14} className="mr-1.5" /> Instant Access (Demo Student)
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="border-[#cbdad3] text-xs font-semibold text-[#14221f]"
-          >
-            <a href="/login/student">Sign In with Credentials <ArrowRight className="ml-1.5" size={14} /></a>
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   if (dashboardQuery.isLoading) {
     return (
@@ -1146,11 +1026,10 @@ function StudentPassportView({ data, refetch }: { data: any; refetch: () => void
 /* COLLEGE WORKSPACE                                                         */
 /* ========================================================================= */
 function CollegeWorkspace({ active }: { active: string }) {
-  const { isAuthenticated } = useAuth();
-  const overviewQuery = trpc.college.getOverview.useQuery(undefined, { enabled: isAuthenticated });
-  const pendingQuery = trpc.college.getPendingEvidence.useQuery(undefined, { enabled: isAuthenticated });
-  const studentsQuery = trpc.college.getStudents.useQuery(undefined, { enabled: isAuthenticated });
-  const heatmapQuery = trpc.college.getSkillHeatmap.useQuery(undefined, { enabled: isAuthenticated });
+  const overviewQuery = trpc.college.getOverview.useQuery();
+  const pendingQuery = trpc.college.getPendingEvidence.useQuery();
+  const studentsQuery = trpc.college.getStudents.useQuery();
+  const heatmapQuery = trpc.college.getSkillHeatmap.useQuery();
 
   const reviewMutation = trpc.college.reviewEvidence.useMutation({
     onSuccess: () => {
@@ -1159,42 +1038,6 @@ function CollegeWorkspace({ active }: { active: string }) {
       overviewQuery.refetch();
     },
   });
-
-  if (!isAuthenticated) {
-    return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#dce7e1] bg-white p-10 text-center panel-shadow">
-        <Building2Icon />
-        <h2 className="font-display mt-4 text-2xl font-bold">College Placement Intelligence</h2>
-        <p className="mt-2 text-sm text-[#62776e]">
-          Sign in with your institutional administrator account to review student evidence, monitor departmental readiness, and export placement reports.
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Button
-            onClick={() => {
-              setPersistedUser({
-                id: 2,
-                firstName: "Dean",
-                lastName: "Reynolds",
-                email: "admin@college.edu",
-                role: "COLLEGE_ADMIN",
-              }, "careeros_jwt_token_sample");
-              toast.success("Welcome, Administrator!");
-            }}
-            className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146] text-xs px-5 py-2.5 shadow-sm"
-          >
-            <Sparkles size={14} className="mr-1.5" /> Instant Access (Demo Admin)
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="border-[#cbdad3] text-xs font-semibold text-[#14221f]"
-          >
-            <a href="/login/college">Sign In as Administrator <ArrowRight className="ml-1.5 inline" size={14} /></a>
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   const overview = overviewQuery.data;
 
@@ -1428,16 +1271,15 @@ function Building2Icon() {
 /* RECRUITER WORKSPACE                                                       */
 /* ========================================================================= */
 function RecruiterWorkspace({ active }: { active: string }) {
-  const { isAuthenticated } = useAuth();
-  const overviewQuery = trpc.recruiter.getOverview.useQuery(undefined, { enabled: isAuthenticated });
-  const jobsQuery = trpc.recruiter.getJobs.useQuery(undefined, { enabled: isAuthenticated });
-  const candidatesQuery = trpc.recruiter.searchCandidates.useQuery(undefined, { enabled: isAuthenticated });
+  const overviewQuery = trpc.recruiter.getOverview.useQuery();
+  const jobsQuery = trpc.recruiter.getJobs.useQuery();
+  const candidatesQuery = trpc.recruiter.searchCandidates.useQuery();
 
   const [jobModalOpen, setJobModalOpen] = useState(false);
   const [jobTitle, setJobTitle] = useState("");
   const [jobDesc, setJobDesc] = useState("");
-  const [jobLocation, setJobLocation] = useState("Bengaluru · Hybrid");
-  const [jobSkills, setJobSkills] = useState("React, TypeScript, Node.js");
+  const [jobLocation, setJobLocation] = useState("");
+  const [jobSkills, setJobSkills] = useState("");
   const [minReadiness, setMinReadiness] = useState(65);
 
   const [shortlist, setShortlist] = useState<number[]>([]);
@@ -1462,44 +1304,6 @@ function RecruiterWorkspace({ active }: { active: string }) {
       minReadiness,
     });
   };
-
-  if (!isAuthenticated) {
-    return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[#dce7e1] bg-white p-10 text-center panel-shadow">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
-          <BriefcaseBusiness size={24} />
-        </span>
-        <h2 className="font-display mt-4 text-2xl font-bold">Recruiter Talent Discovery</h2>
-        <p className="mt-2 text-sm text-[#62776e]">
-          Sign in to define job requirements, search candidates who have granted recruiter discovery consent, and inspect verified evidence.
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Button
-            onClick={() => {
-              setPersistedUser({
-                id: 3,
-                firstName: "Sarah",
-                lastName: "Chen",
-                email: "recruiter@company.com",
-                role: "RECRUITER",
-              }, "careeros_jwt_token_sample");
-              toast.success("Welcome, Recruiter!");
-            }}
-            className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146] text-xs px-5 py-2.5 shadow-sm"
-          >
-            <Sparkles size={14} className="mr-1.5" /> Instant Access (Demo Recruiter)
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="border-[#cbdad3] text-xs font-semibold text-[#14221f]"
-          >
-            <a href="/login/recruiter">Sign In as Recruiter <ArrowRight className="ml-1.5 inline" size={14} /></a>
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   const overview = overviewQuery.data;
 

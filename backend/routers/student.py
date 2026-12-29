@@ -179,40 +179,7 @@ def analyze_github():
 @router.post("/getDashboardData")
 def get_dashboard_data():
     gh = current_session.get("github_profile")
-    user = current_session.get("user") or {
-        "id": 1,
-        "firstName": "Alex",
-        "lastName": "Vance",
-        "email": "student@university.edu",
-        "role": "STUDENT",
-    }
-
-    first_name = user.get("firstName", "Alex")
-    last_name = user.get("lastName", "Vance")
-    full_name = f"{first_name} {last_name}"
-
-    profile_data = {
-        "id": 1,
-        "name": full_name,
-        "targetRole": "Full-Stack Software Engineer",
-        "department": "Computer Science & Engineering",
-        "employabilityScore": 88,
-        "placementReadiness": 85,
-        "verifiedEvidence": 4,
-        "totalEvidence": 4,
-        "profileCompletion": 92,
-        "recruiterVisibility": "CONSENTED",
-        "collegeName": "Riverview Institute of Technology",
-        "cgpa": 3.86,
-    }
-
-    assessment_data = {
-        "overallScore": 88,
-        "technicalScore": 88,
-        "evidenceStrengthScore": 85,
-        "problemSolvingScore": 82,
-        "academicScore": 92,
-    }
+    user = current_session.get("user")
 
     evidence_items = []
     if gh:
@@ -222,99 +189,83 @@ def get_dashboard_data():
             "type": "PROJECT",
             "source": "GitHub Public REST API",
             "verificationStatus": "VERIFIED",
-            "verifiedAt": gh.get("connectedAt", "2026-09-20"),
+            "verifiedAt": gh.get("connectedAt"),
             "url": gh.get("profileUrl") or f"https://github.com/{gh.get('username')}",
-            "scoreContribution": 28,
+            "scoreContribution": 0,
         })
-    evidence_items.extend([
-        {
-            "id": 2,
-            "title": "Official Academic Transcript - Semesters 1-6",
-            "type": "CERTIFICATE",
-            "source": "College Registrar",
-            "verificationStatus": "VERIFIED",
-            "verifiedAt": "2026-09-15",
-            "url": "#",
-            "scoreContribution": 25,
-        },
-        {
-            "id": 3,
-            "title": "AWS Certified Cloud Practitioner Certificate",
-            "type": "CERTIFICATE",
-            "source": "PaddleOCR Verified",
-            "verificationStatus": "VERIFIED",
-            "verifiedAt": "2026-09-12",
-            "url": "#",
-            "scoreContribution": 18,
-        },
-        {
-            "id": 4,
-            "title": "Systems Architecture Internship & Microservices",
-            "type": "INTERNSHIP",
-            "source": "Northstar Cloud Labs",
-            "verificationStatus": "VERIFIED",
-            "verifiedAt": "2026-09-10",
-            "url": "#",
-            "scoreContribution": 17,
-        },
-    ]
 
-    recommendations_data = {
-        "recommendedRoles": ["Full-Stack Software Engineer", "Systems Engineer", "Cloud Solutions Architect"],
-        "primaryRoleFitScore": 88,
-        "missingSkills": ["Kubernetes", "GraphQL", "gRPC"],
-        "recommendedActions": [
-            {"title": "System design documentation", "skill": "System Design", "time": "2 hrs", "reason": "Demonstrate high-level architectural decisions"},
-            {"title": "Automated test coverage", "skill": "Testing", "time": "3 hrs", "reason": "Increase unit test coverage in GitHub repositories"},
-            {"title": "API telemetry & observability", "skill": "DevOps", "time": "1.5 hrs", "reason": "Add OpenTelemetry or structured logs to backend microservices"},
-        ],
-        "learningPriorities": ["Distributed Consensus", "Microservices at Scale", "Advanced TypeScript"],
-        "readinessSummary": f"{full_name} has demonstrated high technical competency with verified git repositories and strong academic foundations.",
+    top_skills = gh.get("data", {}).get("topLanguages", []) if gh else []
+
+    profile_data = {
+        "id": 0,
+        "name": (f"{user.get('firstName', '')} {user.get('lastName', '')}".strip() if user else (gh.get("data", {}).get("name", "") if gh else "")),
+        "targetRole": "",
+        "department": "",
+        "employabilityScore": 0,
+        "placementReadiness": 0,
+        "verifiedEvidence": len(evidence_items),
+        "totalEvidence": len(evidence_items),
+        "profileCompletion": 0,
+        "recruiterVisibility": "PRIVATE",
+        "collegeName": "",
+        "cgpa": None,
     }
 
     return {
-        "score": 88,
+        "score": 0,
         "user": user,
         "profile": profile_data,
-        "assessment": assessment_data,
+        "assessment": {
+            "overallScore": 0,
+            "technicalScore": 0,
+            "evidenceStrengthScore": 0,
+            "problemSolvingScore": 0,
+            "academicScore": 0,
+        },
         "evidence": evidence_items,
-        "recommendations": recommendations_data,
-        "skills": ["TypeScript", "React", "Python", "FastAPI", "PostgreSQL", "Docker", "Git", "System Design"],
+        "recommendations": {
+            "recommendedRoles": [],
+            "primaryRoleFitScore": 0,
+            "missingSkills": [],
+            "recommendedActions": [],
+            "learningPriorities": [],
+            "readinessSummary": "",
+        },
+        "skills": top_skills,
         "student": {
-            "department": "Computer Science & Engineering",
-            "cgpa": 3.86,
-            "targetRole": "Full-Stack Software Engineer",
-            "recruiterVisibility": "CONSENTED",
-            "collegeName": "Riverview Institute of Technology",
+            "department": "",
+            "cgpa": None,
+            "targetRole": "",
+            "recruiterVisibility": "PRIVATE",
+            "collegeName": "",
         },
         "pillars": {
-            "academic": {"score": 92, "weight": 25, "verified": True},
-            "projects": {"score": 89, "weight": 30, "verified": True},
-            "evidence": {"score": 85, "weight": 25, "verified": True},
-            "skills": {"score": 84, "weight": 20, "verified": True},
+            "academic": {"score": 0, "weight": 25, "verified": False},
+            "projects": {"score": 0, "weight": 30, "verified": bool(gh)},
+            "evidence": {"score": 0, "weight": 25, "verified": False},
+            "skills": {"score": 0, "weight": 20, "verified": False},
         },
         "evidenceList": evidence_items,
-        "recentActivities": [
-            {"action": "GitHub Repositories Audited", "timestamp": "Just now", "icon": "Github"},
-            {"action": "AI Resume Generated from Codebase", "timestamp": "2 hours ago", "icon": "Sparkles"},
-            {"action": "Evidence item verified by Faculty Admin", "timestamp": "Yesterday", "icon": "ShieldCheck"},
-        ],
-        "topSkills": ["TypeScript", "React", "Python", "FastAPI", "PostgreSQL", "Docker", "Git"],
+        "recentActivities": [],
+        "topSkills": top_skills,
     }
 
 @router.post("/generateResume")
 def generate_resume():
     gh = current_session.get("github_profile")
     li = current_session.get("linkedin_profile")
-    user = current_session.get("user", {})
+    user = current_session.get("user") or {}
+
+    if not gh and not li:
+        raise HTTPException(status_code=400, detail="Connect a GitHub or LinkedIn profile first to generate a resume.")
 
     full_name = f"{user.get('firstName', '')} {user.get('lastName', '')}".strip()
     if not full_name:
-        full_name = gh.get("data", {}).get("name") if gh else "Student Scholar"
+        full_name = (gh.get("data", {}).get("name") if gh else None) or (li.get("username") if li else "Resume Draft")
 
-    email = user.get("email") or (f"{gh.get('username')}@university.edu" if gh else "student@university.edu")
-    
-    contact_parts = [email]
+    contact_parts = []
+    if user.get("email"):
+        contact_parts.append(user["email"])
     if gh:
         contact_parts.append(f"[github.com/{gh.get('username')}]({gh.get('profileUrl')})")
     if li:
@@ -324,36 +275,25 @@ def generate_resume():
     repos = gh.get("data", {}).get("repos", []) if gh else []
     projects_md = ""
     if repos:
-        projects_md = "\n### Featured Projects (Verified from GitHub)\n"
-        for r in repos[:4]:
-            lang = r.get("language") or "Codebase"
+        projects_md = "\n### GitHub Projects\n"
+        for r in repos[:6]:
+            lang = r.get("language") or "Code"
             stars = r.get("stargazers_count", 0)
             forks = r.get("forks_count", 0)
-            projects_md += f"#### **{r.get('name')}** | *{lang}*\n- {r.get('description') or 'Open-source software project with verified repository commits.'}\n- [View on GitHub]({r.get('html_url')}) (⭐ {stars} stars | 🍴 {forks} forks)\n\n"
+            projects_md += f"#### **{r.get('name')}** | *{lang}*\n- {r.get('description') or 'No description provided.'}\n- [View on GitHub]({r.get('html_url')}) ({stars} stars | {forks} forks)\n\n"
 
-    langs = ", ".join(gh.get("data", {}).get("topLanguages", [])) if gh else "TypeScript, Python, SQL"
-    skills = ", ".join(li.get("data", {}).get("skills", [])) if li else "System Design, Full-Stack Architecture, Docker, Git"
+    langs = ", ".join(gh.get("data", {}).get("topLanguages", [])) if gh else "Not detected yet"
+    skills = ", ".join(li.get("data", {}).get("skills", [])) if li else "Not provided yet"
 
     markdown = f"""# {full_name}
-**Software Engineer & CS Scholar**  
-*Contact:* {contact_line}
+{contact_line}
 
 ---
 
-### Professional Summary
-Passionate and evidence-backed Software Engineer with verified repository commits and authenticated university records. Demonstrates end-to-end competency across distributed computing, backend microservices, and modern user interfaces.
-
----
-
-### Verified Technical Skills
-- **Languages:** {langs}
-- **Competencies:** {skills}
-
----
+### Detected Technical Skills
+- **GitHub Languages:** {langs}
+- **LinkedIn Skills:** {skills}
 {projects_md}
-### Education
-**B.S. in Computer Science & Engineering**  
-*Riverview Institute of Technology* | CGPA: 3.86/4.0 | Expected Graduation: May 2026
 """
 
     return {

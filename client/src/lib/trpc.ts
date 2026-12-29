@@ -62,107 +62,14 @@ function writeLocalAccounts(accounts: Record<string, any>) {
 async function handleClientFallback(endpoint: string, vars: any = {}, method: "GET" | "POST" = "GET"): Promise<any> {
   const cleanEndpoint = endpoint.replace(/^\/+/, "");
 
-  // 1. Auth Me
+  // 1. Auth Me — zero static users
   if (cleanEndpoint === "auth/me") {
-    try {
-      const rawUser = typeof window !== "undefined" ? localStorage.getItem("careeros_user") : null;
-      if (rawUser) {
-        return { user: JSON.parse(rawUser), profile: null };
-      }
-    } catch {}
     return { user: null, profile: null };
   }
 
-  // 2a. Auth Register
-  if (cleanEndpoint === "auth/register") {
-    const email = (vars?.email || "").trim().toLowerCase();
-    const password = vars?.password || "";
-    if (!email) {
-      throw new Error("Please enter a valid email address.");
-    }
-    if (password.length < 8) {
-      throw new Error("Password must be at least 8 characters long.");
-    }
-
-    const role = normalizeRole(vars?.role);
-    const explicitFullName =
-      [vars?.firstName, vars?.lastName].filter(Boolean).join(" ").trim() ||
-      vars?.fullName ||
-      vars?.contactPerson ||
-      vars?.recruiterName ||
-      vars?.collegeName ||
-      "";
-    const { firstName, lastName } = splitFullName(explicitFullName, email);
-
-    const user = {
-      id: Date.now(),
-      email,
-      firstName,
-      lastName,
-      role,
-      institutionName: vars?.institutionName || vars?.collegeName || undefined,
-      companyName: vars?.companyName || vars?.company || undefined,
-      department: vars?.department || vars?.course || undefined,
-      targetRole: vars?.targetRole || undefined,
-    };
-
-    const accounts = readLocalAccounts();
-    const passwordHash = await digestPassword(password);
-    accounts[email] = { user, passwordHash };
-    writeLocalAccounts(accounts);
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem("careeros_user", JSON.stringify(user));
-      localStorage.setItem("careeros_token", "careeros_session_local");
-    }
-    return { token: "careeros_session_local", user, status: "success" };
-  }
-
-  // 2b. Auth Login
-  if (cleanEndpoint === "auth/login") {
-    const identifier = (vars?.identifier || vars?.email || "").trim();
-    const password = vars?.password || "";
-    if (!identifier) {
-      throw new Error("Please enter your email address or ID.");
-    }
-    if (!password) {
-      throw new Error("Please enter your password.");
-    }
-
-    const emailKey = identifier.toLowerCase();
-    const accounts = readLocalAccounts();
-    const existing = accounts[emailKey];
-
-    if (existing) {
-      const providedHash = await digestPassword(password);
-      if (existing.passwordHash && existing.passwordHash !== providedHash) {
-        throw new Error("Incorrect password for this account. Please try again.");
-      }
-      const user = {
-        ...existing.user,
-        role: vars?.role ? normalizeRole(vars.role) : existing.user.role,
-      };
-      if (typeof window !== "undefined") {
-        localStorage.setItem("careeros_user", JSON.stringify(user));
-        localStorage.setItem("careeros_token", "careeros_session_local");
-      }
-      return { token: "careeros_session_local", user, status: "success" };
-    }
-
-    const role = normalizeRole(vars?.role);
-    const { firstName, lastName } = splitFullName("", identifier);
-    const user = {
-      id: 1,
-      email: identifier,
-      firstName,
-      lastName,
-      role,
-    };
-    if (typeof window !== "undefined") {
-      localStorage.setItem("careeros_user", JSON.stringify(user));
-      localStorage.setItem("careeros_token", "careeros_session_local");
-    }
-    return { token: "careeros_session_local", user, status: "success" };
+  // 2. Auth disabled while new auth system is designed
+  if (cleanEndpoint === "auth/register" || cleanEndpoint === "auth/login" || cleanEndpoint === "auth/requestPasswordReset") {
+    throw new Error("Authentication is currently disabled while we set up a new login system.");
   }
 
   // 3. Auth Logout
@@ -172,19 +79,9 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
       localStorage.removeItem("careeros_token");
       localStorage.removeItem("careeros_github");
       localStorage.removeItem("careeros_linkedin");
+      localStorage.removeItem(ACCOUNTS_KEY);
     }
     return { status: "success" };
-  }
-
-  // 3b. Password Reset
-  if (cleanEndpoint === "auth/requestPasswordReset") {
-    const email = (vars?.email || "").trim();
-    if (!email) {
-      throw new Error("Please enter your registered email address.");
-    }
-    return {
-      message: `If an account exists for ${email}, password reset instructions will be sent once the email service is configured.`,
-    };
   }
 
   // 4. GitHub Auth & Connect
@@ -417,152 +314,93 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     return { success: true, message: "GitHub account disconnected." };
   }
 
-  // 8. Student Dashboard Data
+  // 8. Student Dashboard Data (zero static mock users or fake records)
   if (cleanEndpoint === "student/getDashboardData") {
-    let user: any = null;
     let gh: any = null;
     try {
-      const rawUser = typeof window !== "undefined" ? localStorage.getItem("careeros_user") : null;
-      if (rawUser) user = JSON.parse(rawUser);
       const rawGh = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
       if (rawGh) gh = JSON.parse(rawGh);
     } catch {}
 
-    const firstName = user?.firstName || "Alex";
-    const lastName = user?.lastName || "Vance";
-    const fullName = `${firstName} ${lastName}`;
+    const evidenceItems: any[] = gh
+      ? [{
+          id: 1,
+          title: `GitHub Repository Portfolio (@${gh.username})`,
+          type: "PROJECT",
+          source: "GitHub Public REST API",
+          verificationStatus: "VERIFIED",
+          verifiedAt: gh.connectedAt || new Date().toISOString(),
+          url: gh.profileUrl || `https://github.com/${gh.username}`,
+          scoreContribution: 0,
+        }]
+      : [];
 
-    const profileData = {
-      id: 1,
-      name: fullName,
-      targetRole: "Full-Stack Software Engineer",
-      department: "Computer Science & Engineering",
-      employabilityScore: 88,
-      placementReadiness: 85,
-      verifiedEvidence: 4,
-      totalEvidence: 4,
-      profileCompletion: 92,
-      recruiterVisibility: "CONSENTED",
-      collegeName: "Riverview Institute of Technology",
-      cgpa: 3.86,
-    };
-
-    const assessmentData = {
-      overallScore: 88,
-      technicalScore: 88,
-      evidenceStrengthScore: 85,
-      problemSolvingScore: 82,
-      academicScore: 92,
-    };
-
-    const evidenceItems = [
-      ...(gh ? [{
-        id: 1,
-        title: `GitHub Repository Portfolio (@${gh.username})`,
-        type: "PROJECT",
-        source: "GitHub Public REST API",
-        verificationStatus: "VERIFIED",
-        verifiedAt: gh.connectedAt || "2026-09-20",
-        url: gh.profileUrl || `https://github.com/${gh.username}`,
-        scoreContribution: 28,
-      }] : []),
-      {
-        id: 2,
-        title: "Official Academic Transcript - Semesters 1-6",
-        type: "CERTIFICATE",
-        source: "College Registrar",
-        verificationStatus: "VERIFIED",
-        verifiedAt: "2026-09-15",
-        url: "#",
-        scoreContribution: 25,
-      },
-      {
-        id: 3,
-        title: "AWS Certified Cloud Practitioner Certificate",
-        type: "CERTIFICATE",
-        source: "PaddleOCR Verified",
-        verificationStatus: "VERIFIED",
-        verifiedAt: "2026-09-12",
-        url: "#",
-        scoreContribution: 18,
-      },
-      {
-        id: 4,
-        title: "Systems Architecture Internship & Microservices",
-        type: "INTERNSHIP",
-        source: "Northstar Cloud Labs",
-        verificationStatus: "VERIFIED",
-        verifiedAt: "2026-09-10",
-        url: "#",
-        scoreContribution: 17,
-      },
-    ];
-
-    const recommendationsData = {
-      recommendedRoles: ["Full-Stack Software Engineer", "Systems Engineer", "Cloud Solutions Architect"],
-      primaryRoleFitScore: 88,
-      missingSkills: ["Kubernetes", "GraphQL", "gRPC"],
-      recommendedActions: [
-        { title: "System design documentation", skill: "System Design", time: "2 hrs", reason: "Demonstrate high-level architectural decisions" },
-        { title: "Automated test coverage", skill: "Testing", time: "3 hrs", reason: "Increase unit test coverage in GitHub repositories" },
-        { title: "API telemetry & observability", skill: "DevOps", time: "1.5 hrs", reason: "Add OpenTelemetry or structured logs to backend microservices" },
-      ],
-      learningPriorities: ["Distributed Consensus", "Microservices at Scale", "Advanced TypeScript"],
-      readinessSummary: `${fullName} has demonstrated high technical competency with verified git repositories and strong academic foundations.`,
-    };
+    const topSkills: string[] = gh?.data?.topLanguages || [];
 
     return {
-      score: 88,
-      user: user || {
-        id: 1,
-        firstName: "Alex",
-        lastName: "Vance",
-        email: "student@university.edu",
-        role: "STUDENT",
+      score: 0,
+      user: null,
+      profile: {
+        id: 0,
+        name: gh?.data?.name || "",
+        targetRole: "",
+        department: "",
+        employabilityScore: 0,
+        placementReadiness: 0,
+        verifiedEvidence: evidenceItems.length,
+        totalEvidence: evidenceItems.length,
+        profileCompletion: 0,
+        recruiterVisibility: "PRIVATE",
+        collegeName: "",
+        cgpa: null,
       },
-      profile: profileData,
-      assessment: assessmentData,
+      assessment: {
+        overallScore: 0,
+        technicalScore: 0,
+        evidenceStrengthScore: 0,
+        problemSolvingScore: 0,
+        academicScore: 0,
+      },
       evidence: evidenceItems,
-      recommendations: recommendationsData,
-      skills: ["TypeScript", "React", "Python", "FastAPI", "PostgreSQL", "Docker", "Git", "System Design"],
+      recommendations: {
+        recommendedRoles: [],
+        primaryRoleFitScore: 0,
+        missingSkills: [],
+        recommendedActions: [],
+        learningPriorities: [],
+        readinessSummary: "",
+      },
+      skills: topSkills,
       student: {
-        department: "Computer Science & Engineering",
-        cgpa: 3.86,
-        targetRole: "Full-Stack Software Engineer",
-        recruiterVisibility: "CONSENTED",
-        collegeName: "Riverview Institute of Technology",
+        department: "",
+        cgpa: null,
+        targetRole: "",
+        recruiterVisibility: "PRIVATE",
+        collegeName: "",
       },
       pillars: {
-        academic: { score: 92, weight: 25, verified: true },
-        projects: { score: 89, weight: 30, verified: true },
-        evidence: { score: 85, weight: 25, verified: true },
-        skills: { score: 84, weight: 20, verified: true },
+        academic: { score: 0, weight: 25, verified: false },
+        projects: { score: 0, weight: 30, verified: Boolean(gh) },
+        evidence: { score: 0, weight: 25, verified: false },
+        skills: { score: 0, weight: 20, verified: false },
       },
       evidenceList: evidenceItems,
-      recentActivities: [
-        { action: "GitHub Repositories Audited", timestamp: "Just now", icon: "Github" },
-        { action: "AI Resume Generated from Codebase", timestamp: "2 hours ago", icon: "Sparkles" },
-        { action: "Evidence item verified by Faculty Admin", timestamp: "Yesterday", icon: "ShieldCheck" },
-      ],
-      topSkills: ["TypeScript", "React", "Python", "FastAPI", "PostgreSQL", "Docker", "Git"],
+      recentActivities: [],
+      topSkills,
     };
   }
 
-  // 11. Verification Matrix
+  // 11. Verification Matrix (no fabricated user values)
   if (cleanEndpoint === "verification/getMatrix") {
     let gh: any = null;
     let li: any = null;
-    let user: any = null;
     try {
       const rawGh = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
       if (rawGh) gh = JSON.parse(rawGh);
       const rawLi = typeof window !== "undefined" ? localStorage.getItem("careeros_linkedin") : null;
       if (rawLi) li = JSON.parse(rawLi);
-      const rawUser = typeof window !== "undefined" ? localStorage.getItem("careeros_user") : null;
-      if (rawUser) user = JSON.parse(rawUser);
     } catch {}
 
-    const studentName = user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() : (gh?.data?.name || "Student User");
     const ghUsername = gh?.username || null;
     const ghRepos = gh ? (gh.data?.public_repos ?? gh.data?.repos?.length ?? 0) : 0;
     const topLangs = gh?.data?.topLanguages?.length ? gh.data.topLanguages.join(", ") : null;
@@ -585,94 +423,89 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
       rows: [
         {
           field: "Full Name",
-          sources: ["Career OS", "OCR"]
-            .concat(gh ? ["GitHub"] : [])
-            .concat(li ? ["LinkedIn"] : []),
-          careerOsValue: studentName,
-          ocrValue: studentName,
-          linkedinValue: li ? studentName : "Not Connected",
+          sources: ([] as string[]).concat(gh ? ["GitHub"] : []).concat(li ? ["LinkedIn"] : []),
+          careerOsValue: "Not set",
+          ocrValue: "—",
+          linkedinValue: li ? li.username : "Not Connected",
           githubValue: gh ? (gh.data?.name || gh.username) : "Not Connected",
-          status: (gh && li) ? "VERIFIED" : (gh || li) ? "PARTIALLY_VERIFIED" : "PENDING",
+          status: (gh && li) ? "PARTIALLY_VERIFIED" : "PENDING",
         },
         {
           field: "Primary Skills",
-          sources: ["Career OS"]
-            .concat(gh ? ["GitHub"] : [])
-            .concat(li ? ["LinkedIn"] : []),
-          careerOsValue: "TypeScript, Python, React",
-          ocrValue: "TypeScript, Python, FastAPI",
+          sources: ([] as string[]).concat(gh ? ["GitHub"] : []).concat(li ? ["LinkedIn"] : []),
+          careerOsValue: "—",
+          ocrValue: "—",
           linkedinValue: liSkills || "Not Connected",
           githubValue: topLangs || "Not Connected",
-          status: (gh || li) ? "VERIFIED" : "CONSENTED",
+          status: (gh || li) ? "PARTIALLY_VERIFIED" : "PENDING",
         },
         {
           field: "Repository Count",
-          sources: ["Career OS"].concat(gh ? ["GitHub"] : []),
-          careerOsValue: gh ? `${ghRepos} Projects` : "0 Projects",
+          sources: gh ? ["GitHub"] : [],
+          careerOsValue: gh ? `${ghRepos} Projects` : "—",
           ocrValue: "—",
           linkedinValue: "—",
           githubValue: gh ? `${ghRepos} Public Repos` : "Not Connected",
-          status: gh ? "VERIFIED" : "NEEDS_REVIEW",
-        },
-        {
-          field: "Degree & Major",
-          sources: ["Career OS", "OCR", "College"],
-          careerOsValue: "B.S. Computer Science",
-          ocrValue: "B.S. Computer Science",
-          linkedinValue: li ? "B.S. Computer Science" : "Not Connected",
-          githubValue: "—",
-          status: "VERIFIED",
-        },
-        {
-          field: "Cumulative GPA",
-          sources: ["Career OS", "OCR", "College"],
-          careerOsValue: "3.86",
-          ocrValue: "3.86",
-          linkedinValue: "—",
-          githubValue: "—",
-          status: "VERIFIED",
+          status: gh ? "VERIFIED" : "PENDING",
         },
       ],
     };
   }
 
-  // 12. Generate Resume
+  // 12. Generate Resume (only real connected data, zero fake education/GPA)
   if (cleanEndpoint === "student/generateResume") {
     let gh: any = null;
     let li: any = null;
-    let user: any = null;
     try {
       const rawGh = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
       if (rawGh) gh = JSON.parse(rawGh);
       const rawLi = typeof window !== "undefined" ? localStorage.getItem("careeros_linkedin") : null;
       if (rawLi) li = JSON.parse(rawLi);
-      const rawUser = typeof window !== "undefined" ? localStorage.getItem("careeros_user") : null;
-      if (rawUser) user = JSON.parse(rawUser);
     } catch {}
 
-    const name = user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() : (gh?.data?.name || "Student Scholar");
-    const email = user?.email || (gh?.username ? `${gh.username}@university.edu` : "student@university.edu");
+    if (!gh && !li) {
+      throw new Error("Connect a GitHub or LinkedIn profile first to generate a resume from real data.");
+    }
+
+    const name = gh?.data?.name || gh?.username || li?.username || "Resume Draft";
     const ghSection = gh ? `*GitHub:* [github.com/${gh.username}](${gh.profileUrl})` : "";
     const liSection = li ? `*LinkedIn:* [linkedin.com/in/${li.username}](${li.profileUrl})` : "";
-    const contactLine = [email, ghSection, liSection].filter(Boolean).join(" | ");
+    const contactLine = [ghSection, liSection].filter(Boolean).join(" | ");
 
     const repos = gh?.data?.repos || [];
     let projectsMarkdown = "";
     if (repos.length > 0) {
-      projectsMarkdown = `\n### Verified GitHub Projects\n` + repos.slice(0, 4).map((r: any) => (
-        `#### **${r.name}** | *${r.language || "Multi-stack"}*\n` +
-        `- ${r.description || "Production repository with verified commit history."}\n` +
-        `- [View Repository](${r.html_url}) (⭐ ${r.stargazers_count} stars | 🍴 ${r.forks_count} forks)\n`
+      projectsMarkdown = `\n### GitHub Projects\n` + repos.slice(0, 6).map((r: any) => (
+        `#### **${r.name}** | *${r.language || "Code"}*\n` +
+        `- ${r.description || "No description provided."}\n` +
+        `- [View Repository](${r.html_url}) (${r.stargazers_count ?? 0} stars | ${r.forks_count ?? 0} forks)\n`
       )).join("\n");
     }
 
-    const langs = (gh?.data?.topLanguages || ["TypeScript", "Python"]).join(", ");
-    const skillsList = li?.data?.skills?.length ? li.data.skills.join(", ") : "TypeScript, React, Python, FastAPI, Docker, SQL";
+    const langs = gh?.data?.topLanguages?.length ? gh.data.topLanguages.join(", ") : "Not detected yet";
+    const skillsList = li?.data?.skills?.length ? li.data.skills.join(", ") : "Not provided yet";
 
     return {
       success: true,
-      resumeMarkdown: `# ${name}\n**Software Engineer & Computer Science Scholar**\n${contactLine}\n\n---\n\n### Professional Summary\nEvidence-backed Software Engineer with verified repository contributions and verified academic credentials. Demonstrated experience in modern software architectures.\n\n---\n\n### Verified Technical Skills\n- **Primary Languages:** ${langs}\n- **Core Competencies:** ${skillsList}\n${projectsMarkdown}\n\n---\n### Education\n**B.S. in Computer Science & Engineering**\n*Riverview Institute of Technology* | CGPA: 3.86/4.0 | Expected Graduation: 2026\n`,
+      resumeMarkdown: `# ${name}\n${contactLine}\n\n---\n\n### Detected Technical Skills\n- **GitHub Languages:** ${langs}\n- **LinkedIn Skills:** ${skillsList}\n${projectsMarkdown}\n`,
     };
+  }
+
+  // Empty defaults for college & recruiter queries so no fake rows appear
+  if (cleanEndpoint === "college/getOverview") {
+    return { totalStudents: 0, verifiedEvidence: 0, pendingEvidence: 0, avgReadiness: 0 };
+  }
+  if (
+    cleanEndpoint === "college/getPendingEvidence" ||
+    cleanEndpoint === "college/getStudents" ||
+    cleanEndpoint === "college/getSkillHeatmap" ||
+    cleanEndpoint === "recruiter/getJobs" ||
+    cleanEndpoint === "recruiter/searchCandidates"
+  ) {
+    return [];
+  }
+  if (cleanEndpoint === "recruiter/getOverview") {
+    return { activeJobs: 0, consentedCandidates: 0, shortlisted: 0, verifiedProfiles: 0 };
   }
 
   return {};
