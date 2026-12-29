@@ -1,4 +1,5 @@
 import DevicePreview3D from "@/components/DevicePreview3D";
+import AnimatedBackground from "@/components/AnimatedBackground";
 import {
   ArrowRight,
   BarChart3,
@@ -168,7 +169,8 @@ export default function Home() {
 
       <main className="overflow-hidden">
         <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="app-grid relative overflow-hidden border-b border-[#dfe8e2]">
-          <div className="mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.92fr_1.08fr] lg:px-8 lg:pb-28 lg:pt-24">
+          <AnimatedBackground />
+          <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.92fr_1.08fr] lg:px-8 lg:pb-28 lg:pt-24">
             <div className="animate-in max-w-xl self-center">
               <div className="eyebrow mb-6 flex items-center gap-2">
                 <span className="h-px w-7 bg-[#d29e38]" /> CAREER READINESS INTELLIGENCE
