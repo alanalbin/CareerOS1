@@ -245,29 +245,29 @@ export default function Home() {
       <main className="overflow-hidden">
         <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="app-grid relative overflow-hidden border-b border-[#dfe8e2]">
           <AnimatedBackground />
-          <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.92fr_1.08fr] lg:px-8 lg:pb-28 lg:pt-24">
+          <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14 lg:px-8 lg:pb-28 lg:pt-24">
             <div className="animate-in max-w-xl self-center">
-              <div className="eyebrow mb-6 flex items-center gap-2">
+              <div className="eyebrow mb-4 flex items-center gap-2 lg:mb-6">
                 <span className="h-px w-7 bg-[#d29e38]" /> CAREER READINESS INTELLIGENCE
               </div>
-              <h1 className="font-display text-5xl font-semibold leading-[1.06] tracking-[-.045em] text-[#14221f] md:text-6xl">
+              <h1 className="font-display text-[2.65rem] font-semibold leading-[1.06] tracking-[-.04em] text-[#14221f] sm:text-5xl md:text-6xl">
                 Measure skills.<br />
                 <span className="text-[#135f52]">Discover gaps.</span><br />
                 Build your career.
               </h1>
-              <p className="mt-7 max-w-lg text-lg leading-8 text-[#5f706a]">
+              <p className="mt-5 max-w-lg text-base leading-7 text-[#5f706a] sm:mt-7 sm:text-lg sm:leading-8">
                 An evidence-based career readiness platform that helps students understand what they can demonstrate — backed by real academic records, verified artifacts, and transparent intelligence.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/student"
-                  className="inline-flex items-center rounded-md bg-[#135f52] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#135f52]/15 transition hover:-translate-y-0.5 hover:bg-[#0d5146]"
+                  className="inline-flex items-center justify-center rounded-lg bg-[#135f52] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#135f52]/15 transition hover:-translate-y-0.5 hover:bg-[#0d5146]"
                 >
                   Check my readiness <ArrowRight className="ml-2 inline" size={16} />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="rounded-md border border-[#cbdad3] bg-white/50 px-5 py-3.5 text-sm font-semibold text-[#31574d] transition hover:bg-white"
+                  className="inline-flex items-center justify-center rounded-lg border border-[#cbdad3] bg-white/70 px-5 py-3.5 text-sm font-semibold text-[#31574d] transition hover:bg-white"
                 >
                   Explore platform
                 </a>
