@@ -81,18 +81,6 @@
                 android:layout_height="28dp"
                 android:layout_marginTop="30dp"
                 android:indeterminateTint="@color/brand_primary" />
-
-            <TextView
-                android:id="@+id/refreshBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:letterSpacing="0.08"
-                android:text="120Hz SMOOTH DISPLAY"
-                android:textColor="#7d9189"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Offline error recovery overlay -->
@@ -161,7 +149,7 @@
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="#ffffff"
+        android:background="@color/brand_surface"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#1d8a75</color>
+    <color name="brand_dark">#135f52</color>
+    <color name="brand_bg">#0b1311</color>
+    <color name="brand_surface">#121d1a</color>
+    <color name="brand_text">#e8f1ed</color>
+    <color name="brand_muted">#8fa59d</color>
+    <color name="brand_border">#21332d</color>
+    <color name="brand_nav_pill">#1b332c</color>
+    <color name="brand_nav_active">#5cd6bc</color>
+</resources>

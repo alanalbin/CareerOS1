@@ -3,7 +3,10 @@
     <color name="brand_primary">#135f52</color>
     <color name="brand_dark">#0d5146</color>
     <color name="brand_bg">#f7f8f5</color>
+    <color name="brand_surface">#ffffff</color>
     <color name="brand_text">#14221f</color>
     <color name="brand_muted">#5f706a</color>
     <color name="brand_border">#dfe8e2</color>
+    <color name="brand_nav_pill">#e4f1ec</color>
+    <color name="brand_nav_active">#135f52</color>
 </resources>

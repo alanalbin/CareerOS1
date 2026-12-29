@@ -38,14 +38,10 @@ public class MainActivity extends Activity {
     private static final String APP_HOST = "career-os-1.vercel.app";
     private static final float TARGET_REFRESH_RATE = 120f;
 
-    private static final int COLOR_ACTIVE = Color.parseColor("#135f52");
-    private static final int COLOR_MUTED = Color.parseColor("#5f706a");
-
     private WebView webView;
     private ProgressBar progressBar;
     private View splashOverlay;
     private View errorOverlay;
-    private TextView refreshBadge;
 
     private View pillHome;
     private View pillWorkspace;
@@ -86,7 +82,6 @@ public class MainActivity extends Activity {
         progressBar = findViewById(R.id.progressBar);
         splashOverlay = findViewById(R.id.splashOverlay);
         errorOverlay = findViewById(R.id.errorOverlay);
-        refreshBadge = findViewById(R.id.refreshBadge);
         Button retryButton = findViewById(R.id.retryButton);
 
         pillHome = findViewById(R.id.pillHome);
@@ -112,11 +107,6 @@ public class MainActivity extends Activity {
         }
 
         updateActiveNav(APP_BASE + "/");
-        if (refreshBadge != null) {
-            float activeRate = detectBestRefreshRate();
-            refreshBadge.setText(Math.round(activeRate) + "Hz SMOOTH DISPLAY");
-            refreshBadge.setVisibility(View.VISIBLE);
-        }
 
         setupBottomNav();
         configureWebView();
@@ -141,25 +131,6 @@ public class MainActivity extends Activity {
         } else {
             webView.loadUrl(getString(R.string.app_url));
         }
-    }
-
-    private float detectBestRefreshRate() {
-        Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? getDisplay()
-                : getWindowManager().getDefaultDisplay();
-        if (display == null) {
-            return 60f;
-        }
-        float bestRate = display.getRefreshRate();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Display.Mode[] modes = display.getSupportedModes();
-            for (Display.Mode mode : modes) {
-                if (mode.getRefreshRate() > bestRate && mode.getRefreshRate() <= TARGET_REFRESH_RATE) {
-                    bestRate = mode.getRefreshRate();
-                }
-            }
-        }
-        return bestRate;
     }
 
     private void enableHighRefreshRate() {
@@ -192,8 +163,16 @@ public class MainActivity extends Activity {
         window.setAttributes(params);
     }
 
+    private int getActiveColor() {
+        return getResources().getColor(R.color.brand_nav_active, getTheme());
+    }
+
+    private int getMutedColor() {
+        return getResources().getColor(R.color.brand_muted, getTheme());
+    }
+
     private void setupBottomNav() {
-        iconRefresh.setImageTintList(ColorStateList.valueOf(COLOR_MUTED));
+        iconRefresh.setImageTintList(ColorStateList.valueOf(getMutedColor()));
 
         findViewById(R.id.navHome).setOnClickListener(v -> {
             webView.loadUrl(APP_BASE + "/");
@@ -236,13 +215,13 @@ public class MainActivity extends Activity {
     private void applyNavItem(View pill, ImageView icon, TextView label, boolean active) {
         if (active) {
             pill.setBackgroundResource(R.drawable.bg_nav_pill);
-            icon.setImageTintList(ColorStateList.valueOf(COLOR_ACTIVE));
-            label.setTextColor(COLOR_ACTIVE);
+            icon.setImageTintList(ColorStateList.valueOf(getActiveColor()));
+            label.setTextColor(getActiveColor());
             label.setTypeface(null, Typeface.BOLD);
         } else {
             pill.setBackground(null);
-            icon.setImageTintList(ColorStateList.valueOf(COLOR_MUTED));
-            label.setTextColor(COLOR_MUTED);
+            icon.setImageTintList(ColorStateList.valueOf(getMutedColor()));
+            label.setTextColor(getMutedColor());
             label.setTypeface(null, Typeface.NORMAL);
         }
     }

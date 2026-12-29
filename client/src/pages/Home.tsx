@@ -1,6 +1,7 @@
 import DevicePreview3D from "@/components/DevicePreview3D";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/_core/hooks/useAuth";
 import {
   DropdownMenu,
@@ -101,6 +102,7 @@ export default function Home() {
 
           {/* Right Actions */}
           <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+            <ThemeToggle />
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#cbdad3] bg-white px-2.5 py-1.5 text-sm font-medium text-[#14221f] shadow-xs transition hover:bg-[#f2f6f3]">
@@ -143,14 +145,17 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="justify-self-end rounded-md p-2 text-[#14221f] hover:bg-[#e9f0ec] lg:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
+          {/* Mobile Actions */}
+          <div className="flex items-center justify-self-end gap-2 lg:hidden">
+            <ThemeToggle className="h-8 w-8" />
+            <button
+              className="rounded-md p-2 text-[#14221f] hover:bg-[#e9f0ec]"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
         </div>
 
         {menuOpen && (

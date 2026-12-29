@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrgAuthGate from "@/components/OrgAuthGate";
+import ThemeToggle from "@/components/ThemeToggle";
 import { clearOrgSession, getOrgSession, type OrgSession } from "@/lib/orgAuth";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
@@ -300,6 +301,7 @@ export default function Platform({ role }: { role: Role }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle className="h-8 w-8" />
             <Button
               asChild
               size="sm"
