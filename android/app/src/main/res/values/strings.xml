@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Career OS</string>
+    <string name="app_url">https://career-os-1.vercel.app/</string>
+    <string name="offline_title">No internet connection</string>
+    <string name="offline_message">Please check your connection and try again to load Career OS.</string>
+    <string name="retry">Retry</string>
+</resources>

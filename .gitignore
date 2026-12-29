@@ -121,3 +121,9 @@ __pycache__/
 # Tool configs
 .claude/
 .firebase/
+
+# Android local / build outputs
+android/build/
+android/.gradle/
+android/local.properties
+android/app/build/
