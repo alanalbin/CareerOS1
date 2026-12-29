@@ -100,8 +100,9 @@ public class MainActivity extends Activity {
         labelWorkspace = findViewById(R.id.labelWorkspace);
         labelProfiles = findViewById(R.id.labelProfiles);
 
-        // Request 120fps hardware layer compositing on WebView
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // Use Chromium's native tiled GPU compositor (do NOT force LAYER_TYPE_HARDWARE
+        // on WebView, which snapshots the entire page into one layer and causes scroll lag).
+        webView.setScrollContainer(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             try {
                 webView.setRequestedFrameRate(TARGET_REFRESH_RATE);

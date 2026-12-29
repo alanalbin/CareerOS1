@@ -18,9 +18,15 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const isCoarsePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches;
+
     let animationId = 0;
     let width = 0;
     let height = 0;
+    let inView = true;
     const mouse = { x: -9999, y: -9999, active: false };
 
     type Particle = {
@@ -45,28 +51,37 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
       const rect = canvas.parentElement?.getBoundingClientRect();
       width = Math.max(rect?.width ?? window.innerWidth, 1);
       height = Math.max(rect?.height ?? window.innerHeight, 1);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = isCoarsePointer ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = Math.min(Math.max(Math.floor((width * height) / 26000), 22), 54);
+      const isMobile = width < 640 || isCoarsePointer;
+      const targetCount = isMobile
+        ? 14
+        : Math.min(Math.max(Math.floor((width * height) / 28000), 20), 46);
       particles = Array.from({ length: targetCount }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.38,
-        vy: (Math.random() - 0.5) * 0.38,
-        r: 1.6 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.34,
+        vy: (Math.random() - 0.5) * 0.34,
+        r: 1.6 + Math.random() * 2.0,
         color: palette[i % palette.length],
       }));
     };
 
     const drawFrame = () => {
+      if (!inView || document.hidden) {
+        animationId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
-      const linkDist = 135;
+      const linkDist = isCoarsePointer ? 110 : 135;
+      const linkDistSq = linkDist * linkDist;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -79,7 +94,7 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
           if (p.y < -10) p.y = height + 10;
           if (p.y > height + 10) p.y = -10;
 
-          if (mouse.active) {
+          if (mouse.active && !isCoarsePointer) {
             const dx = mouse.x - p.x;
             const dy = mouse.y - p.y;
             const dist = Math.hypot(dx, dy);
@@ -90,14 +105,14 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
           }
         }
 
-        // Draw connecting hairlines
+        // Draw connecting hairlines using squared distance (avoids Math.sqrt per pair)
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < linkDist) {
-            const alpha = (1 - dist / linkDist) * 0.16;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < linkDistSq) {
+            const alpha = (1 - Math.sqrt(distSq) / linkDist) * 0.15;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -107,8 +122,8 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
           }
         }
 
-        // Connect subtly to cursor
-        if (mouse.active && !prefersReduced) {
+        // Connect subtly to cursor (desktop only)
+        if (mouse.active && !prefersReduced && !isCoarsePointer) {
           const mdx = p.x - mouse.x;
           const mdy = p.y - mouse.y;
           const mdist = Math.hypot(mdx, mdy);
@@ -135,7 +150,14 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
       }
     };
 
+    const startLoop = () => {
+      if (!prefersReduced && !animationId && inView && !document.hidden) {
+        animationId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
     const handleMove = (e: PointerEvent) => {
+      if (isCoarsePointer) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
@@ -149,21 +171,44 @@ export default function AnimatedBackground({ className = "" }: AnimatedBackgroun
     const handleVisibility = () => {
       if (document.hidden) {
         window.cancelAnimationFrame(animationId);
-      } else if (!prefersReduced) {
-        animationId = window.requestAnimationFrame(drawFrame);
+        animationId = 0;
+      } else {
+        startLoop();
       }
     };
 
+    const observer =
+      typeof IntersectionObserver !== "undefined" && canvas.parentElement
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              if (inView) {
+                startLoop();
+              } else if (animationId) {
+                window.cancelAnimationFrame(animationId);
+                animationId = 0;
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+
     resize();
     drawFrame();
+    if (observer && canvas.parentElement) {
+      observer.observe(canvas.parentElement);
+    }
 
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    document.addEventListener("pointerleave", handleLeave);
+    if (!isCoarsePointer) {
+      window.addEventListener("pointermove", handleMove, { passive: true });
+      document.addEventListener("pointerleave", handleLeave);
+    }
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       window.cancelAnimationFrame(animationId);
+      observer?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handleMove);
       document.removeEventListener("pointerleave", handleLeave);
