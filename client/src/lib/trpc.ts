@@ -561,37 +561,6 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
       accounts: connectedAccounts,
     };
   }
-      rows: [
-        {
-          field: "Full Name",
-          sources: ([] as string[]).concat(gh ? ["GitHub"] : []).concat(li ? ["LinkedIn"] : []),
-          careerOsValue: "Not set",
-          ocrValue: "—",
-          linkedinValue: li ? li.username : "Not Connected",
-          githubValue: gh ? (gh.data?.name || gh.username) : "Not Connected",
-          status: (gh && li) ? "PARTIALLY_VERIFIED" : "PENDING",
-        },
-        {
-          field: "Primary Skills",
-          sources: ([] as string[]).concat(gh ? ["GitHub"] : []).concat(li ? ["LinkedIn"] : []),
-          careerOsValue: "—",
-          ocrValue: "—",
-          linkedinValue: liSkills || "Not Connected",
-          githubValue: topLangs || "Not Connected",
-          status: (gh || li) ? "PARTIALLY_VERIFIED" : "PENDING",
-        },
-        {
-          field: "Repository Count",
-          sources: gh ? ["GitHub"] : [],
-          careerOsValue: gh ? `${ghRepos} Projects` : "—",
-          ocrValue: "—",
-          linkedinValue: "—",
-          githubValue: gh ? `${ghRepos} Public Repos` : "Not Connected",
-          status: gh ? "VERIFIED" : "PENDING",
-        },
-      ],
-    };
-  }
 
   // 12. Generate Resume (only real connected data, zero fake education/GPA)
   if (cleanEndpoint === "student/generateResume") {
