@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,14 +9,7 @@ import { ShieldCheck, CheckCircle2, AlertTriangle, HelpCircle, XCircle, FileText
 import { Link } from "wouter";
 
 export default function ProfileDataVerification() {
-  const { user, isAuthenticated } = useAuth({
-    redirectOnUnauthenticated: true,
-    redirectPath: "/login/student",
-  });
-
-  const matrixQuery = trpc.verification.getMatrix.useQuery(undefined, {
-    enabled: isAuthenticated,
-  });
+  const matrixQuery = trpc.verification.getMatrix.useQuery();
 
   const utils = trpc.useUtils();
 
