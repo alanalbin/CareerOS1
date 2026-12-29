@@ -1,3 +1,5 @@
+import { upsertRegisteredStudent } from "@/lib/studentRegistry";
+
 export interface GoogleUser {
   id: string;
   email: string;
@@ -125,6 +127,24 @@ export function storeGoogleSession(user: GoogleUser, credential: string): void {
   try {
     localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(user));
     localStorage.setItem(GOOGLE_TOKEN_KEY, credential);
+    // Register student in the shared College/Recruiter registry (starts as PENDING college approval)
+    upsertRegisteredStudent({
+      id: user.id,
+      name: user.fullName,
+      email: user.email,
+      avatarUrl: user.avatarUrl,
+      department: "General",
+      role: "Software Engineer",
+      institution: "Career OS Partner Institution",
+      readinessScore: 0,
+      placementReadiness: 0,
+      skills: [],
+      githubRepos: 0,
+      linkedinConnected: false,
+      verifiedEvidence: 0,
+      totalEvidence: 0,
+      recruiterVisibility: "CONSENTED",
+    });
     window.dispatchEvent(new Event("careeros:auth-change"));
   } catch {}
 }

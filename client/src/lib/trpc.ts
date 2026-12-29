@@ -8,6 +8,15 @@ import {
   runFullAIAnalysis,
   saveAnalysis,
 } from "@/lib/readinessAnalyzer";
+import {
+  addRecruiterJob,
+  getApprovedRecruiterCandidates,
+  getRecruiterJobs,
+  getRegisteredStudents,
+  getStudentApprovalRecord,
+  setStudentApprovalStatus,
+  upsertRegisteredStudent,
+} from "@/lib/studentRegistry";
 
 // Helper: split a full display name cleanly into firstName / lastName
 function splitFullName(rawName: string, fallbackEmail: string) {
@@ -375,6 +384,16 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(visibility));
+        const { google } = getConnectedSources();
+        if (google?.email) {
+          const existing = getStudentApprovalRecord(google.email);
+          if (existing) {
+            upsertRegisteredStudent({
+              ...existing,
+              recruiterVisibility: visibility,
+            });
+          }
+        }
       } catch {}
     }
     return { success: true, recruiterVisibility: visibility };
@@ -385,6 +404,29 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     const { google, github, linkedin, consent } = getConnectedSources();
     const live = computeReadinessAnalysis();
     const saved = getSavedAnalysis();
+
+    // Ensure any signed-in student appears in the College Registry (starts as PENDING)
+    let approvalRecord = google?.email ? getStudentApprovalRecord(google.email) : null;
+    if (google?.email && !approvalRecord) {
+      approvalRecord = upsertRegisteredStudent({
+        id: google.id,
+        name: google.fullName || linkedin?.data?.name || github?.data?.name || google.email,
+        email: google.email,
+        avatarUrl: google.avatarUrl || linkedin?.data?.avatar_url || github?.data?.avatar_url,
+        department: github ? `GitHub · @${github.username}` : "General",
+        role: live.detectedRole || "Software Engineer",
+        institution: "Career OS Partner Institution",
+        readinessScore: live.scores.overallScore,
+        placementReadiness: live.scores.placementReadiness,
+        skills: live.detectedSkills,
+        githubUsername: github?.username,
+        githubRepos: Number(github?.data?.public_repos ?? github?.data?.repos?.length ?? 0),
+        linkedinConnected: Boolean(linkedin),
+        verifiedEvidence: live.evidenceItems.filter((e) => e.verificationStatus === "VERIFIED").length,
+        totalEvidence: live.evidenceItems.length,
+        recruiterVisibility: consent === "PRIVATE" ? "PRIVATE" : "CONSENTED",
+      });
+    }
 
     // Use saved AI-enhanced narrative when available & source count matches, otherwise live computed analysis
     const analysis =
@@ -414,6 +456,8 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
       score: analysis.scores.overallScore,
       user: google || null,
       analysis,
+      approvalStatus: approvalRecord?.approvalStatus || "PENDING",
+      approvedAt: approvalRecord?.approvedAt || null,
       profile: {
         id: 0,
         name: displayName,
@@ -424,7 +468,8 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
         verifiedEvidence: analysis.evidenceItems.filter((e) => e.verificationStatus === "VERIFIED").length,
         totalEvidence: analysis.evidenceItems.length,
         profileCompletion: analysis.scores.profileCompletion,
-        recruiterVisibility: consent,
+        recruiterVisibility: approvalRecord?.recruiterVisibility || consent || "CONSENTED",
+        approvalStatus: approvalRecord?.approvalStatus || "PENDING",
         collegeName: "",
         cgpa: null,
       },
@@ -601,21 +646,148 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     };
   }
 
-  // Empty defaults for college & recruiter queries so no fake rows appear
+  // College Workspace endpoints backed by real registered students & approval flow
   if (cleanEndpoint === "college/getOverview") {
-    return { totalStudents: 0, verifiedEvidence: 0, pendingEvidence: 0, avgReadiness: 0 };
+    const students = getRegisteredStudents();
+    const totalStudents = students.length;
+    const approvedCount = students.filter((s) => s.approvalStatus === "APPROVED").length;
+    const pendingCount = students.filter((s) => s.approvalStatus === "PENDING").length;
+    const placementReadyCount = students.filter((s) => (s.readinessScore || 0) >= 70).length;
+
+    const deptMap: Record<string, { sum: number; count: number }> = {};
+    students.forEach((s) => {
+      const dept = s.department || "General";
+      if (!deptMap[dept]) deptMap[dept] = { sum: 0, count: 0 };
+      deptMap[dept].sum += Number(s.readinessScore) || 0;
+      deptMap[dept].count += 1;
+    });
+
+    const departmentStats = Object.entries(deptMap).map(([department, stats]) => ({
+      department,
+      studentCount: stats.count,
+      avgReadiness: Math.round(stats.sum / stats.count),
+    }));
+
+    return {
+      collegeName: "College Placement Intelligence",
+      metrics: {
+        totalStudents,
+        placementReadyPercent: totalStudents > 0 ? Math.round((placementReadyCount / totalStudents) * 100) : 0,
+        evidenceVerifiedPercent: totalStudents > 0 ? Math.round((approvedCount / totalStudents) * 100) : 0,
+        pendingEvidenceCount: pendingCount,
+      },
+      departmentStats,
+    };
   }
-  if (
-    cleanEndpoint === "college/getPendingEvidence" ||
-    cleanEndpoint === "college/getStudents" ||
-    cleanEndpoint === "college/getSkillHeatmap" ||
-    cleanEndpoint === "recruiter/getJobs" ||
-    cleanEndpoint === "recruiter/searchCandidates"
-  ) {
-    return [];
+
+  if (cleanEndpoint === "college/getPendingEvidence") {
+    const pendingStudents = getRegisteredStudents()
+      .filter((s) => s.approvalStatus === "PENDING")
+      .map((s) => ({
+        id: s.id,
+        studentId: s.id,
+        kind: "STUDENT",
+        title: `Student Registration Approval · ${s.name}`,
+        studentName: s.name,
+        studentEmail: s.email,
+        department: s.department || "General",
+        readinessScore: s.readinessScore || 0,
+        source: [
+          "Google",
+          s.githubUsername ? `GitHub (@${s.githubUsername})` : null,
+          s.linkedinConnected ? "LinkedIn" : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        sourceUrl: s.githubUsername ? `https://github.com/${s.githubUsername}` : "",
+      }));
+    return pendingStudents;
   }
+
+  if (cleanEndpoint === "college/getStudents") {
+    return getRegisteredStudents();
+  }
+
+  if (cleanEndpoint === "college/getSkillHeatmap") {
+    const students = getRegisteredStudents();
+    if (students.length === 0) return [];
+    const deptSkills: Record<string, { total: number; counts: Record<string, number> }> = {};
+    students.forEach((s) => {
+      const dept = s.department || "General";
+      if (!deptSkills[dept]) deptSkills[dept] = { total: 0, counts: {} };
+      deptSkills[dept].total += 1;
+      (s.skills || []).forEach((sk) => {
+        deptSkills[dept].counts[sk] = (deptSkills[dept].counts[sk] || 0) + 1;
+      });
+    });
+    return Object.entries(deptSkills).map(([department, info]) => ({
+      department,
+      skills: Object.entries(info.counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([skill, count]) => ({
+          skill,
+          percentage: Math.round((count / info.total) * 100),
+        })),
+    }));
+  }
+
+  if (cleanEndpoint === "college/reviewEvidence") {
+    const id = vars?.evidenceId || vars?.studentId;
+    const status = vars?.decision === "VERIFIED" || vars?.decision === "APPROVED" ? "APPROVED" : "REJECTED";
+    const updated = setStudentApprovalStatus(String(id), status);
+    return { success: Boolean(updated), student: updated, status };
+  }
+
+  // Recruiter Workspace endpoints — STRICTLY shows only college-approved students
   if (cleanEndpoint === "recruiter/getOverview") {
-    return { activeJobs: 0, consentedCandidates: 0, shortlisted: 0, verifiedProfiles: 0 };
+    const approved = getApprovedRecruiterCandidates();
+    const consented = approved.filter((s) => s.recruiterVisibility !== "PRIVATE");
+    const eligible = consented.filter((s) => (s.readinessScore || 0) >= 60);
+    const jobs = getRecruiterJobs();
+    return {
+      companyName: "Recruiter Talent Discovery",
+      metrics: {
+        openRoles: jobs.length,
+        eligibleCandidates: eligible.length,
+        consentOnCount: consented.length,
+      },
+    };
+  }
+
+  if (cleanEndpoint === "recruiter/searchCandidates") {
+    return getApprovedRecruiterCandidates()
+      .filter((s) => s.recruiterVisibility !== "PRIVATE")
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        avatarUrl: s.avatarUrl,
+        role: s.role || "Software Engineer",
+        institution: s.institution || "Partner Institution",
+        skills: s.skills || [],
+        readiness: s.readinessScore || 0,
+        fit: s.placementReadiness || s.readinessScore || 0,
+        githubUsername: s.githubUsername,
+        linkedinConnected: s.linkedinConnected,
+        approvalStatus: s.approvalStatus,
+        approvedAt: s.approvedAt,
+      }));
+  }
+
+  if (cleanEndpoint === "recruiter/getJobs") {
+    return getRecruiterJobs();
+  }
+
+  if (cleanEndpoint === "recruiter/createJob") {
+    const job = addRecruiterJob({
+      title: vars?.title || "Untitled Role",
+      description: vars?.description || "",
+      location: vars?.location || "Remote",
+      requiredSkills: Array.isArray(vars?.requiredSkills) ? vars.requiredSkills : [],
+      minReadiness: Number(vars?.minReadiness) || 0,
+    });
+    return { success: true, job };
   }
 
   return {};

@@ -10,7 +10,7 @@ import {
   Menu, MoreHorizontal, Network, Plus, Radar, Search, ShieldCheck,
   Sparkles, Target, Upload, UsersRound, X, Loader2, AlertCircle, RefreshCw, Eye
 } from "lucide-react";
-import { useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -276,6 +276,20 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
   const dashboardQuery = trpc.student.getDashboardData.useQuery(undefined, {
     enabled: isAuthenticated,
   });
+
+  useEffect(() => {
+    const sync = () => {
+      if (isAuthenticated) dashboardQuery.refetch();
+    };
+    window.addEventListener("careeros:registry-change", sync);
+    window.addEventListener("careeros:analysis-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("careeros:registry-change", sync);
+      window.removeEventListener("careeros:analysis-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [isAuthenticated, dashboardQuery]);
   const recalculateMutation = trpc.student.recalculateReadiness.useMutation({
     onSuccess: (res) => {
       toast.success(`Career Readiness Score updated to ${res.breakdown.overallScore}/100`);
@@ -333,9 +347,50 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
   const totalChecks = analysis?.totalChecks ?? 4;
   const overallStatus = analysis?.overallStatus ?? "not_started";
   const priorityActions: any[] = data?.recommendations?.recommendedActions || [];
+  const approvalStatus: string = data?.approvalStatus || "PENDING";
 
   return (
     <div className="mx-auto max-w-7xl animate-in space-y-8">
+      {/* College Approval Status Banner */}
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4 text-xs ${
+          approvalStatus === "APPROVED"
+            ? "border-[#c4ded4] bg-[#e9f5f0] text-[#17594b]"
+            : approvalStatus === "REJECTED"
+            ? "border-[#f5c6c2] bg-[#fdf0ef] text-[#8c3232]"
+            : "border-[#f2dca2] bg-[#fffaf0] text-[#755612]"
+        }`}
+      >
+        <div className="flex items-start sm:items-center gap-3">
+          {approvalStatus === "APPROVED" ? (
+            <CheckCircle2 size={18} className="shrink-0 text-[#187563]" />
+          ) : approvalStatus === "REJECTED" ? (
+            <AlertCircle size={18} className="shrink-0 text-[#a33f3f]" />
+          ) : (
+            <AlertCircle size={18} className="shrink-0 text-[#c9962b]" />
+          )}
+          <div>
+            <p className="font-bold text-sm">
+              {approvalStatus === "APPROVED"
+                ? "Approved by College — Visible to Recruiters"
+                : approvalStatus === "REJECTED"
+                ? "College Approval Rejected"
+                : "Pending College Approval"}
+            </p>
+            <p className="mt-0.5 opacity-90">
+              {approvalStatus === "APPROVED"
+                ? "Your verified profile is live in both College Workspace and Recruiter Workspace."
+                : approvalStatus === "REJECTED"
+                ? "Your profile is hidden from recruiters until your college approves it."
+                : "Your profile is registered in College Workspace. It will appear in Recruiter Workspace once approved by your college."}
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 self-start sm:self-center rounded-full bg-white/80 px-3 py-1 font-bold uppercase tracking-wider text-[10px]">
+          {approvalStatus}
+        </span>
+      </div>
+
       {/* Profile Data & Cross-Source Verification Quick Banner */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#cde0d5] bg-gradient-to-r from-[#eef6f2] to-[#f7faf8] p-5 panel-shadow">
         <div className="flex items-center gap-3.5">
@@ -1171,12 +1226,33 @@ function CollegeWorkspace({ active }: { active: string }) {
   const heatmapQuery = trpc.college.getSkillHeatmap.useQuery();
 
   const reviewMutation = trpc.college.reviewEvidence.useMutation({
-    onSuccess: () => {
-      toast.success("Evidence review recorded and student notified");
+    onSuccess: (_res, vars: any) => {
+      toast.success(
+        vars?.decision === "VERIFIED"
+          ? "Student approved — now visible in Recruiter Workspace!"
+          : "Student marked as rejected — hidden from Recruiter Workspace."
+      );
       pendingQuery.refetch();
+      studentsQuery.refetch();
       overviewQuery.refetch();
+      heatmapQuery.refetch();
     },
   });
+
+  useEffect(() => {
+    const sync = () => {
+      pendingQuery.refetch();
+      studentsQuery.refetch();
+      overviewQuery.refetch();
+      heatmapQuery.refetch();
+    };
+    window.addEventListener("careeros:registry-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("careeros:registry-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [pendingQuery, studentsQuery, overviewQuery, heatmapQuery]);
 
   const overview = overviewQuery.data;
 
@@ -1300,27 +1376,88 @@ function CollegeWorkspace({ active }: { active: string }) {
         <p className="text-sm text-[#71817b]">Students currently enrolled under your institution.</p>
 
         <div className="overflow-hidden rounded-xl border border-[#dce7e1] bg-white panel-shadow">
-          <div className="hidden grid-cols-[1.5fr_1fr_.8fr_1fr] gap-4 border-b border-[#e7eeea] bg-[#f8faf8] px-5 py-3 text-[11px] font-bold uppercase tracking-[.12em] text-[#809089] md:grid">
+          <div className="hidden grid-cols-[1.4fr_.8fr_.7fr_.8fr_auto] gap-4 border-b border-[#e7eeea] bg-[#f8faf8] px-5 py-3 text-[11px] font-bold uppercase tracking-[.12em] text-[#809089] md:grid">
             <span>Student</span>
-            <span>Department</span>
-            <span>Graduation Year</span>
-            <span>Readiness Score</span>
+            <span>Connected Sources</span>
+            <span>Readiness</span>
+            <span>Approval</span>
+            <span>Action</span>
           </div>
           {students.length > 0 ? (
             students.map((s: any) => (
               <div
                 key={s.id}
-                className="grid gap-2 border-b border-[#e7eeea] px-5 py-3.5 last:border-0 md:grid-cols-[1.5fr_1fr_.8fr_1fr] md:items-center"
+                className="grid gap-3 border-b border-[#e7eeea] px-5 py-3.5 last:border-0 md:grid-cols-[1.4fr_.8fr_.7fr_.8fr_auto] md:items-center"
               >
-                <div>
-                  <p className="text-sm font-semibold text-[#14221f]">{s.name}</p>
-                  <p className="text-xs text-[#82918b]">{s.email}</p>
+                <div className="flex items-center gap-3 min-w-0">
+                  {s.avatarUrl ? (
+                    <img
+                      src={s.avatarUrl}
+                      alt={s.name}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover border border-[#dce7e1]"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
+                      {(s.name || "S").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#14221f]">{s.name}</p>
+                    <p className="truncate text-xs text-[#82918b]">{s.email}</p>
+                  </div>
                 </div>
-                <div className="text-xs text-[#62776d]">{s.department || "General"}</div>
-                <div className="text-xs text-[#62776d]">{s.graduationYear || 2026}</div>
-                <div className="flex items-center gap-2">
-                  <span className="font-display font-semibold text-[#135f52]">{s.readinessScore || 0}/100</span>
-                  <StatusPill status={(s.readinessScore || 0) >= 70 ? "VERIFIED" : "PENDING"} />
+                <div className="flex flex-wrap gap-1">
+                  <span className="rounded-full bg-[#eef5f1] px-2 py-0.5 text-[10px] font-semibold text-[#187563]">
+                    Google
+                  </span>
+                  {s.githubUsername && (
+                    <span className="rounded-full bg-[#f0f2f4] px-2 py-0.5 text-[10px] font-semibold text-[#24292f]">
+                      GitHub
+                    </span>
+                  )}
+                  {s.linkedinConnected && (
+                    <span className="rounded-full bg-[#e8f1f8] px-2 py-0.5 text-[10px] font-semibold text-[#0a66c2]">
+                      LinkedIn
+                    </span>
+                  )}
+                </div>
+                <div className="font-display font-semibold text-[#135f52] text-sm">
+                  {s.readinessScore || 0}/100
+                </div>
+                <div>
+                  <StatusPill
+                    status={
+                      s.approvalStatus === "APPROVED"
+                        ? "VERIFIED"
+                        : s.approvalStatus === "REJECTED"
+                        ? "REJECTED"
+                        : "PENDING"
+                    }
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {s.approvalStatus !== "APPROVED" && (
+                    <Button
+                      size="sm"
+                      onClick={() => reviewMutation.mutate({ evidenceId: s.id, decision: "VERIFIED" })}
+                      disabled={reviewMutation.isPending}
+                      className="h-7 bg-[#135f52] px-2.5 text-[11px] text-white hover:bg-[#0d5146]"
+                    >
+                      Approve
+                    </Button>
+                  )}
+                  {s.approvalStatus !== "REJECTED" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => reviewMutation.mutate({ evidenceId: s.id, decision: "REJECTED" })}
+                      disabled={reviewMutation.isPending}
+                      className="h-7 border-[#f5c6c2] px-2.5 text-[11px] text-[#a33f3f] hover:bg-[#fce9e7]"
+                    >
+                      Reject
+                    </Button>
+                  )}
                 </div>
               </div>
             ))
@@ -1354,7 +1491,7 @@ function CollegeWorkspace({ active }: { active: string }) {
         <Metric
           label="Placement Ready"
           value={`${overview?.metrics?.placementReadyPercent ?? 0}%`}
-          note="Readiness score â‰¥ 70"
+          note="Readiness score ≥ 70"
         />
         <Metric
           label="Evidence Verified"
@@ -1421,7 +1558,23 @@ function RecruiterWorkspace({ active }: { active: string }) {
   const [jobSkills, setJobSkills] = useState("");
   const [minReadiness, setMinReadiness] = useState(65);
 
-  const [shortlist, setShortlist] = useState<number[]>([]);
+  const [shortlist, setShortlist] = useState<string[]>([]);
+
+  useEffect(() => {
+    const sync = () => {
+      overviewQuery.refetch();
+      jobsQuery.refetch();
+      candidatesQuery.refetch();
+    };
+    window.addEventListener("careeros:registry-change", sync);
+    window.addEventListener("careeros:jobs-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("careeros:registry-change", sync);
+      window.removeEventListener("careeros:jobs-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [overviewQuery, jobsQuery, candidatesQuery]);
 
   const createJobMutation = trpc.recruiter.createJob.useMutation({
     onSuccess: () => {
@@ -1587,27 +1740,41 @@ function RecruiterWorkspace({ active }: { active: string }) {
         <div className="eyebrow">Consent-Enforced Talent Discovery</div>
         <h2 className="font-display text-3xl font-semibold tracking-tight">Candidate Search</h2>
         <p className="text-sm text-[#71817b]">
-          Showing registered candidates with explicit recruiter sharing consent. Private academic details stay confidential.
+          Showing only <strong>college-approved</strong> candidates with explicit recruiter sharing consent. Private academic details stay confidential.
         </p>
 
         <div className="space-y-4">
           {candidates.length > 0 ? (
             candidates.map((candidate: any) => {
-              const isShortlisted = shortlist.includes(candidate.id);
+              const isShortlisted = shortlist.includes(String(candidate.id));
               return (
                 <div key={candidate.id} className="rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow">
                   <div className="flex flex-col gap-4 md:flex-row md:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#d7e8df] font-semibold text-[#135f52]">
-                        {candidate.name.split(" ").map((n: string) => n[0]).join("")}
-                      </div>
+                      {candidate.avatarUrl ? (
+                        <img
+                          src={candidate.avatarUrl}
+                          alt={candidate.name}
+                          className="h-11 w-11 shrink-0 rounded-full object-cover border border-[#dce7e1]"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#d7e8df] font-semibold text-[#135f52]">
+                          {(candidate.name || "C").split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#14221f]">{candidate.name}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-[#14221f]">{candidate.name}</p>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#c4ded4] bg-[#e5f1ec] px-2 py-0.5 text-[10px] font-semibold text-[#176b5a]">
+                            <CheckCircle2 size={10} /> College Approved
+                          </span>
+                        </div>
                         <p className="text-xs text-[#82918b]">
-                          {candidate.role} · {candidate.institution}
+                          {candidate.role} · {candidate.email}
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                          {candidate.skills.map((sk: string) => (
+                          {(candidate.skills || []).map((sk: string) => (
                             <span key={sk} className="rounded-full bg-[#f0f5f1] px-2 py-0.5 text-[11px] text-[#4e6d60]">
                               {sk}
                             </span>
@@ -1634,17 +1801,18 @@ function RecruiterWorkspace({ active }: { active: string }) {
                         size="sm"
                         variant={isShortlisted ? "secondary" : "outline"}
                         onClick={() => {
+                          const cid = String(candidate.id);
                           if (isShortlisted) {
-                            setShortlist(shortlist.filter((id) => id !== candidate.id));
+                            setShortlist(shortlist.filter((id) => id !== cid));
                             toast.info("Candidate removed from shortlist");
                           } else {
-                            setShortlist([...shortlist, candidate.id]);
+                            setShortlist([...shortlist, cid]);
                             toast.success("Candidate added to shortlist");
                           }
                         }}
                         className="text-xs"
                       >
-                        {isShortlisted ? "Shortlisted âœ“" : "Shortlist"}
+                        {isShortlisted ? "Shortlisted ✓" : "Shortlist"}
                       </Button>
                     </div>
                   </div>
@@ -1653,7 +1821,7 @@ function RecruiterWorkspace({ active }: { active: string }) {
             })
           ) : (
             <div className="rounded-xl border border-[#dce7e1] bg-white p-12 text-center text-sm text-[#7c8c85]">
-              No consented candidates match the current search filters.
+              No college-approved candidates yet. Approve pending students in College Workspace to make them discoverable here.
             </div>
           )}
         </div>
@@ -1701,7 +1869,7 @@ function RecruiterWorkspace({ active }: { active: string }) {
         <Metric
           label="Eligible Candidates"
           value={overview?.metrics?.eligibleCandidates ?? 0}
-          note="Readiness score â‰¥ 60"
+          note="College-approved & score ≥ 60"
         />
         <Metric
           label="Consented Talent Pool"

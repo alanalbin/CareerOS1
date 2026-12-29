@@ -1,4 +1,5 @@
 import { getStoredGoogleUser } from "@/lib/googleAuth";
+import { upsertRegisteredStudent } from "@/lib/studentRegistry";
 
 export const ANALYSIS_STORAGE_KEY = "careeros_analysis";
 export const CUSTOM_EVIDENCE_KEY = "careeros_custom_evidence";
@@ -79,6 +80,29 @@ export function saveAnalysis(result: AnalysisResult): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(ANALYSIS_STORAGE_KEY, JSON.stringify(result));
+    const { google, github, linkedin, consent } = getConnectedSources();
+    if (google?.email) {
+      const ghRepos: any[] = Array.isArray(github?.data?.repos) ? github.data.repos : [];
+      const ghRepoCount = Number(github?.data?.public_repos ?? ghRepos.length ?? 0);
+      upsertRegisteredStudent({
+        id: google.id,
+        name: google.fullName || linkedin?.data?.name || github?.data?.name || google.email,
+        email: google.email,
+        avatarUrl: google.avatarUrl || linkedin?.data?.avatar_url || github?.data?.avatar_url,
+        department: github ? `GitHub · @${github.username}` : "General",
+        role: result.detectedRole || "Software Engineer",
+        institution: "Career OS Partner Institution",
+        readinessScore: result.scores.overallScore,
+        placementReadiness: result.scores.placementReadiness,
+        skills: result.detectedSkills,
+        githubUsername: github?.username,
+        githubRepos: ghRepoCount,
+        linkedinConnected: Boolean(linkedin),
+        verifiedEvidence: result.evidenceItems.filter((e) => e.verificationStatus === "VERIFIED").length,
+        totalEvidence: result.evidenceItems.length,
+        recruiterVisibility: consent === "PRIVATE" ? "PRIVATE" : "CONSENTED",
+      });
+    }
     window.dispatchEvent(new Event("careeros:analysis-change"));
   } catch {}
 }
