@@ -2,6 +2,7 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import BrandLogo from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -145,7 +146,7 @@ export default function ProfileDataVerification() {
               <ChevronLeft size={18} />
             </Link>
             <div className="flex items-center gap-3">
-              <img src="/logo.svg" alt="Career OS Logo" className="h-8 w-auto object-contain" />
+              <BrandLogo className="h-8 w-auto" />
               <div>
                 <h1 className="font-display text-base font-bold text-[#14221f]">
                   Profile Data & Verification

@@ -103,7 +103,7 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
               <div
                 className="absolute inset-0 rounded-full"
                 style={{
-                  background: "conic-gradient(#135f52 0deg 295deg, #e4ece7 295deg 360deg)",
+                  background: "conic-gradient(var(--ring-accent) 0deg 295deg, var(--ring-track) 295deg 360deg)",
                 }}
               />
               <div className="absolute inset-3 rounded-full bg-white grid place-items-center shadow-sm">

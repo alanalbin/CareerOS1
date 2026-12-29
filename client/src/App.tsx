@@ -7,13 +7,14 @@ import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ProfileDataVerification from "@/pages/ProfileDataVerification";
+import AppLoginHub from "@/components/AppLoginHub";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/login">{() => <Redirect to="/" />}</Route>
-      <Route path="/login/:rest*">{() => <Redirect to="/" />}</Route>
+      <Route path="/login" component={AppLoginHub} />
+      <Route path="/login/:rest*" component={AppLoginHub} />
       <Route path="/register">{() => <Redirect to="/" />}</Route>
       <Route path="/register/:rest*">{() => <Redirect to="/" />}</Route>
       <Route path="/auth/:rest*">{() => <Redirect to="/" />}</Route>

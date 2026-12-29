@@ -22,7 +22,7 @@ $DexDir = Join-Path $BuildDir "dex"
 $CompiledResZip = Join-Path $BuildDir "compiled_res.zip"
 $UnsignedApk = Join-Path $BuildDir "app-unsigned.apk"
 $AlignedApk = Join-Path $BuildDir "app-aligned.apk"
-$FinalApk = Join-Path $ReleaseDir "CareerOS-v1.1.2.apk"
+$FinalApk = Join-Path $ReleaseDir "CareerOS-v1.2.0.apk"
 
 Remove-Item -Recurse -Force $BuildDir -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $GenDir, $ObjDir, $DexDir, $ReleaseDir | Out-Null

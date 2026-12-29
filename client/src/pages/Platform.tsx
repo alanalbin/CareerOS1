@@ -3,6 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import OrgAuthGate from "@/components/OrgAuthGate";
 import ThemeToggle from "@/components/ThemeToggle";
+import BrandLogo from "@/components/BrandLogo";
 import { clearOrgSession, getOrgSession, type OrgSession } from "@/lib/orgAuth";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
@@ -48,13 +49,13 @@ const navByRole = {
   ],
 } as const;
 
-function scoreRing(score: number, label: string, accent = "#187563") {
+function scoreRing(score: number, label: string, accent = "var(--ring-accent)") {
   return (
     <div className="flex items-center gap-3">
       <div
         className="relative grid h-16 w-16 place-items-center rounded-full transition-transform hover:scale-105"
         style={{
-          background: `conic-gradient(${accent} 0deg ${score * 3.6}deg, #e7efea ${score * 3.6}deg 360deg)`,
+          background: `conic-gradient(${accent} 0deg ${score * 3.6}deg, var(--ring-track) ${score * 3.6}deg 360deg)`,
         }}
       >
         <div className="grid h-12 w-12 place-items-center rounded-full bg-white shadow-inner">
@@ -156,7 +157,7 @@ export default function Platform({ role }: { role: Role }) {
         <div className="flex h-full flex-col px-4 py-5">
           <div className="flex items-center justify-between px-2">
             <Link href="/" className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt="Career OS" className="h-8 w-auto object-contain" />
+              <BrandLogo className="h-8 w-auto" />
               <div className="flex flex-col">
                 <span className="font-display text-lg font-bold tracking-tight text-[#14221f]">
                   Career OS<span className="text-[#135f52]">.</span>

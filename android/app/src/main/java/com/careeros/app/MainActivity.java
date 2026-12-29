@@ -4,11 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.graphics.Insets;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,14 +24,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
-    private static final String APP_BASE = "https://career-os-1.vercel.app";
     private static final String APP_HOST = "career-os-1.vercel.app";
     private static final float TARGET_REFRESH_RATE = 120f;
 
@@ -42,18 +36,6 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private View splashOverlay;
     private View errorOverlay;
-
-    private View pillHome;
-    private View pillWorkspace;
-    private View pillProfiles;
-    private ImageView iconHome;
-    private ImageView iconWorkspace;
-    private ImageView iconProfiles;
-    private ImageView iconRefresh;
-    private TextView labelHome;
-    private TextView labelWorkspace;
-    private TextView labelProfiles;
-
     private ValueCallback<Uri[]> filePathCallback;
     private boolean firstLoadFinished = false;
     private boolean hasMainFrameError = false;
@@ -84,31 +66,16 @@ public class MainActivity extends Activity {
         errorOverlay = findViewById(R.id.errorOverlay);
         Button retryButton = findViewById(R.id.retryButton);
 
-        pillHome = findViewById(R.id.pillHome);
-        pillWorkspace = findViewById(R.id.pillWorkspace);
-        pillProfiles = findViewById(R.id.pillProfiles);
-        iconHome = findViewById(R.id.iconHome);
-        iconWorkspace = findViewById(R.id.iconWorkspace);
-        iconProfiles = findViewById(R.id.iconProfiles);
-        iconRefresh = findViewById(R.id.iconRefresh);
-        labelHome = findViewById(R.id.labelHome);
-        labelWorkspace = findViewById(R.id.labelWorkspace);
-        labelProfiles = findViewById(R.id.labelProfiles);
-
-        // Use Chromium's native tiled GPU compositor (do NOT force LAYER_TYPE_HARDWARE
-        // on WebView, which snapshots the entire page into one layer and causes scroll lag).
+        // Native tiled GPU compositor (no forced LAYER_TYPE_HARDWARE snapshot)
         webView.setScrollContainer(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             try {
                 webView.setRequestedFrameRate(TARGET_REFRESH_RATE);
             } catch (Throwable ignored) {
-                // Fallback gracefully on devices without frame-rate hint support
+                // Fallback gracefully
             }
         }
 
-        updateActiveNav(APP_BASE + "/");
-
-        setupBottomNav();
         configureWebView();
 
         retryButton.setOnClickListener(v -> {
@@ -127,7 +94,6 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
             hideSplash();
-            updateActiveNav(webView.getUrl());
         } else {
             webView.loadUrl(getString(R.string.app_url));
         }
@@ -163,69 +129,6 @@ public class MainActivity extends Activity {
         window.setAttributes(params);
     }
 
-    private int getActiveColor() {
-        return getResources().getColor(R.color.brand_nav_active, getTheme());
-    }
-
-    private int getMutedColor() {
-        return getResources().getColor(R.color.brand_muted, getTheme());
-    }
-
-    private void setupBottomNav() {
-        iconRefresh.setImageTintList(ColorStateList.valueOf(getMutedColor()));
-
-        findViewById(R.id.navHome).setOnClickListener(v -> {
-            webView.loadUrl(APP_BASE + "/");
-            updateActiveNav(APP_BASE + "/");
-        });
-
-        findViewById(R.id.navWorkspace).setOnClickListener(v -> {
-            webView.loadUrl(APP_BASE + "/student");
-            updateActiveNav(APP_BASE + "/student");
-        });
-
-        findViewById(R.id.navProfiles).setOnClickListener(v -> {
-            webView.loadUrl(APP_BASE + "/student?tab=profiles");
-            updateActiveNav(APP_BASE + "/student?tab=profiles");
-        });
-
-        findViewById(R.id.navRefresh).setOnClickListener(v -> {
-            iconRefresh.animate()
-                    .rotationBy(360f)
-                    .setDuration(420)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-            hasMainFrameError = false;
-            errorOverlay.setVisibility(View.GONE);
-            webView.reload();
-        });
-    }
-
-    private void updateActiveNav(String url) {
-        String safeUrl = url != null ? url : "";
-        boolean isProfiles = safeUrl.contains("tab=profiles") || safeUrl.contains("profile-data");
-        boolean isWorkspace = !isProfiles && (safeUrl.contains("/student") || safeUrl.contains("/college") || safeUrl.contains("/recruiter"));
-        boolean isHome = !isProfiles && !isWorkspace;
-
-        applyNavItem(pillHome, iconHome, labelHome, isHome);
-        applyNavItem(pillWorkspace, iconWorkspace, labelWorkspace, isWorkspace);
-        applyNavItem(pillProfiles, iconProfiles, labelProfiles, isProfiles);
-    }
-
-    private void applyNavItem(View pill, ImageView icon, TextView label, boolean active) {
-        if (active) {
-            pill.setBackgroundResource(R.drawable.bg_nav_pill);
-            icon.setImageTintList(ColorStateList.valueOf(getActiveColor()));
-            label.setTextColor(getActiveColor());
-            label.setTypeface(null, Typeface.BOLD);
-        } else {
-            pill.setBackground(null);
-            icon.setImageTintList(ColorStateList.valueOf(getMutedColor()));
-            label.setTextColor(getMutedColor());
-            label.setTypeface(null, Typeface.NORMAL);
-        }
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
@@ -243,6 +146,12 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+        // Identify native app shell so Career OS opens the App Login Hub instead of marketing web page
+        String defaultUa = settings.getUserAgentString();
+        if (defaultUa != null && !defaultUa.contains("CareerOSApp")) {
+            settings.setUserAgentString(defaultUa + " CareerOSApp/1.2");
+        }
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -269,7 +178,6 @@ public class MainActivity extends Activity {
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
                 hasMainFrameError = false;
-                updateActiveNav(url);
                 if (firstLoadFinished) {
                     progressBar.setVisibility(View.VISIBLE);
                 }
@@ -279,19 +187,12 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progressBar.setVisibility(View.GONE);
-                updateActiveNav(url);
                 if (!hasMainFrameError) {
                     errorOverlay.setVisibility(View.GONE);
                     firstLoadFinished = true;
                     hideSplash();
                 }
                 CookieManager.getInstance().flush();
-            }
-
-            @Override
-            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
-                super.doUpdateVisitedHistory(view, url, isReload);
-                updateActiveNav(url);
             }
 
             @Override

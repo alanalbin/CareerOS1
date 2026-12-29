@@ -1,298 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/brand_bg"
-    android:orientation="vertical">
+    android:background="@color/brand_bg">
 
-    <!-- Main Web Content + Overlay Stack -->
-    <FrameLayout
+    <WebView
+        android:id="@+id/webView"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none" />
 
-        <WebView
-            android:id="@+id/webView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:overScrollMode="ifContentScrolls"
-            android:scrollbars="none" />
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="top"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="0"
+        android:progressDrawable="@drawable/progress_horizontal"
+        android:visibility="gone" />
+
+    <!-- Clean fullscreen splash overlay -->
+    <LinearLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/brand_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <FrameLayout
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:background="@drawable/bg_splash_card"
+            android:elevation="6dp"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@mipmap/ic_launcher" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="Career OS."
+            android:textColor="@color/brand_text"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:letterSpacing="0.16"
+            android:text="INTELLIGENCE PLATFORM"
+            android:textColor="@color/brand_muted"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <ProgressBar
-            android:id="@+id/progressBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:layout_gravity="top"
-            android:indeterminate="false"
-            android:max="100"
-            android:progress="0"
-            android:progressDrawable="@drawable/progress_horizontal"
-            android:visibility="gone" />
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="30dp"
+            android:indeterminateTint="@color/brand_primary" />
+    </LinearLayout>
 
-        <!-- Initial splash overlay -->
-        <LinearLayout
-            android:id="@+id/splashOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/brand_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="32dp">
-
-            <FrameLayout
-                android:layout_width="112dp"
-                android:layout_height="112dp"
-                android:background="@drawable/bg_splash_card"
-                android:elevation="6dp"
-                android:padding="14dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/app_name"
-                    android:scaleType="fitCenter"
-                    android:src="@mipmap/ic_launcher" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="Career OS."
-                android:textColor="@color/brand_text"
-                android:textSize="30sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:letterSpacing="0.16"
-                android:text="INTELLIGENCE PLATFORM"
-                android:textColor="@color/brand_muted"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <ProgressBar
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginTop="30dp"
-                android:indeterminateTint="@color/brand_primary" />
-        </LinearLayout>
-
-        <!-- Offline error recovery overlay -->
-        <LinearLayout
-            android:id="@+id/errorOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/brand_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="28dp"
-            android:visibility="gone">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_splash_card"
-                android:elevation="4dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="28dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/offline_title"
-                    android:textColor="@color/brand_text"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center"
-                    android:lineSpacingExtra="4dp"
-                    android:text="@string/offline_message"
-                    android:textColor="@color/brand_muted"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/retryButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="22dp"
-                    android:background="@drawable/bg_btn_primary"
-                    android:paddingLeft="32dp"
-                    android:paddingRight="32dp"
-                    android:text="@string/retry"
-                    android:textAllCaps="false"
-                    android:textColor="#ffffff"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
-
-    <!-- Hairline divider -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/brand_border" />
-
-    <!-- Native Bottom Navigation Bar -->
+    <!-- Offline error recovery overlay -->
     <LinearLayout
-        android:id="@+id/bottomNav"
+        android:id="@+id/errorOverlay"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/brand_surface"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp">
+        android:layout_height="match_parent"
+        android:background="@color/brand_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/navHome"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_splash_card"
+            android:elevation="4dp"
             android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:id="@+id/pillHome"
-                android:layout_width="56dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_pill">
-
-                <ImageView
-                    android:id="@+id/iconHome"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Home"
-                    android:src="@drawable/ic_nav_home" />
-            </FrameLayout>
+            android:orientation="vertical"
+            android:padding="28dp">
 
             <TextView
-                android:id="@+id/labelHome"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Home"
-                android:textColor="@color/brand_primary"
-                android:textSize="11sp"
+                android:text="@string/offline_title"
+                android:textColor="@color/brand_text"
+                android:textSize="20sp"
                 android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navWorkspace"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:id="@+id/pillWorkspace"
-                android:layout_width="56dp"
-                android:layout_height="30dp">
-
-                <ImageView
-                    android:id="@+id/iconWorkspace"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Workspace"
-                    android:src="@drawable/ic_nav_workspace" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/labelWorkspace"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Workspace"
-                android:textColor="@color/brand_muted"
-                android:textSize="11sp"
-                android:textStyle="normal" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navProfiles"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:id="@+id/pillProfiles"
-                android:layout_width="56dp"
-                android:layout_height="30dp">
-
-                <ImageView
-                    android:id="@+id/iconProfiles"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Profiles"
-                    android:src="@drawable/ic_nav_profiles" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/labelProfiles"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Profiles"
-                android:textColor="@color/brand_muted"
-                android:textSize="11sp"
-                android:textStyle="normal" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/navRefresh"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:layout_width="56dp"
-                android:layout_height="30dp">
-
-                <ImageView
-                    android:id="@+id/iconRefresh"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="Reload"
-                    android:src="@drawable/ic_nav_refresh" />
-            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Reload"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/offline_message"
                 android:textColor="@color/brand_muted"
-                android:textSize="11sp"
-                android:textStyle="normal" />
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/retryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_btn_primary"
+                android:paddingLeft="32dp"
+                android:paddingRight="32dp"
+                android:text="@string/retry"
+                android:textAllCaps="false"
+                android:textColor="#ffffff"
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

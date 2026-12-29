@@ -2,6 +2,8 @@ import DevicePreview3D from "@/components/DevicePreview3D";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import ThemeToggle from "@/components/ThemeToggle";
+import BrandLogo from "@/components/BrandLogo";
+import AppLoginHub from "@/components/AppLoginHub";
 import { useAuth } from "@/_core/hooks/useAuth";
 import {
   DropdownMenu,
@@ -54,17 +56,22 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
 
+  const isAppMode =
+    typeof window !== "undefined" &&
+    (new URLSearchParams(window.location.search).get("mode") === "app" ||
+      navigator.userAgent.includes("CareerOSApp"));
+
+  if (isAppMode) {
+    return <AppLoginHub />;
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f7f8f5] text-[#14221f]">
       <header className="sticky top-0 z-40 border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/98 md:bg-[#f7f8f5]/95 md:backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 lg:px-8">
           {/* Brand */}
           <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="Career OS home">
-            <img
-              src="/logo.svg"
-              alt="Career OS"
-              className="h-8 w-auto shrink-0 object-contain transition-transform hover:scale-105"
-            />
+            <BrandLogo className="h-8 w-auto shrink-0 transition-transform hover:scale-105" />
             <div className="flex flex-col leading-none">
               <span className="font-display text-lg font-bold tracking-tight text-[#14221f] whitespace-nowrap">
                 Career OS<span className="text-[#135f52]">.</span>
