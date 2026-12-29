@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -21,7 +21,9 @@ import {
   ArrowRight,
   Database,
   Sparkles,
-  FileText
+  FileText,
+  Copy,
+  Check
 } from "lucide-react";
 
 export default function StudentProfilesView() {
@@ -93,9 +95,15 @@ export default function StudentProfilesView() {
     }
   };
 
-  // GitHub Modal
-  const [ghModalOpen, setGhModalOpen] = useState(false);
-  const [ghUsername, setGhUsername] = useState("");
+  // GitHub OAuth State
+  const [ghSetupOpen, setGhSetupOpen] = useState(false);
+  const [ghConnecting, setGhConnecting] = useState(false);
+  const [callbackCopied, setCallbackCopied] = useState(false);
+
+  const callbackUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/auth/github/callback`
+      : "https://career-os-1.vercel.app/api/auth/github/callback";
 
   // LinkedIn Modal
   const [liModalOpen, setLiModalOpen] = useState(false);
@@ -103,19 +111,68 @@ export default function StudentProfilesView() {
   const [liHeadline, setLiHeadline] = useState("");
   const [liSkills, setLiSkills] = useState("");
 
-  const connectGithubMutation = trpc.student.connectGithub.useMutation({
-    onSuccess: (data) => {
-      toast.success(data.message);
-      setGhModalOpen(false);
-      setGhUsername("");
-      utils.student.getProfessionalProfiles.invalidate();
-      utils.student.getDashboardData.invalidate();
-      utils.verification.getMatrix.invalidate();
-    },
-    onError: (err) => {
-      toast.error(err.message || "Failed to connect GitHub profile.");
-    },
-  });
+  // Handle GitHub OAuth redirect result (#gh=... or ?github_error=...)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const hash = window.location.hash || "";
+    const params = new URLSearchParams(window.location.search);
+    const ghError = params.get("github_error");
+
+    if (hash.startsWith("#gh=")) {
+      try {
+        const rawB64Url = hash.slice(4);
+        const base64 = rawB64Url.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+        const binary = atob(padded);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        const profile = JSON.parse(new TextDecoder().decode(bytes));
+
+        if (profile?.username) {
+          localStorage.setItem("careeros_github", JSON.stringify(profile));
+          toast.success(`Connected GitHub account @${profile.username}!`);
+          utils.student.getProfessionalProfiles.invalidate();
+          utils.student.getDashboardData.invalidate();
+          utils.verification.getMatrix.invalidate();
+        }
+      } catch {
+        toast.error("Failed to read GitHub profile response.");
+      } finally {
+        window.history.replaceState(null, "", `${window.location.pathname}?tab=profiles`);
+      }
+      return;
+    }
+
+    if (ghError) {
+      if (ghError === "not_configured") {
+        setGhSetupOpen(true);
+      } else if (ghError === "cancelled") {
+        toast.info("GitHub sign-in was cancelled.");
+      } else if (ghError === "invalid_state") {
+        toast.error("GitHub session check expired. Please try again.");
+      } else {
+        toast.error("Could not connect GitHub account. Please try again.");
+      }
+      params.delete("github_error");
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`
+      );
+    }
+  }, [utils]);
+
+  const handleGitHubOAuth = () => {
+    setGhConnecting(true);
+    window.location.href = "/api/auth/github";
+  };
+
+  const handleCopyCallback = () => {
+    navigator.clipboard?.writeText(callbackUrl);
+    setCallbackCopied(true);
+    setTimeout(() => setCallbackCopied(false), 1800);
+  };
 
   const disconnectGithubMutation = trpc.student.disconnectGithub.useMutation({
     onSuccess: () => {
@@ -156,12 +213,6 @@ export default function StudentProfilesView() {
   const profiles = profilesQuery.data;
   const github = profiles?.github;
   const linkedin = profiles?.linkedin;
-
-  const handleConnectGithub = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!ghUsername.trim()) return;
-    connectGithubMutation.mutate({ username: ghUsername.trim() });
-  };
 
   const handleConnectLinkedin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -376,10 +427,16 @@ export default function StudentProfilesView() {
               </Button>
             ) : (
               <Button
-                onClick={() => setGhModalOpen(true)}
+                onClick={handleGitHubOAuth}
+                disabled={ghConnecting}
                 className="w-full bg-[#24292f] text-xs font-semibold text-white hover:bg-[#1a1e22]"
               >
-                <Plus className="mr-1.5" size={14} /> Connect GitHub
+                {ghConnecting ? (
+                  <Loader2 className="mr-1.5 animate-spin" size={14} />
+                ) : (
+                  <Github className="mr-1.5" size={14} />
+                )}
+                Login with GitHub
               </Button>
             )}
           </div>
@@ -534,34 +591,54 @@ export default function StudentProfilesView() {
         </section>
       </div>
 
-      {/* Connect GitHub Dialog */}
-      <Dialog open={ghModalOpen} onOpenChange={setGhModalOpen}>
-        <DialogContent className="sm:max-w-md bg-white">
+      {/* GitHub OAuth Setup Dialog (shown only when env vars aren't configured yet) */}
+      <Dialog open={ghSetupOpen} onOpenChange={setGhSetupOpen}>
+        <DialogContent className="sm:max-w-md bg-white border-[#dce7e1] text-[#14221f]">
           <DialogHeader>
-            <DialogTitle>Connect GitHub Profile</DialogTitle>
-            <DialogDescription>
-              Enter your public GitHub username. We fetch public repositories, language statistics, and stars via the official GitHub API without requesting your password.
+            <DialogTitle className="flex items-center gap-2">
+              <Github size={20} /> Configure GitHub OAuth Login
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#64756e]">
+              To let users sign in directly with GitHub instead of typing a username, create a GitHub OAuth App and add its credentials in Vercel.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleConnectGithub} className="space-y-4 pt-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs">GitHub Username</Label>
-              <Input
-                required
-                placeholder="e.g. torvalds or your-username"
-                value={ghUsername}
-                onChange={(e) => setGhUsername(e.target.value)}
-              />
+          <div className="space-y-4 py-1 text-xs text-[#4d615a]">
+            <div className="rounded-xl border border-[#f2dca2] bg-[#fffaf0] p-3.5 text-[#705313]">
+              <p className="font-semibold">Environment variables needed in Vercel</p>
+              <p className="mt-1 leading-relaxed">
+                Add <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">GITHUB_CLIENT_ID</code> and{" "}
+                <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">GITHUB_CLIENT_SECRET</code>{" "}
+                in Vercel → Project Settings → Environment Variables, then redeploy.
+              </p>
+            </div>
+            <div className="space-y-2 rounded-xl border border-[#dce7e1] bg-[#f7f8f5] p-3.5">
+              <p className="font-semibold text-[#14221f]">Authorization callback URL</p>
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d6e2db] bg-white px-2.5 py-1.5">
+                <code className="truncate font-mono text-[11px] text-[#135f52]">{callbackUrl}</code>
+                <button
+                  type="button"
+                  onClick={handleCopyCallback}
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold text-[#135f52] hover:bg-[#edf4f0]"
+                >
+                  {callbackCopied ? <Check size={12} /> : <Copy size={12} />}
+                  {callbackCopied ? "Copied" : "Copy"}
+                </button>
+              </div>
             </div>
             <Button
-              type="submit"
-              disabled={connectGithubMutation.isPending}
-              className="w-full bg-[#135f52] font-semibold text-white"
+              asChild
+              variant="outline"
+              className="w-full border-[#cbdad3] text-xs font-semibold text-[#135f52]"
             >
-              {connectGithubMutation.isPending ? <Loader2 className="mr-2 animate-spin" size={15} /> : <Github className="mr-2" size={15} />}
-              Verify & Connect GitHub
+              <a
+                href="https://github.com/settings/developers"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open GitHub Developer Settings <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+              </a>
             </Button>
-          </form>
+          </div>
         </DialogContent>
       </Dialog>
 

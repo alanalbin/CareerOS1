@@ -95,7 +95,15 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 }
 
 export default function Platform({ role }: { role: Role }) {
-  const [active, setActive] = useState<string>(navByRole[role][0].id);
+  const [active, setActive] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab && navByRole[role].some((item) => item.id === tab)) {
+        return tab;
+      }
+    }
+    return navByRole[role][0].id;
+  });
   const [mobileNav, setMobileNav] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
   const utils = trpc.useUtils();
