@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import OrgAuthGate from "@/components/OrgAuthGate";
+import { clearOrgSession, getOrgSession, type OrgSession } from "@/lib/orgAuth";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
 import {
@@ -106,6 +108,26 @@ export default function Platform({ role }: { role: Role }) {
   });
   const [mobileNav, setMobileNav] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+  const orgRole = role === "college" ? "COLLEGE_ADMIN" : role === "recruiter" ? "RECRUITER" : null;
+  const [orgSession, setOrgSession] = useState<OrgSession | null>(() =>
+    orgRole ? getOrgSession(orgRole) : null
+  );
+
+  useEffect(() => {
+    if (!orgRole) {
+      setOrgSession(null);
+      return;
+    }
+    const sync = () => setOrgSession(getOrgSession(orgRole));
+    sync();
+    window.addEventListener("careeros:org-auth-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("careeros:org-auth-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [orgRole]);
+
   const utils = trpc.useUtils();
 
   const title =
@@ -188,27 +210,56 @@ export default function Platform({ role }: { role: Role }) {
 
             {/* User Profile Footer */}
           <div className="mt-auto border-t border-[#dce7e1] px-2 pt-4">
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-3 rounded-lg border border-[#d5e2da] bg-white p-2.5">
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.fullName}
-                    className="h-9 w-9 shrink-0 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
-                    {user.firstName.charAt(0).toUpperCase()}
+            {role === "student" ? (
+              isAuthenticated && user ? (
+                <div className="flex items-center gap-3 rounded-lg border border-[#d5e2da] bg-white p-2.5">
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
+                      {user.firstName.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
+                    <p className="truncate text-[10px] text-[#7a8983]">{user.email}</p>
                   </div>
-                )}
+                  <button
+                    onClick={() => {
+                      logout();
+                      toast.success("Signed out");
+                    }}
+                    className="rounded-md p-1.5 text-[#87958f] hover:bg-[#fce9e7] hover:text-[#a33f3f]"
+                    aria-label="Sign out"
+                    title="Sign out"
+                  >
+                    <LogOut size={15} />
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center space-y-2.5">
+                  <p className="text-xs font-medium text-[#31574d]">Student Account</p>
+                  <GoogleSignInButton label="Sign in with Google" fullWidth className="py-2 text-xs" />
+                </div>
+              )
+            ) : orgSession && orgRole ? (
+              <div className="flex items-center gap-3 rounded-lg border border-[#d5e2da] bg-white p-2.5">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
+                  {orgSession.name.charAt(0).toUpperCase()}
+                </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
-                  <p className="truncate text-[10px] text-[#7a8983]">{user.email}</p>
+                  <p className="truncate text-xs font-semibold text-[#14221f]">{orgSession.name}</p>
+                  <p className="truncate text-[10px] text-[#135f52] font-medium">{orgSession.organization}</p>
+                  <p className="truncate text-[10px] text-[#7a8983]">{orgSession.email}</p>
                 </div>
                 <button
                   onClick={() => {
-                    logout();
+                    clearOrgSession(orgRole);
                     toast.success("Signed out");
                   }}
                   className="rounded-md p-1.5 text-[#87958f] hover:bg-[#fce9e7] hover:text-[#a33f3f]"
@@ -219,9 +270,11 @@ export default function Platform({ role }: { role: Role }) {
                 </button>
               </div>
             ) : (
-              <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center space-y-2.5">
-                <p className="text-xs font-medium text-[#31574d]">Open Workspace</p>
-                <GoogleSignInButton label="Sign in with Google" fullWidth className="py-2 text-xs" />
+              <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center">
+                <p className="text-xs font-medium text-[#31574d]">
+                  {role === "college" ? "College Portal" : "Recruiter Portal"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#7a8983]">Sign in with email & password</p>
               </div>
             )}
           </div>
@@ -260,8 +313,20 @@ export default function Platform({ role }: { role: Role }) {
 
         <main className="flex-1 px-5 py-7 lg:px-8 lg:py-9">
           {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
-          {role === "college" && <CollegeWorkspace active={active} />}
-          {role === "recruiter" && <RecruiterWorkspace active={active} />}
+          {role === "college" && (
+            orgSession ? (
+              <CollegeWorkspace active={active} session={orgSession} />
+            ) : (
+              <OrgAuthGate role="COLLEGE_ADMIN" onAuthenticated={setOrgSession} />
+            )
+          )}
+          {role === "recruiter" && (
+            orgSession ? (
+              <RecruiterWorkspace active={active} session={orgSession} />
+            ) : (
+              <OrgAuthGate role="RECRUITER" onAuthenticated={setOrgSession} />
+            )
+          )}
         </main>
       </div>
     </div>
@@ -1219,7 +1284,7 @@ function StudentPassportView({ data, refetch }: { data: any; refetch: () => void
 /* ========================================================================= */
 /* COLLEGE WORKSPACE                                                         */
 /* ========================================================================= */
-function CollegeWorkspace({ active }: { active: string }) {
+function CollegeWorkspace({ active, session }: { active: string; session: OrgSession }) {
   const overviewQuery = trpc.college.getOverview.useQuery();
   const pendingQuery = trpc.college.getPendingEvidence.useQuery();
   const studentsQuery = trpc.college.getStudents.useQuery();
@@ -1473,7 +1538,7 @@ function CollegeWorkspace({ active }: { active: string }) {
   return (
     <div className="mx-auto max-w-7xl animate-in space-y-8">
       <div>
-        <div className="eyebrow">{overview?.collegeName || "Institution Intelligence"}</div>
+        <div className="eyebrow">{session.organization || overview?.collegeName || "Institution Intelligence"}</div>
         <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
           Placement Intelligence & Interventions
         </h2>
@@ -1546,7 +1611,7 @@ function Building2Icon() {
 /* ========================================================================= */
 /* RECRUITER WORKSPACE                                                       */
 /* ========================================================================= */
-function RecruiterWorkspace({ active }: { active: string }) {
+function RecruiterWorkspace({ active, session }: { active: string; session: OrgSession }) {
   const overviewQuery = trpc.recruiter.getOverview.useQuery();
   const jobsQuery = trpc.recruiter.getJobs.useQuery();
   const candidatesQuery = trpc.recruiter.searchCandidates.useQuery();
@@ -1851,7 +1916,7 @@ function RecruiterWorkspace({ active }: { active: string }) {
   return (
     <div className="mx-auto max-w-7xl animate-in space-y-8">
       <div>
-        <div className="eyebrow">{overview?.companyName || "Recruiter Intelligence"}</div>
+        <div className="eyebrow">{session.organization || overview?.companyName || "Recruiter Intelligence"}</div>
         <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
           Talent Intelligence Overview
         </h2>
