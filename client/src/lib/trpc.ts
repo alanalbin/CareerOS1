@@ -1,4 +1,13 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import {
+  addCustomEvidence,
+  computeReadinessAnalysis,
+  CONSENT_STORAGE_KEY,
+  getConnectedSources,
+  getSavedAnalysis,
+  runFullAIAnalysis,
+  saveAnalysis,
+} from "@/lib/readinessAnalyzer";
 
 // Helper: split a full display name cleanly into firstName / lastName
 function splitFullName(rawName: string, fallbackEmail: string) {
@@ -251,6 +260,8 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     if (typeof window !== "undefined") {
       localStorage.removeItem("careeros_linkedin");
     }
+    const updated = computeReadinessAnalysis();
+    saveAnalysis(updated);
     return { success: true, message: "LinkedIn profile disconnected." };
   }
 
@@ -271,45 +282,23 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     };
   }
 
-  // 8. Analyze GitHub
+  // 8. Analyze GitHub (real evidence-based analysis)
   if (cleanEndpoint === "student/analyzeGithub") {
-    let savedGithub: any = null;
-    try {
-      const raw = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
-      if (raw) savedGithub = JSON.parse(raw);
-    } catch {}
-
-    if (!savedGithub) {
-      throw new Error("No GitHub account connected. Please connect your GitHub profile first.");
+    const { github } = getConnectedSources();
+    if (!github) {
+      throw new Error("No GitHub account connected. Please login with GitHub first.");
     }
-
-    const username = savedGithub.username || "developer";
-    const langs = savedGithub.data?.topLanguages || [];
-    const repos = savedGithub.data?.repos || [];
-    const repoCount = savedGithub.data?.public_repos || repos.length;
-
-    const langStr = langs.length > 0 ? langs.slice(0, 4).join(", ") : "Modern Web Stacks";
-    const repoListSummary = repos.length > 0
-      ? `Verified ${repoCount} public repositories including ${repos.slice(0, 3).map((r: any) => r.name).join(", ")}.`
-      : `Verified ${repoCount} public repositories.`;
-
+    const result = await runFullAIAnalysis();
     return {
       success: true,
       analysis: {
-        summary: `Comprehensive code audit of @${username}'s GitHub repositories demonstrates active software engineering capabilities in ${langStr}. ${repoListSummary}`,
-        technicalStrengths: [
-          `Active repository portfolio featuring demonstrated code in ${langStr}.`,
-          `${repoListSummary}`,
-          "Real-time commit synchronization and multi-repo code verification completed.",
-          "Codebase patterns verified for modularity, clean package management, and structural consistency.",
-        ],
-        areasForImprovement: [
-          "Increase automated unit test coverage across primary repositories.",
-          "Incorporate GitHub Actions CI/CD workflows for automated builds and security scans.",
-          "Add comprehensive README architecture diagrams and API contracts.",
-        ],
-        readinessScoreImpact: "+18 pts (Live Verified GitHub Portfolio)",
-        codeComplexityGrade: "High (Production Verified)",
+        summary: result.summary,
+        technicalStrengths: result.technicalStrengths,
+        areasForImprovement: result.areasForImprovement,
+        readinessScoreImpact: `${result.scores.overallScore}/100 (${result.engine})`,
+        codeComplexityGrade: result.scores.technicalScore >= 70 ? "Strong" : result.scores.technicalScore >= 40 ? "Developing" : "Early",
+        analyzedAt: result.analyzedAt,
+        engine: result.engine,
       },
     };
   }
@@ -319,115 +308,259 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     if (typeof window !== "undefined") {
       localStorage.removeItem("careeros_github");
     }
+    const updated = computeReadinessAnalysis();
+    saveAnalysis(updated);
     return { success: true, message: "GitHub account disconnected." };
   }
 
-  // 8. Student Dashboard Data (zero static mock users or fake records)
+  // 9b. Recalculate Readiness / Run Full AI Analysis
+  if (cleanEndpoint === "student/recalculateReadiness") {
+    const result = await runFullAIAnalysis();
+    return {
+      success: true,
+      breakdown: result.scores,
+      analysis: result,
+    };
+  }
+
+  // 9c. AI Recommendations (used by My Roadmap)
+  if (cleanEndpoint === "ai/generateRecommendations") {
+    const result = await runFullAIAnalysis();
+    return {
+      success: true,
+      data: {
+        recommendedRoles: result.recommendedRoles,
+        primaryRoleFitScore: result.scores.placementReadiness,
+        skillGaps: result.missingSkills,
+        improvementActions: result.recommendedActions,
+        learningPriorities: result.learningPriorities,
+        readinessSummary: result.summary,
+      },
+    };
+  }
+
+  // 9d. Add custom evidence claim
+  if (cleanEndpoint === "student/addEvidence") {
+    const created = addCustomEvidence({
+      title: vars?.title || "Untitled Evidence",
+      type: vars?.type || "PROJECT",
+      source: vars?.source || "Manual upload",
+      sourceUrl: vars?.sourceUrl || "",
+      description: vars?.description || "",
+      skills: vars?.skills || [],
+    });
+    const updated = computeReadinessAnalysis();
+    saveAnalysis(updated);
+    return { success: true, evidence: created };
+  }
+
+  // 9e. Confirm OCR extracted skills
+  if (cleanEndpoint === "student/confirmExtractedSkills") {
+    const skills = Array.isArray(vars?.skills) ? vars.skills : [];
+    if (skills.length > 0) {
+      addCustomEvidence({
+        title: `Verified Skills (${skills.length})`,
+        type: "CERTIFICATE",
+        source: "Document OCR",
+        skills,
+      });
+      saveAnalysis(computeReadinessAnalysis());
+    }
+    return { success: true, count: skills.length };
+  }
+
+  // 9f. Update recruiter consent
+  if (cleanEndpoint === "student/updateConsent") {
+    const visibility = vars?.consent ? "CONSENTED" : "PRIVATE";
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(visibility));
+      } catch {}
+    }
+    return { success: true, recruiterVisibility: visibility };
+  }
+
+  // 10. Student Dashboard Data (100% live from real connected sources & AI analysis)
   if (cleanEndpoint === "student/getDashboardData") {
-    let gh: any = null;
-    try {
-      const rawGh = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
-      if (rawGh) gh = JSON.parse(rawGh);
-    } catch {}
+    const { google, github, linkedin, consent } = getConnectedSources();
+    const live = computeReadinessAnalysis();
+    const saved = getSavedAnalysis();
 
-    const evidenceItems: any[] = gh
-      ? [{
-          id: 1,
-          title: `GitHub Repository Portfolio (@${gh.username})`,
-          type: "PROJECT",
-          source: "GitHub Public REST API",
-          verificationStatus: "VERIFIED",
-          verifiedAt: gh.connectedAt || new Date().toISOString(),
-          url: gh.profileUrl || `https://github.com/${gh.username}`,
-          scoreContribution: 0,
-        }]
-      : [];
+    // Use saved AI-enhanced narrative when available & source count matches, otherwise live computed analysis
+    const analysis =
+      saved && saved.analyzedCount === live.analyzedCount && saved.aiEnhanced
+        ? {
+            ...live,
+            summary: saved.summary,
+            technicalStrengths: saved.technicalStrengths,
+            areasForImprovement: saved.areasForImprovement,
+            recommendedRoles: saved.recommendedRoles,
+            missingSkills: saved.missingSkills,
+            recommendedActions: saved.recommendedActions,
+            learningPriorities: saved.learningPriorities,
+            engine: saved.engine,
+            aiEnhanced: true,
+            analyzedAt: saved.analyzedAt,
+          }
+        : {
+            ...live,
+            analyzedAt: saved?.analyzedAt || "",
+          };
 
-    const topSkills: string[] = gh?.data?.topLanguages || [];
+    const displayName =
+      google?.fullName || linkedin?.data?.name || github?.data?.name || "";
 
     return {
-      score: 0,
-      user: null,
+      score: analysis.scores.overallScore,
+      user: google || null,
+      analysis,
       profile: {
         id: 0,
-        name: gh?.data?.name || "",
-        targetRole: "",
-        department: "",
-        employabilityScore: 0,
-        placementReadiness: 0,
-        verifiedEvidence: evidenceItems.length,
-        totalEvidence: evidenceItems.length,
-        profileCompletion: 0,
-        recruiterVisibility: "PRIVATE",
+        name: displayName,
+        targetRole: analysis.detectedRole || "Connect GitHub to detect",
+        department: github ? `GitHub · @${github.username}` : "Not connected yet",
+        employabilityScore: analysis.scores.overallScore,
+        placementReadiness: analysis.scores.placementReadiness,
+        verifiedEvidence: analysis.evidenceItems.filter((e) => e.verificationStatus === "VERIFIED").length,
+        totalEvidence: analysis.evidenceItems.length,
+        profileCompletion: analysis.scores.profileCompletion,
+        recruiterVisibility: consent,
         collegeName: "",
         cgpa: null,
       },
       assessment: {
-        overallScore: 0,
-        technicalScore: 0,
-        evidenceStrengthScore: 0,
-        problemSolvingScore: 0,
-        academicScore: 0,
+        overallScore: analysis.scores.overallScore,
+        technicalScore: analysis.scores.technicalScore,
+        evidenceStrengthScore: analysis.scores.evidenceStrengthScore,
+        problemSolvingScore: analysis.scores.problemSolvingScore,
+        academicScore: analysis.scores.profileVerificationScore,
       },
-      evidence: evidenceItems,
+      evidence: analysis.evidenceItems,
       recommendations: {
-        recommendedRoles: [],
-        primaryRoleFitScore: 0,
-        missingSkills: [],
-        recommendedActions: [],
-        learningPriorities: [],
-        readinessSummary: "",
+        recommendedRoles: analysis.recommendedRoles,
+        primaryRoleFitScore: analysis.scores.placementReadiness,
+        matchScore: analysis.scores.placementReadiness,
+        missingSkills: analysis.missingSkills,
+        recommendedActions: analysis.recommendedActions,
+        learningPriorities: analysis.learningPriorities,
+        readinessSummary: analysis.summary,
+        reasoning: analysis.summary,
       },
-      skills: topSkills,
+      skills: analysis.detectedSkills.map((skillName, idx) => ({
+        id: idx + 1,
+        skillName,
+      })),
       student: {
-        department: "",
+        department: github ? `GitHub · @${github.username}` : "",
         cgpa: null,
-        targetRole: "",
-        recruiterVisibility: "PRIVATE",
+        targetRole: analysis.detectedRole,
+        recruiterVisibility: consent,
         collegeName: "",
       },
       pillars: {
-        academic: { score: 0, weight: 25, verified: false },
-        projects: { score: 0, weight: 30, verified: Boolean(gh) },
-        evidence: { score: 0, weight: 25, verified: false },
-        skills: { score: 0, weight: 20, verified: false },
+        academic: { score: analysis.scores.profileVerificationScore, weight: 20, verified: Boolean(google || linkedin) },
+        projects: { score: analysis.scores.technicalScore, weight: 35, verified: Boolean(github) },
+        evidence: { score: analysis.scores.evidenceStrengthScore, weight: 25, verified: Boolean(github || linkedin) },
+        skills: { score: analysis.scores.problemSolvingScore, weight: 20, verified: Boolean(github) },
       },
-      evidenceList: evidenceItems,
-      recentActivities: [],
-      topSkills,
+      evidenceList: analysis.evidenceItems,
+      recentActivities: analysis.recentActivities,
+      topSkills: analysis.detectedSkills,
     };
   }
 
-  // 11. Verification Matrix (no fabricated user values)
+  // 11. Verification Matrix (live cross-source consistency across Google, GitHub & LinkedIn)
   if (cleanEndpoint === "verification/getMatrix") {
-    let gh: any = null;
-    let li: any = null;
-    try {
-      const rawGh = typeof window !== "undefined" ? localStorage.getItem("careeros_github") : null;
-      if (rawGh) gh = JSON.parse(rawGh);
-      const rawLi = typeof window !== "undefined" ? localStorage.getItem("careeros_linkedin") : null;
-      if (rawLi) li = JSON.parse(rawLi);
-    } catch {}
+    const { google, github, linkedin } = getConnectedSources();
+    const ghUsername = github?.username || null;
+    const ghRepos = github ? (github.data?.public_repos ?? github.data?.repos?.length ?? 0) : 0;
+    const topLangs = github?.data?.topLanguages?.length ? github.data.topLanguages.join(", ") : null;
 
-    const ghUsername = gh?.username || null;
-    const ghRepos = gh ? (gh.data?.public_repos ?? gh.data?.repos?.length ?? 0) : 0;
-    const topLangs = gh?.data?.topLanguages?.length ? gh.data.topLanguages.join(", ") : null;
+    const liName = linkedin?.data?.name || null;
+    const liEmail = linkedin?.data?.email || null;
 
-    const liUsername = li?.username || null;
-    const liSkills = li?.data?.skills?.length ? li.data.skills.join(", ") : null;
+    const nameStatus =
+      google && linkedin
+        ? google.fullName.toLowerCase() === (liName || "").toLowerCase()
+          ? "CONSISTENT"
+          : "NEEDS_REVIEW"
+        : google || linkedin || github
+        ? "PARTIALLY_VERIFIED"
+        : "UNABLE_TO_VERIFY";
+
+    const emailStatus =
+      google && liEmail
+        ? google.email.toLowerCase() === liEmail.toLowerCase()
+          ? "CONSISTENT"
+          : "NEEDS_REVIEW"
+        : google || liEmail
+        ? "PARTIALLY_VERIFIED"
+        : "UNABLE_TO_VERIFY";
+
+    const matrix = [
+      {
+        field: "Full Name",
+        sources: ([] as string[])
+          .concat(google ? ["Google"] : [])
+          .concat(github ? ["GitHub"] : [])
+          .concat(linkedin ? ["LinkedIn"] : []),
+        careerOsValue: google?.fullName || "Not signed in",
+        ocrValue: "—",
+        linkedinValue: liName || "Not Connected",
+        githubValue: github ? (github.data?.name || github.username) : "Not Connected",
+        status: nameStatus,
+      },
+      {
+        field: "Verified Email",
+        sources: ([] as string[])
+          .concat(google ? ["Google"] : [])
+          .concat(linkedin && liEmail ? ["LinkedIn"] : []),
+        careerOsValue: google?.email || "Not signed in",
+        ocrValue: "—",
+        linkedinValue: liEmail || "Not Connected",
+        githubValue: "—",
+        status: emailStatus,
+      },
+      {
+        field: "Primary Languages / Skills",
+        sources: github ? ["GitHub"] : [],
+        careerOsValue: topLangs || "—",
+        ocrValue: "—",
+        linkedinValue: "Not exposed by OIDC",
+        githubValue: topLangs || "Not Connected",
+        status: topLangs ? "CONSISTENT" : "UNABLE_TO_VERIFY",
+      },
+      {
+        field: "Public Repositories",
+        sources: github ? ["GitHub"] : [],
+        careerOsValue: github ? `${ghRepos} Repos` : "—",
+        ocrValue: "—",
+        linkedinValue: "—",
+        githubValue: github ? `${ghRepos} Public Repos` : "Not Connected",
+        status: github ? "CONSISTENT" : "UNABLE_TO_VERIFY",
+      },
+    ];
+
+    const consistent = matrix.filter(
+      (r) => r.status === "CONSISTENT" || r.status === "VERIFIED"
+    ).length;
+    const needsReview = matrix.filter((r) => r.status === "NEEDS_REVIEW").length;
+
+    const connectedAccounts = {
+      github: Boolean(github),
+      githubData: github ? { username: ghUsername, publicRepos: ghRepos } : null,
+      linkedin: Boolean(linkedin),
+      linkedinData: linkedin ? { username: liName || linkedin.username, email: liEmail } : null,
+    };
 
     return {
-      accounts: {
-        github: Boolean(gh),
-        githubData: gh ? {
-          username: ghUsername,
-          publicRepos: ghRepos,
-        } : null,
-        linkedin: Boolean(li),
-        linkedinData: li ? {
-          username: liUsername,
-        } : null,
-      },
+      matrix,
+      rows: matrix,
+      summary: { total: matrix.length, consistent, needsReview },
+      connectedAccounts,
+      accounts: connectedAccounts,
+    };
+  }
       rows: [
         {
           field: "Full Name",

@@ -259,7 +259,7 @@ export default function Platform({ role }: { role: Role }) {
         </header>
 
         <main className="flex-1 px-5 py-7 lg:px-8 lg:py-9">
-          {role === "student" && <StudentWorkspace active={active} />}
+          {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
           {role === "college" && <CollegeWorkspace active={active} />}
           {role === "recruiter" && <RecruiterWorkspace active={active} />}
         </main>
@@ -271,7 +271,7 @@ export default function Platform({ role }: { role: Role }) {
 /* ========================================================================= */
 /* STUDENT WORKSPACE                                                         */
 /* ========================================================================= */
-function StudentWorkspace({ active }: { active: string }) {
+function StudentWorkspace({ active, setActive }: { active: string; setActive: (tab: string) => void }) {
   const { isAuthenticated, user } = useAuth();
   const dashboardQuery = trpc.student.getDashboardData.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -327,6 +327,13 @@ function StudentWorkspace({ active }: { active: string }) {
   if (active === "roadmap") return <StudentRoadmapView data={data} refetch={dashboardQuery.refetch} />;
   if (active === "passport") return <StudentPassportView data={data} refetch={dashboardQuery.refetch} />;
 
+  const analysis = data?.analysis;
+  const checks: any[] = analysis?.checks || [];
+  const analyzedCount = analysis?.analyzedCount ?? 0;
+  const totalChecks = analysis?.totalChecks ?? 4;
+  const overallStatus = analysis?.overallStatus ?? "not_started";
+  const priorityActions: any[] = data?.recommendations?.recommendedActions || [];
+
   return (
     <div className="mx-auto max-w-7xl animate-in space-y-8">
       {/* Profile Data & Cross-Source Verification Quick Banner */}
@@ -340,7 +347,7 @@ function StudentWorkspace({ active }: { active: string }) {
               Profile Data & Verification Center
             </h3>
             <p className="text-xs text-[#5e746b] mt-0.5">
-              Cross-reference your Career OS profile, PaddleOCR documents, GitHub code, and LinkedIn records.
+              Cross-reference your Google identity, GitHub repositories, LinkedIn account, and submitted evidence.
             </p>
           </div>
         </div>
@@ -360,8 +367,8 @@ function StudentWorkspace({ active }: { active: string }) {
             {profile?.name ? `Welcome, ${profile.name.split(" ")[0]}.` : "Welcome."}
           </h2>
           <p className="mt-1.5 text-sm text-[#71817b]">
-            Target role: <strong className="text-[#31574d]">{profile?.targetRole}</strong> · Department:{" "}
-            {profile?.department}
+            Target role: <strong className="text-[#31574d]">{profile?.targetRole || "Connect GitHub to detect"}</strong>
+            {profile?.department ? ` · ${profile.department}` : ""}
           </p>
         </div>
         <Button
@@ -369,32 +376,97 @@ function StudentWorkspace({ active }: { active: string }) {
           disabled={recalculateMutation.isPending}
           className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146]"
         >
-          {recalculateMutation.isPending ? <Loader2 className="mr-2 animate-spin" size={15} /> : <RefreshCw className="mr-2" size={15} />}
-          Recalculate Readiness
+          {recalculateMutation.isPending ? <Loader2 className="mr-2 animate-spin" size={15} /> : <Sparkles className="mr-2" size={15} />}
+          Run Full AI Analysis
         </Button>
       </div>
+
+      {/* AI Analysis Coverage & Completeness Checklist */}
+      <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#e7eeea] pb-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="eyebrow">AI Analysis Coverage</span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  overallStatus === "complete"
+                    ? "bg-[#e5f1ec] text-[#176b5a] border border-[#c4ded4]"
+                    : overallStatus === "partial"
+                    ? "bg-[#fff4dc] text-[#8b671f] border border-[#fae2ae]"
+                    : "bg-[#eef2f0] text-[#64756e] border border-[#d6e0db]"
+                }`}
+              >
+                {overallStatus === "complete"
+                  ? "All sources analyzed"
+                  : overallStatus === "partial"
+                  ? `${analyzedCount}/${totalChecks} analyzed`
+                  : "Not analyzed yet"}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs text-[#64756e]">{analysis?.summary}</p>
+          </div>
+          {analysis?.analyzedAt && (
+            <span className="shrink-0 rounded-full border border-[#dce7e1] bg-[#f7f8f5] px-3 py-1 text-[11px] font-medium text-[#546d64]">
+              {analysis.engine} · {new Date(analysis.analyzedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            </span>
+          )}
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {checks.map((chk) => (
+            <div
+              key={chk.id}
+              className={`flex flex-col justify-between rounded-xl border p-3.5 text-xs ${
+                chk.status === "analyzed"
+                  ? "border-[#c4ded4] bg-[#f4faf7]"
+                  : "border-[#e2ece7] bg-[#f9fbfa]"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#14221f]">{chk.label}</span>
+                  {chk.status === "analyzed" ? (
+                    <CheckCircle2 size={15} className="shrink-0 text-[#187563]" />
+                  ) : (
+                    <AlertCircle size={15} className="shrink-0 text-[#c9962b]" />
+                  )}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#62776e]">{chk.detail}</p>
+              </div>
+              {chk.actionLabel && (
+                <button
+                  type="button"
+                  onClick={() => setActive(chk.targetTab)}
+                  className="mt-3 inline-flex items-center gap-1 self-start text-[11px] font-semibold text-[#135f52] hover:underline"
+                >
+                  {chk.actionLabel} <ArrowRight size={12} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Metrics Row */}
       <div className="grid gap-4 rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
         <Metric
           label="Career Readiness Score"
           value={`${score}/100`}
-          note={score > 0 ? "Evidence-weighted assessment" : "Add evidence to calculate"}
+          note={score > 0 ? "Calculated from real evidence" : "Connect sources to calculate"}
         />
         <Metric
           label="Placement Readiness"
           value={`${profile?.placementReadiness ?? 0}/100`}
-          note="Based on verified skills"
+          note="Role fit & portfolio depth"
         />
         <Metric
           label="Verified Evidence"
           value={`${profile?.verifiedEvidence ?? 0}`}
-          note={`${profile?.totalEvidence ?? 0} total claims submitted`}
+          note={`${profile?.totalEvidence ?? 0} total artifacts tracked`}
         />
         <Metric
           label="Profile Completion"
           value={`${profile?.profileCompletion ?? 0}%`}
-          note="Academic & project data"
+          note={`${analyzedCount} of ${totalChecks} sources linked`}
         />
       </div>
 
@@ -413,15 +485,15 @@ function StudentWorkspace({ active }: { active: string }) {
             <div className="flex flex-col items-center">
               {scoreRing(score, "Readiness Score")}
               <p className="mt-3 max-w-[190px] text-center text-xs text-[#7b8983]">
-                Weighted across technical depth, verified artifacts, and academic signals.
+                Weighted across technical depth, evidence strength, problem solving, and verified identity.
               </p>
             </div>
             <div className="space-y-4">
               {[
-                ["Technical depth", data?.assessment?.technicalScore ?? 60],
-                ["Evidence strength", data?.assessment?.evidenceStrengthScore ?? 50],
-                ["Problem solving", data?.assessment?.problemSolvingScore ?? 55],
-                ["Academic performance", data?.assessment?.academicScore ?? 70],
+                ["Technical depth (GitHub)", data?.assessment?.technicalScore ?? 0],
+                ["Evidence strength", data?.assessment?.evidenceStrengthScore ?? 0],
+                ["Problem solving & impact", data?.assessment?.problemSolvingScore ?? 0],
+                ["Identity verification", data?.assessment?.academicScore ?? 0],
               ].map(([label, val]) => (
                 <div key={label as string}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
@@ -445,28 +517,30 @@ function StudentWorkspace({ active }: { active: string }) {
           </div>
           <h3 className="mt-2 font-display text-xl font-semibold">Priority Roadmap Steps</h3>
           <p className="mt-2 text-sm leading-6 text-[#c3d6ce]">
-            Demonstrated proof beats self-reported claims. Focus next on these actionable evidence items:
+            Tailored automatically from your real connected accounts and analysis gaps:
           </p>
           <div className="mt-5 space-y-2.5">
-            {[
-              ["System design documentation", "Write an architectural trade-off document", "2 hrs"],
-              ["Automated test coverage", "Add integration tests and link PR in evidence", "3 hrs"],
-              ["API telemetry & observability", "Add logging and metric monitoring", "1.5 hrs"],
-            ].map(([title, desc, time]) => (
-              <div
-                key={title}
-                className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/5 p-3 text-left transition hover:bg-white/10"
-              >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e4b85c] text-[#3b2b0e]">
-                  <ArrowRight size={14} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold">{title}</p>
-                  <p className="truncate text-[11px] text-[#b8d4c8]">{desc}</p>
+            {priorityActions.length > 0 ? (
+              priorityActions.slice(0, 4).map((item: any) => (
+                <div
+                  key={item.title}
+                  className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/5 p-3 text-left transition hover:bg-white/10"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e4b85c] text-[#3b2b0e]">
+                    <ArrowRight size={14} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold">{item.title}</p>
+                    <p className="truncate text-[11px] text-[#b8d4c8]">{item.reason}</p>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-[#e4b85c]">{item.time}</span>
                 </div>
-                <span className="text-[11px] text-[#e4b85c]">{time}</span>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="rounded-lg border border-white/15 bg-white/5 p-4 text-xs text-[#c3d6ce]">
+                All primary actions completed! Keep shipping verified projects and evidence.
+              </p>
+            )}
           </div>
         </section>
       </div>
@@ -1000,9 +1074,10 @@ function StudentPassportView({ data, refetch }: { data: any; refetch: () => void
             <div className="flex items-start justify-between">
               <div>
                 <p className="eyebrow text-[#b8d4c8]">Career OS Employability Passport</p>
-                <h3 className="mt-2 font-display text-2xl font-bold">{profile?.name}</h3>
+                <h3 className="mt-2 font-display text-2xl font-bold">{profile?.name || "Career OS Student"}</h3>
                 <p className="mt-1 text-sm text-[#c3d6ce]">
-                  {profile?.targetRole} · Class of {profile?.graduationYear}
+                  {profile?.targetRole || "Connect profiles to detect role"}
+                  {profile?.graduationYear ? ` · Class of ${profile.graduationYear}` : ""}
                 </p>
               </div>
               <span className="grid h-12 w-12 place-items-center rounded-lg border border-white/20 bg-white/10">

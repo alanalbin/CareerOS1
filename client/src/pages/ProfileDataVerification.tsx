@@ -186,8 +186,8 @@ export default function ProfileDataVerification() {
               <span className="text-xs font-semibold text-[#62776e]">Career OS Account</span>
               <User size={16} className="text-[#135f52]" />
             </div>
-            <p className="mt-2 text-xl font-bold font-display text-[#14221f]">
-              Not Connected
+            <p className="mt-2 text-xl font-bold font-display text-[#14221f] truncate">
+              {user?.fullName || user?.email || "Not Connected"}
             </p>
             <span className="mt-1 inline-block text-[11px] font-semibold text-[#135f52] bg-[#eaf4f0] px-2 py-0.5 rounded">
               Primary Identity

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { runFullAIAnalysis } from "@/lib/readinessAnalyzer";
 import { toast } from "sonner";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -138,10 +139,15 @@ export default function StudentProfilesView() {
         const profile = decodeOAuthHash(hash.slice(4));
         if (profile?.username) {
           localStorage.setItem("careeros_github", JSON.stringify(profile));
-          toast.success(`Connected GitHub account @${profile.username}!`);
-          utils.student.getProfessionalProfiles.invalidate();
-          utils.student.getDashboardData.invalidate();
-          utils.verification.getMatrix.invalidate();
+          toast.success(`Connected GitHub @${profile.username}! Running AI analysis...`);
+          runFullAIAnalysis().then((analysis) => {
+            toast.success(
+              `Analysis updated: ${analysis.scores.overallScore}/100 (${analysis.analyzedCount}/${analysis.totalChecks} sources)`
+            );
+            utils.student.getProfessionalProfiles.invalidate();
+            utils.student.getDashboardData.invalidate();
+            utils.verification.getMatrix.invalidate();
+          });
         }
       } catch {
         toast.error("Failed to read GitHub profile response.");
@@ -156,10 +162,15 @@ export default function StudentProfilesView() {
         const profile = decodeOAuthHash(hash.slice(4));
         if (profile?.data?.name || profile?.username) {
           localStorage.setItem("careeros_linkedin", JSON.stringify(profile));
-          toast.success(`Connected LinkedIn as ${profile.data?.name || profile.username}!`);
-          utils.student.getProfessionalProfiles.invalidate();
-          utils.student.getDashboardData.invalidate();
-          utils.verification.getMatrix.invalidate();
+          toast.success(`Connected LinkedIn as ${profile.data?.name || profile.username}! Running AI analysis...`);
+          runFullAIAnalysis().then((analysis) => {
+            toast.success(
+              `Analysis updated: ${analysis.scores.overallScore}/100 (${analysis.analyzedCount}/${analysis.totalChecks} sources)`
+            );
+            utils.student.getProfessionalProfiles.invalidate();
+            utils.student.getDashboardData.invalidate();
+            utils.verification.getMatrix.invalidate();
+          });
         }
       } catch {
         toast.error("Failed to read LinkedIn profile response.");
