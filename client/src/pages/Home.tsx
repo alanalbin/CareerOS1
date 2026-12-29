@@ -257,7 +257,7 @@ export default function Home() {
       <main className="overflow-hidden">
         <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="app-grid relative overflow-hidden border-b border-[#dfe8e2]">
           <AnimatedBackground />
-          <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14 lg:px-8 lg:pb-28 lg:pt-24">
+          <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 pb-14 pt-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14 lg:px-8 lg:pb-28 lg:pt-24">
             <div className="animate-in max-w-xl self-center">
               <div className="eyebrow mb-4 flex items-center gap-2 lg:mb-6">
                 <span className="h-px w-7 bg-[#d29e38]" /> CAREER READINESS INTELLIGENCE
@@ -310,7 +310,7 @@ export default function Home() {
               Career OS brings scattered proof of capability into one explainable profile — so a student knows what to work on, a college knows where to intervene, and a recruiter knows what they are seeing.
             </p>
           </div>
-          <div className="mt-12 grid border-y border-[#dce7e1] md:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 border-y border-[#dce7e1] md:grid-cols-4">
             {[
               ["01", "Collect", "Academic, project, certification, internship, and OCR document data."],
               ["02", "Validate", "Keep source, hash, and human verification status attached to every claim."],
@@ -339,7 +339,7 @@ export default function Home() {
                 Built for the students, administrators, and hiring teams who value demonstrated capability.
               </p>
             </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
               {roles.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -371,7 +371,7 @@ export default function Home() {
           </div>
         </motion.section>
 
-        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:px-8" id="passport">
+        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-20 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:px-8" id="passport">
           <div>
             <div className="eyebrow">Employability Passport</div>
             <h2 className="font-display mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
@@ -413,7 +413,7 @@ export default function Home() {
                 <ShieldCheck size={14} /> Consent-enabled
               </span>
             </div>
-            <div className="grid gap-4 py-5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 py-5 sm:grid-cols-3">
               <div>
                 <p className="eyebrow">Readiness</p>
                 <p className="mt-2 font-display text-3xl font-semibold">

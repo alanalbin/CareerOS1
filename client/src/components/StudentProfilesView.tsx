@@ -302,18 +302,18 @@ export default function StudentProfilesView() {
       </div>
 
       {/* Profiles Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* GitHub Card */}
         <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
-          <div>
-            <div className="flex items-start justify-between border-b border-[#e7eeea] pb-4">
-              <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#24292f] text-white">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#e7eeea] pb-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#24292f] text-white">
                   <Github size={22} />
                 </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-[#14221f]">GitHub Integration</h3>
-                  <p className="text-xs text-[#71817b]">Source: Official GitHub REST API</p>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-[#14221f] break-words">GitHub Integration</h3>
+                  <p className="text-xs text-[#71817b] break-words">Source: Official GitHub REST API</p>
                 </div>
               </div>
               <span
@@ -486,15 +486,15 @@ export default function StudentProfilesView() {
 
         {/* LinkedIn Card */}
         <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
-          <div>
-            <div className="flex items-start justify-between border-b border-[#e7eeea] pb-4">
-              <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#0a66c2] text-white">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#e7eeea] pb-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#0a66c2] text-white">
                   <Linkedin size={22} />
                 </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-[#14221f]">LinkedIn Integration</h3>
-                  <p className="text-xs text-[#71817b]">Source: LinkedIn Public Profile</p>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-[#14221f] break-words">LinkedIn Integration</h3>
+                  <p className="text-xs text-[#71817b] break-words">Source: LinkedIn Public Profile</p>
                 </div>
               </div>
               <span

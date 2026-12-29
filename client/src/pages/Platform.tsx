@@ -53,7 +53,7 @@ function scoreRing(score: number, label: string, accent = "var(--ring-accent)") 
   return (
     <div className="flex items-center gap-3">
       <div
-        className="relative grid h-16 w-16 place-items-center rounded-full transition-transform hover:scale-105"
+        className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full transition-transform hover:scale-105"
         style={{
           background: `conic-gradient(${accent} 0deg ${score * 3.6}deg, var(--ring-track) ${score * 3.6}deg 360deg)`,
         }}
@@ -62,7 +62,7 @@ function scoreRing(score: number, label: string, accent = "var(--ring-accent)") 
           <span className="font-display text-lg font-semibold text-[#14221f]">{score}</span>
         </div>
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="text-xs text-[#7a8983]">{label}</p>
         <p className="mt-0.5 text-xs font-semibold text-[#31574d]">out of 100</p>
       </div>
@@ -90,10 +90,10 @@ function StatusPill({ status }: { status: string }) {
 
 function Metric({ label, value, note }: { label: string; value: string | number; note: string }) {
   return (
-    <div className="border-l border-[#dce7e1] pl-4 first:border-l-0 first:pl-0 transition hover:translate-x-0.5">
-      <p className="eyebrow">{label}</p>
-      <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#14221f]">{value}</p>
-      <p className="mt-1 text-xs text-[#7a8983]">{note}</p>
+    <div className="min-w-0 border-t border-[#dce7e1] pt-3.5 first:border-t-0 first:pt-0 sm:border-t-0 sm:pt-0 lg:border-l lg:pl-4 lg:first:border-l-0 lg:first:pl-0 transition hover:translate-x-0.5">
+      <p className="eyebrow break-words">{label}</p>
+      <p className="mt-1.5 sm:mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#14221f]">{value}</p>
+      <p className="mt-1 text-xs text-[#7a8983] break-words">{note}</p>
     </div>
   );
 }
@@ -427,10 +427,10 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
   const approvalStatus: string = data?.approvalStatus || "PENDING";
 
   return (
-    <div className="mx-auto max-w-7xl animate-in space-y-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-6 sm:space-y-8">
       {/* College Approval Status Banner */}
       <div
-        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border p-4 text-xs ${
+        className={`flex min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-3 overflow-hidden rounded-xl border p-4 text-xs ${
           approvalStatus === "APPROVED"
             ? "border-[#c4ded4] bg-[#e9f5f0] text-[#17594b]"
             : approvalStatus === "REJECTED"
@@ -438,7 +438,7 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
             : "border-[#f2dca2] bg-[#fffaf0] text-[#755612]"
         }`}
       >
-        <div className="flex items-start sm:items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-start sm:items-center gap-3">
           {approvalStatus === "APPROVED" ? (
             <CheckCircle2 size={18} className="shrink-0 text-[#187563]" />
           ) : approvalStatus === "REJECTED" ? (
@@ -446,15 +446,15 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
           ) : (
             <AlertCircle size={18} className="shrink-0 text-[#c9962b]" />
           )}
-          <div>
-            <p className="font-bold text-sm">
+          <div className="min-w-0 flex-1">
+            <p className="font-bold text-sm break-words">
               {approvalStatus === "APPROVED"
                 ? "Approved by College — Visible to Recruiters"
                 : approvalStatus === "REJECTED"
                 ? "College Approval Rejected"
                 : "Pending College Approval"}
             </p>
-            <p className="mt-0.5 opacity-90">
+            <p className="mt-0.5 opacity-90 break-words">
               {approvalStatus === "APPROVED"
                 ? "Your verified profile is live in both College Workspace and Recruiter Workspace."
                 : approvalStatus === "REJECTED"
@@ -469,36 +469,36 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       </div>
 
       {/* Profile Data & Cross-Source Verification Quick Banner */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#cde0d5] bg-gradient-to-r from-[#eef6f2] to-[#f7faf8] p-5 panel-shadow">
-        <div className="flex items-center gap-3.5">
+      <div className="flex min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden rounded-xl border border-[#cde0d5] bg-gradient-to-r from-[#eef6f2] to-[#f7faf8] p-4 sm:p-5 panel-shadow">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#135f52] text-white">
             <ShieldCheck size={22} />
           </span>
-          <div>
-            <h3 className="font-display text-base font-semibold text-[#14221f]">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-base font-semibold text-[#14221f] break-words">
               Profile Data & Verification Center
             </h3>
-            <p className="text-xs text-[#5e746b] mt-0.5">
+            <p className="text-xs text-[#5e746b] mt-0.5 break-words">
               Cross-reference your Google identity, GitHub repositories, LinkedIn account, and submitted evidence.
             </p>
           </div>
         </div>
         <Link
           href="/student/profile-data"
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#135f52] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
+          className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#135f52] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
         >
-          Open Verification Matrix <ArrowRight size={14} />
+          Open Verification Matrix <ArrowRight size={14} className="shrink-0" />
         </Link>
       </div>
 
       {/* Header Banner */}
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div>
+      <div className="flex min-w-0 flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="min-w-0">
           <div className="eyebrow">Personalized Career Intelligence</div>
-          <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
+          <h2 className="font-display mt-2 text-2xl sm:text-3xl font-semibold tracking-tight break-words">
             {profile?.name ? `Welcome, ${profile.name.split(" ")[0]}.` : "Welcome."}
           </h2>
-          <p className="mt-1.5 text-sm text-[#71817b]">
+          <p className="mt-1.5 text-sm text-[#71817b] break-words">
             Target role: <strong className="text-[#31574d]">{profile?.targetRole || "Connect GitHub to detect"}</strong>
             {profile?.department ? ` · ${profile.department}` : ""}
           </p>
@@ -506,7 +506,7 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
         <Button
           onClick={() => recalculateMutation.mutate()}
           disabled={recalculateMutation.isPending}
-          className="bg-[#135f52] font-semibold text-white hover:bg-[#0d5146]"
+          className="w-full md:w-auto bg-[#135f52] font-semibold text-white hover:bg-[#0d5146]"
         >
           {recalculateMutation.isPending ? <Loader2 className="mr-2 animate-spin" size={15} /> : <Sparkles className="mr-2" size={15} />}
           Run Full AI Analysis
@@ -514,9 +514,9 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       </div>
 
       {/* AI Analysis Coverage & Completeness Checklist */}
-      <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#e7eeea] pb-4 sm:flex-row sm:items-center">
-          <div>
+      <section className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
+        <div className="flex min-w-0 flex-col justify-between gap-3 border-b border-[#e7eeea] pb-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="eyebrow">AI Analysis Coverage</span>
               <span
@@ -535,34 +535,34 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
                   : "Not analyzed yet"}
               </span>
             </div>
-            <p className="mt-1.5 text-xs text-[#64756e]">{analysis?.summary}</p>
+            <p className="mt-1.5 text-xs text-[#64756e] break-words">{analysis?.summary}</p>
           </div>
           {analysis?.analyzedAt && (
-            <span className="shrink-0 rounded-full border border-[#dce7e1] bg-[#f7f8f5] px-3 py-1 text-[11px] font-medium text-[#546d64]">
+            <span className="shrink-0 self-start sm:self-center rounded-full border border-[#dce7e1] bg-[#f7f8f5] px-3 py-1 text-[11px] font-medium text-[#546d64]">
               {analysis.engine} · {new Date(analysis.analyzedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {checks.map((chk) => (
             <div
               key={chk.id}
-              className={`flex flex-col justify-between rounded-xl border p-3.5 text-xs ${
+              className={`flex min-w-0 flex-col justify-between rounded-xl border p-3.5 text-xs ${
                 chk.status === "analyzed"
                   ? "border-[#c4ded4] bg-[#f4faf7]"
                   : "border-[#e2ece7] bg-[#f9fbfa]"
               }`}
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#14221f]">{chk.label}</span>
+                  <span className="min-w-0 break-words font-semibold text-[#14221f]">{chk.label}</span>
                   {chk.status === "analyzed" ? (
                     <CheckCircle2 size={15} className="shrink-0 text-[#187563]" />
                   ) : (
                     <AlertCircle size={15} className="shrink-0 text-[#c9962b]" />
                   )}
                 </div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#62776e]">{chk.detail}</p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#62776e] break-words">{chk.detail}</p>
               </div>
               {chk.actionLabel && (
                 <button
@@ -579,7 +579,7 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       </section>
 
       {/* Metrics Row */}
-      <div className="grid gap-4 rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
         <Metric
           label="Career Readiness Score"
           value={`${score}/100`}
@@ -603,34 +603,34 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       </div>
 
       {/* Two Column Section */}
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
-        <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
-          <div className="flex items-center justify-between border-b border-[#e7eeea] pb-4">
-            <div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_.85fr]">
+        <section className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
+          <div className="flex items-center justify-between gap-2 border-b border-[#e7eeea] pb-4">
+            <div className="min-w-0">
               <div className="eyebrow">Readiness Indicators</div>
-              <h3 className="mt-1 font-display text-lg font-semibold text-[#14221f]">
+              <h3 className="mt-1 font-display text-base sm:text-lg font-semibold leading-snug text-[#14221f] break-words">
                 Demonstrated Capability Signal
               </h3>
             </div>
           </div>
-          <div className="mt-6 grid gap-6 sm:grid-cols-[.75fr_1.25fr] sm:items-center">
-            <div className="flex flex-col items-center">
+          <div className="mt-5 sm:mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[.75fr_1.25fr] sm:items-center">
+            <div className="flex min-w-0 flex-col items-center">
               {scoreRing(score, "Readiness Score")}
-              <p className="mt-3 max-w-[190px] text-center text-xs text-[#7b8983]">
+              <p className="mt-3 max-w-[220px] text-center text-xs text-[#7b8983]">
                 Weighted across technical depth, evidence strength, problem solving, and verified identity.
               </p>
             </div>
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {[
                 ["Technical depth (GitHub)", data?.assessment?.technicalScore ?? 0],
                 ["Evidence strength", data?.assessment?.evidenceStrengthScore ?? 0],
                 ["Problem solving & impact", data?.assessment?.problemSolvingScore ?? 0],
                 ["Identity verification", data?.assessment?.academicScore ?? 0],
               ].map(([label, val]) => (
-                <div key={label as string}>
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#35574d]">{label}</span>
-                    <span className="font-display font-semibold text-[#135f52]">{val}/100</span>
+                <div key={label as string} className="min-w-0">
+                  <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="min-w-0 break-words font-semibold text-[#35574d]">{label}</span>
+                    <span className="shrink-0 font-display font-semibold text-[#135f52]">{val}/100</span>
                   </div>
                   <div className="data-bar">
                     <span style={{ width: `${val}%` }} />
@@ -642,13 +642,13 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
         </section>
 
         {/* Next Best Actions */}
-        <section className="rounded-xl border border-[#dce7e1] bg-[#143a32] p-6 text-white panel-shadow">
-          <div className="flex items-center justify-between">
+        <section className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-[#143a32] p-4 sm:p-6 text-white panel-shadow">
+          <div className="flex items-center justify-between gap-2">
             <div className="eyebrow text-[#b8d4c8]">Next Best Actions</div>
-            <Sparkles size={17} className="text-[#e4b85c]" />
+            <Sparkles size={17} className="shrink-0 text-[#e4b85c]" />
           </div>
-          <h3 className="mt-2 font-display text-xl font-semibold">Priority Roadmap Steps</h3>
-          <p className="mt-2 text-sm leading-6 text-[#c3d6ce]">
+          <h3 className="mt-2 font-display text-lg sm:text-xl font-semibold break-words">Priority Roadmap Steps</h3>
+          <p className="mt-2 text-sm leading-6 text-[#c3d6ce] break-words">
             Tailored automatically from your real connected accounts and analysis gaps:
           </p>
           <div className="mt-5 space-y-2.5">
@@ -656,16 +656,16 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
               priorityActions.slice(0, 4).map((item: any) => (
                 <div
                   key={item.title}
-                  className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/5 p-3 text-left transition hover:bg-white/10"
+                  className="flex min-w-0 items-center gap-3 rounded-lg border border-white/15 bg-white/5 p-3 text-left transition hover:bg-white/10"
                 >
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e4b85c] text-[#3b2b0e]">
                     <ArrowRight size={14} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold">{item.title}</p>
+                    <p className="text-xs font-semibold break-words">{item.title}</p>
                     <p className="truncate text-[11px] text-[#b8d4c8]">{item.reason}</p>
                   </div>
-                  <span className="shrink-0 text-[11px] text-[#e4b85c]">{item.time}</span>
+                  <span className="shrink-0 whitespace-nowrap text-[11px] text-[#e4b85c]">{item.time}</span>
                 </div>
               ))
             ) : (
@@ -678,13 +678,13 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       </div>
 
       {/* Recent Evidence Table */}
-      <div className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
-        <div className="flex items-center justify-between border-b border-[#e7eeea] pb-4">
-          <div>
+      <div className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7eeea] pb-4">
+          <div className="min-w-0">
             <div className="eyebrow">Evidence Records</div>
-            <h3 className="mt-1 font-display text-lg font-semibold">What is strengthening your profile</h3>
+            <h3 className="mt-1 font-display text-base sm:text-lg font-semibold break-words">What is strengthening your profile</h3>
           </div>
-          <span className="text-xs font-semibold text-[#135f52]">
+          <span className="shrink-0 text-xs font-semibold text-[#135f52]">
             {data?.evidence?.length ?? 0} total records
           </span>
         </div>
@@ -807,11 +807,11 @@ function StudentEvidenceView({ data, refetch }: { data: any; refetch: () => void
   const evidenceList = data?.evidence || [];
 
   return (
-    <div className="mx-auto max-w-7xl animate-in space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-6">
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div>
+        <div className="min-w-0">
           <div className="eyebrow">Artifact & Claim Repository</div>
-          <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">Evidence Library</h2>
+          <h2 className="font-display mt-2 text-2xl sm:text-3xl font-semibold tracking-tight">Evidence Library</h2>
           <p className="mt-1.5 text-sm text-[#71817b]">
             Every skill claim is backed by a verified document, project repository, or institutional endorsement.
           </p>
@@ -851,14 +851,14 @@ function StudentEvidenceView({ data, refetch }: { data: any; refetch: () => void
           evidenceList.map((item: any) => (
             <div
               key={item.id}
-              className="grid gap-3 border-b border-[#e7eeea] px-5 py-4 last:border-0 md:grid-cols-[1.5fr_.8fr_.8fr_1fr_auto] md:items-center md:gap-4"
+              className="grid grid-cols-1 gap-3 border-b border-[#e7eeea] px-4 sm:px-5 py-4 last:border-0 md:grid-cols-[1.5fr_.8fr_.8fr_1fr_auto] md:items-center md:gap-4"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#eef5f1] text-[#187563]">
                   {item.source === "GitHub" ? <Github size={16} /> : <FileCheck2 size={16} />}
                 </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#14221f]">{item.title}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#14221f] break-words">{item.title}</p>
                   {item.sourceUrl && (
                     <a
                       href={item.sourceUrl}
@@ -1053,11 +1053,11 @@ function StudentRoadmapView({ data, refetch }: { data: any; refetch: () => void 
   const recommendedRoles = freshRec?.recommendedRoles ?? [];
 
   return (
-    <div className="mx-auto max-w-7xl animate-in space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
+        <div className="min-w-0">
           <div className="eyebrow">Personalized Intervention Engine</div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight">Your Career Roadmap</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Your Career Roadmap</h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#71817b]">
             Targeted, evidence-generating actions prioritized by your target role requirements.
           </p>
@@ -1099,25 +1099,25 @@ function StudentRoadmapView({ data, refetch }: { data: any; refetch: () => void 
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-        <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_.85fr]">
+        <section className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
           <h3 className="font-display text-lg font-semibold text-[#14221f] border-b border-[#e7eeea] pb-3">
             Recommended Actions
           </h3>
           <div className="divide-y divide-[#e7eeea]">
             {tasks.length > 0 ? tasks.map((task: { title: string; skill?: string; time?: string; reason?: string }) => (
-              <div key={task.title} className="flex items-start gap-4 py-4">
-                <div className="mt-1 grid h-6 w-6 place-items-center rounded-full border border-[#187563] bg-[#eef5f1] text-[#187563]">
+              <div key={task.title} className="flex min-w-0 items-start gap-3 sm:gap-4 py-4">
+                <div className="mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#187563] bg-[#eef5f1] text-[#187563]">
                   <Check size={14} />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-[#14221f]">{task.title}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold text-[#14221f] break-words">{task.title}</p>
                     <span className="rounded-full bg-[#eef5f1] px-2 py-0.5 text-[11px] text-[#4d7162]">
                       {task.skill}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#7b8b84]">{task.reason}</p>
+                  <p className="mt-1 text-xs text-[#7b8b84] break-words">{task.reason}</p>
                   <p className="mt-1.5 text-[11px] font-semibold text-[#a0823d]">Estimated effort: {task.time}</p>
                 </div>
               </div>
@@ -1125,8 +1125,8 @@ function StudentRoadmapView({ data, refetch }: { data: any; refetch: () => void 
           </div>
         </section>
 
-        <aside className="space-y-6">
-          <div className="rounded-xl border border-[#dce7e1] bg-[#edf4ef] p-6">
+        <aside className="min-w-0 space-y-6">
+          <div className="rounded-xl border border-[#dce7e1] bg-[#edf4ef] p-4 sm:p-6">
             <div className="eyebrow">Why This Matters</div>
             <h3 className="mt-2 font-display text-xl font-semibold text-[#14221f]">Activity vs. Evidence</h3>
             <p className="mt-3 text-sm leading-6 text-[#5e766b]">
@@ -1185,61 +1185,61 @@ function StudentPassportView({ data, refetch }: { data: any; refetch: () => void
   });
 
   return (
-    <div className="mx-auto max-w-7xl animate-in space-y-6">
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div>
+    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-6">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="min-w-0">
           <div className="eyebrow">Shareable Talent Profile</div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight">Employability Passport</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Employability Passport</h2>
           <p className="mt-1.5 text-sm text-[#71817b]">
             A verified passport of demonstrated capabilities. Private academic details stay confidential.
           </p>
         </div>
         <Button
           onClick={() => toast.success("Employability Passport exported as PDF")}
-          className="border border-[#cbdad3] bg-white text-sm font-semibold text-[#31574d] hover:bg-[#f1f6f3]"
+          className="w-full md:w-auto border border-[#cbdad3] bg-white text-sm font-semibold text-[#31574d] hover:bg-[#f1f6f3]"
         >
           <Download className="mr-2" size={15} /> Export Passport
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
-        <section className="overflow-hidden rounded-xl border border-[#dce7e1] bg-white panel-shadow">
-          <div className="bg-[#143a32] p-7 text-white">
-            <div className="flex items-start justify-between">
-              <div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_.8fr]">
+        <section className="min-w-0 w-full overflow-hidden rounded-xl border border-[#dce7e1] bg-white panel-shadow">
+          <div className="bg-[#143a32] p-5 sm:p-7 text-white">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <p className="eyebrow text-[#b8d4c8]">Career OS Employability Passport</p>
-                <h3 className="mt-2 font-display text-2xl font-bold">{profile?.name || "Career OS Student"}</h3>
-                <p className="mt-1 text-sm text-[#c3d6ce]">
+                <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold break-words">{profile?.name || "Career OS Student"}</h3>
+                <p className="mt-1 text-sm text-[#c3d6ce] break-words">
                   {profile?.targetRole || "Connect profiles to detect role"}
                   {profile?.graduationYear ? ` · Class of ${profile.graduationYear}` : ""}
                 </p>
               </div>
-              <span className="grid h-12 w-12 place-items-center rounded-lg border border-white/20 bg-white/10">
+              <span className="grid h-11 w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-lg border border-white/20 bg-white/10">
                 <ShieldCheck size={24} className="text-[#e4b85c]" />
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-4 p-6 border-b border-[#e7eeea]">
-            <div>
-              <p className="eyebrow">Readiness</p>
-              <p className="mt-1 font-display text-2xl font-semibold text-[#14221f]">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 p-4 sm:p-6 border-b border-[#e7eeea]">
+            <div className="min-w-0">
+              <p className="eyebrow text-[10px] sm:text-[11px] leading-tight">Readiness</p>
+              <p className="mt-1 font-display text-lg sm:text-2xl font-semibold text-[#14221f]">
                 {profile?.employabilityScore}/100
               </p>
             </div>
-            <div>
-              <p className="eyebrow">Verified Evidence</p>
-              <p className="mt-1 font-display text-2xl font-semibold text-[#14221f]">
+            <div className="min-w-0">
+              <p className="eyebrow text-[10px] sm:text-[11px] leading-tight">Verified Evidence</p>
+              <p className="mt-1 font-display text-lg sm:text-2xl font-semibold text-[#14221f]">
                 {profile?.verifiedEvidence}
               </p>
             </div>
-            <div>
-              <p className="eyebrow">Role Alignment</p>
-              <p className="mt-1 font-display text-2xl font-semibold text-[#14221f]">
+            <div className="min-w-0">
+              <p className="eyebrow text-[10px] sm:text-[11px] leading-tight">Role Alignment</p>
+              <p className="mt-1 font-display text-lg sm:text-2xl font-semibold text-[#14221f]">
                 {profile?.placementReadiness}%
               </p>
             </div>
           </div>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <p className="eyebrow">Verified Capabilities</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {data?.skills && data.skills.length > 0 ? (
@@ -1259,8 +1259,8 @@ function StudentPassportView({ data, refetch }: { data: any; refetch: () => void
         </section>
 
         {/* Consent Settings Aside */}
-        <aside className="space-y-6">
-          <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
+        <aside className="min-w-0 space-y-6">
+          <section className="overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <div className="eyebrow">Recruiter Discovery</div>
@@ -1350,14 +1350,14 @@ function CollegeWorkspace({ active, session }: { active: string; session: OrgSes
             pendingList.map((item: any) => (
               <div
                 key={item.id}
-                className="flex flex-col gap-4 border-b border-[#e7eeea] p-5 last:border-0 md:flex-row md:items-center"
+                className="flex min-w-0 flex-col gap-4 border-b border-[#e7eeea] p-4 sm:p-5 last:border-0 md:flex-row md:items-center"
               >
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#eef5f1] text-[#187563]">
                   <FileCheck2 size={17} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#14221f]">{item.title}</p>
-                  <p className="mt-0.5 text-xs text-[#82918b]">
+                  <p className="text-sm font-semibold text-[#14221f] break-words">{item.title}</p>
+                  <p className="mt-0.5 text-xs text-[#82918b] break-words">
                     Student: {item.studentName} ({item.studentEmail}) · {item.department} · Source: {item.source}
                   </p>
                   {item.sourceUrl && (
@@ -1412,13 +1412,13 @@ function CollegeWorkspace({ active, session }: { active: string; session: OrgSes
           Aggregated proficiency across registered departments derived directly from verified student artifacts.
         </p>
 
-        <div className="overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
           {heatmap.length > 0 ? (
             <div className="space-y-4">
               {heatmap.map((row) => (
                 <div key={row.department} className="border-b border-[#edf2ef] pb-4 last:border-0">
-                  <p className="text-sm font-semibold text-[#14221f]">{row.department}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-6">
+                  <p className="text-sm font-semibold text-[#14221f] break-words">{row.department}</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-6">
                     {row.skills.map((sk) => (
                       <div
                         key={sk.skill}
@@ -1466,7 +1466,7 @@ function CollegeWorkspace({ active, session }: { active: string; session: OrgSes
             students.map((s: any) => (
               <div
                 key={s.id}
-                className="grid gap-3 border-b border-[#e7eeea] px-5 py-3.5 last:border-0 md:grid-cols-[1.4fr_.8fr_.7fr_.8fr_auto] md:items-center"
+                className="grid grid-cols-1 gap-3 border-b border-[#e7eeea] px-4 sm:px-5 py-3.5 last:border-0 md:grid-cols-[1.4fr_.8fr_.7fr_.8fr_auto] md:items-center"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {s.avatarUrl ? (
@@ -1561,7 +1561,7 @@ function CollegeWorkspace({ active, session }: { active: string; session: OrgSes
         </p>
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
         <Metric
           label="Students Tracked"
           value={overview?.metrics?.totalStudents ?? 0}
@@ -1585,7 +1585,7 @@ function CollegeWorkspace({ active, session }: { active: string; session: OrgSes
       </div>
 
       {/* Department Breakdown */}
-      <div className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
+      <div className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
         <div className="eyebrow">Department Readiness</div>
         <h3 className="mt-1 font-display text-lg font-semibold text-[#14221f]">
           Average Readiness by Academic Department
@@ -1701,15 +1701,15 @@ function RecruiterWorkspace({ active, session }: { active: string; session: OrgS
         <div className="space-y-4">
           {jobs.length > 0 ? (
             jobs.map((job: any) => (
-              <div key={job.id} className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow">
-                <div className="flex items-center justify-between border-b border-[#e7eeea] pb-4">
-                  <div>
+              <div key={job.id} className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7eeea] pb-4">
+                  <div className="min-w-0">
                     <p className="eyebrow">{job.employmentType.replace("_", " ")}</p>
-                    <h3 className="font-display text-xl font-semibold text-[#14221f]">{job.title}</h3>
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-[#14221f] break-words">{job.title}</h3>
                   </div>
                   <StatusPill status={job.status} />
                 </div>
-                <div className="grid gap-4 py-4 md:grid-cols-3 text-xs">
+                <div className="grid grid-cols-1 gap-4 py-4 md:grid-cols-3 text-xs">
                   <div>
                     <span className="eyebrow">Location</span>
                     <p className="font-semibold text-[#14221f] mt-1">{job.location}</p>
@@ -1827,8 +1827,8 @@ function RecruiterWorkspace({ active, session }: { active: string; session: OrgS
             candidates.map((candidate: any) => {
               const isShortlisted = shortlist.includes(String(candidate.id));
               return (
-                <div key={candidate.id} className="rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow">
-                  <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                <div key={candidate.id} className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-5 panel-shadow">
+                  <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       {candidate.avatarUrl ? (
                         <img
@@ -1842,14 +1842,14 @@ function RecruiterWorkspace({ active, session }: { active: string; session: OrgS
                           {(candidate.name || "C").split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
                         </div>
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold text-[#14221f]">{candidate.name}</p>
+                          <p className="text-sm font-semibold text-[#14221f] break-words">{candidate.name}</p>
                           <span className="inline-flex items-center gap-1 rounded-full border border-[#c4ded4] bg-[#e5f1ec] px-2 py-0.5 text-[10px] font-semibold text-[#176b5a]">
                             <CheckCircle2 size={10} /> College Approved
                           </span>
                         </div>
-                        <p className="text-xs text-[#82918b]">
+                        <p className="text-xs text-[#82918b] break-words">
                           {candidate.role} · {candidate.email}
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -1939,7 +1939,7 @@ function RecruiterWorkspace({ active, session }: { active: string; session: OrgS
         </p>
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-[#dce7e1] bg-white p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-5 panel-shadow sm:grid-cols-2 lg:grid-cols-4">
         <Metric
           label="Open Roles"
           value={overview?.metrics?.openRoles ?? 0}

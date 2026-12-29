@@ -95,7 +95,7 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
         </div>
 
         {/* 3D Content Grid */}
-        <div className="grid gap-0 md:grid-cols-[.9fr_1.1fr]">
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-[.9fr_1.1fr]">
           {/* Left: Mathematical Score Radial Ring */}
           <div className="border-b border-[#e8eeeb] p-6 md:border-b-0 md:border-r bg-gradient-to-b from-white to-[#fbfdfb]">
             <p className="eyebrow text-[#135f52]">Readiness Index</p>
