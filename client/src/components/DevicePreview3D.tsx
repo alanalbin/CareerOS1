@@ -80,17 +80,17 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
         }}
       >
         {/* Top App Header Bar */}
-        <div className="flex items-center justify-between border-b border-[#e8eeeb] px-6 py-4 bg-[#fafcfa]">
-          <div className="flex items-center gap-2.5">
-            <span className="h-3 w-3 rounded-full bg-[#e85e5e]" />
-            <span className="h-3 w-3 rounded-full bg-[#f4be4f]" />
-            <span className="h-3 w-3 rounded-full bg-[#60c454]" />
-            <span className="ml-2 font-display text-xs font-semibold text-[#14221f]">
+        <div className="flex items-center justify-between gap-2 border-b border-[#e8eeeb] px-4 py-3.5 sm:px-6 sm:py-4 bg-[#fafcfa]">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#e85e5e]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#f4be4f]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60c454]" />
+            <span className="ml-1 truncate font-display text-xs font-semibold text-[#14221f] whitespace-nowrap">
               Career OS · Passport View
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#e5f1ec] px-2.5 py-1 text-[11px] font-semibold text-[#176b5a]">
-            <ShieldCheck size={13} /> Live Verified
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#e5f1ec] px-2.5 py-1 text-[11px] font-semibold text-[#176b5a]">
+            <ShieldCheck size={13} className="shrink-0" /> Live Verified
           </span>
         </div>
 
