@@ -9,6 +9,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.view.Display;
 import android.view.View;
 import android.view.Window;
@@ -26,11 +27,29 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final String APP_HOST = "career-os-1.vercel.app";
+    private static final String WEB_GOOGLE_CLIENT_ID =
+            "213077350038-gegd0f1e9a0ac6fcmj9l4pncd3tf267f.apps.googleusercontent.com";
     private static final float TARGET_REFRESH_RATE = 120f;
 
     private WebView webView;
@@ -40,6 +59,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private boolean firstLoadFinished = false;
     private boolean hasMainFrameError = false;
+    private CredentialManager credentialManager;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -47,6 +67,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         enableHighRefreshRate();
         setContentView(R.layout.activity_main);
+
+        credentialManager = CredentialManager.create(this);
 
         View rootContainer = findViewById(R.id.rootContainer);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -140,26 +162,93 @@ public class MainActivity extends Activity {
         return getString(R.string.app_url);
     }
 
+    private void startNativeGoogleSignIn() {
+        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(WEB_GOOGLE_CLIENT_ID)
+                .setAutoSelectEnabled(false)
+                .build();
+
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build();
+
+        credentialManager.getCredentialAsync(
+                this,
+                request,
+                new CancellationSignal(),
+                Executors.newSingleThreadExecutor(),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse response) {
+                        try {
+                            Credential credential = response.getCredential();
+                            if (credential instanceof CustomCredential
+                                    && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                                GoogleIdTokenCredential googleCred =
+                                        GoogleIdTokenCredential.createFrom(credential.getData());
+                                String idToken = googleCred.getIdToken();
+                                runOnUiThread(() -> {
+                                    hasMainFrameError = false;
+                                    errorOverlay.setVisibility(View.GONE);
+                                    webView.loadUrl(
+                                            "https://" + APP_HOST + "/student#google_credential=" + Uri.encode(idToken)
+                                    );
+                                });
+                            } else {
+                                runOnUiThread(() ->
+                                        Toast.makeText(MainActivity.this, "Unsupported Google credential type", Toast.LENGTH_LONG).show()
+                                );
+                            }
+                        } catch (Throwable t) {
+                            runOnUiThread(() ->
+                                    Toast.makeText(MainActivity.this, "Google sign-in failed: " + t.getMessage(), Toast.LENGTH_LONG).show()
+                            );
+                        }
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException e) {
+                        if (e instanceof GetCredentialCancellationException) {
+                            return;
+                        }
+                        runOnUiThread(() ->
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        "Native Google Sign-In unavailable (" + e.getType() + "). Opening browser...",
+                                        Toast.LENGTH_SHORT
+                                ).show()
+                        );
+                        openBrowserGoogleLogin();
+                    }
+                }
+        );
+    }
+
+    private void openBrowserGoogleLogin() {
+        runOnUiThread(() -> {
+            Uri authUri = Uri.parse("https://" + APP_HOST + "/google-app-auth");
+            Intent chromeIntent = new Intent(Intent.ACTION_VIEW, authUri);
+            chromeIntent.setPackage("com.android.chrome");
+            chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(chromeIntent);
+            } catch (ActivityNotFoundException e) {
+                Intent fallback = new Intent(Intent.ACTION_VIEW, authUri);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(fallback);
+                } catch (ActivityNotFoundException ignored) {
+                    // No external browser available
+                }
+            }
+        });
+    }
+
     private final class AndroidAuthBridge {
         @JavascriptInterface
         public void startGoogleLogin() {
-            runOnUiThread(() -> {
-                Uri authUri = Uri.parse("https://" + APP_HOST + "/google-app-auth");
-                Intent chromeIntent = new Intent(Intent.ACTION_VIEW, authUri);
-                chromeIntent.setPackage("com.android.chrome");
-                chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    startActivity(chromeIntent);
-                } catch (ActivityNotFoundException e) {
-                    Intent fallback = new Intent(Intent.ACTION_VIEW, authUri);
-                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    try {
-                        startActivity(fallback);
-                    } catch (ActivityNotFoundException ignored) {
-                        // No external browser available
-                    }
-                }
-            });
+            runOnUiThread(MainActivity.this::startNativeGoogleSignIn);
         }
     }
 
@@ -214,7 +303,7 @@ public class MainActivity extends Activity {
         // Identify native app shell so Career OS opens the App Login Hub instead of marketing web page
         String defaultUa = settings.getUserAgentString();
         if (defaultUa != null && !defaultUa.contains("CareerOSApp")) {
-            settings.setUserAgentString(defaultUa + " CareerOSApp/1.2");
+            settings.setUserAgentString(defaultUa + " CareerOSApp/1.4");
         }
 
         CookieManager cookieManager = CookieManager.getInstance();
@@ -236,7 +325,7 @@ public class MainActivity extends Activity {
                 if ("http".equals(scheme) || "https".equals(scheme)) {
                     String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
                     if (host.equals(APP_HOST) && "/google-app-auth".equals(uri.getPath())) {
-                        new AndroidAuthBridge().startGoogleLogin();
+                        startNativeGoogleSignIn();
                         return true;
                     }
                     if (isInAppHost(host)) {

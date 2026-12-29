@@ -10,21 +10,46 @@ android {
         applicationId "com.careeros.app"
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 7
+        versionName "1.4.0"
+    }
+
+    signingConfigs {
+        release {
+            def ksFile = rootProject.file("careeros-release.jks")
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword System.getenv("CAREEROS_KEYSTORE_PASS") ?: "CareerOSRelease2026"
+                keyAlias "careeros"
+                keyPassword System.getenv("CAREEROS_KEYSTORE_PASS") ?: "CareerOSRelease2026"
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            def ksFile = rootProject.file("careeros-release.jks")
+            if (ksFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            def ksFile = rootProject.file("careeros-release.jks")
+            if (ksFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 }
 
 dependencies {
+    implementation 'androidx.credentials:credentials:1.6.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1'
 }
