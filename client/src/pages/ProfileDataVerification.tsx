@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +11,10 @@ import { ShieldCheck, CheckCircle2, AlertTriangle, HelpCircle, XCircle, FileText
 import { Link } from "wouter";
 
 export default function ProfileDataVerification() {
-  const matrixQuery = trpc.verification.getMatrix.useQuery();
+  const { isAuthenticated, user } = useAuth();
+  const matrixQuery = trpc.verification.getMatrix.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   const utils = trpc.useUtils();
 
@@ -97,6 +102,34 @@ export default function ProfileDataVerification() {
         );
     }
   };
+
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="min-h-screen bg-[#f7f8f5] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-[#dce7e1] bg-white p-8 text-center panel-shadow animate-in">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
+            <ShieldCheck size={24} />
+          </div>
+          <h1 className="font-display text-2xl font-bold text-[#14221f]">
+            Sign in required
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#62776e]">
+            Continue with your Google account to access your Profile Data & Verification Matrix.
+          </p>
+          <div className="mt-6 space-y-2.5">
+            <GoogleSignInButton label="Continue with Google" fullWidth className="py-2.5" />
+            <Button
+              asChild
+              variant="ghost"
+              className="w-full text-xs font-semibold text-[#64756e] hover:text-[#135f52]"
+            >
+              <Link href="/">Back to Home</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const matrixData = matrixQuery.data?.matrix || [];
   const summary = matrixQuery.data?.summary || { total: 0, consistent: 0, needsReview: 0 };

@@ -264,13 +264,42 @@ export default function Platform({ role }: { role: Role }) {
 /* STUDENT WORKSPACE                                                         */
 /* ========================================================================= */
 function StudentWorkspace({ active }: { active: string }) {
-  const dashboardQuery = trpc.student.getDashboardData.useQuery();
+  const { isAuthenticated, user } = useAuth();
+  const dashboardQuery = trpc.student.getDashboardData.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
   const recalculateMutation = trpc.student.recalculateReadiness.useMutation({
     onSuccess: (res) => {
       toast.success(`Career Readiness Score updated to ${res.breakdown.overallScore}/100`);
       dashboardQuery.refetch();
     },
   });
+
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="mx-auto my-8 max-w-md rounded-2xl border border-[#dce7e1] bg-white p-8 text-center panel-shadow animate-in">
+        <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
+          <LockKeyhole size={24} />
+        </div>
+        <h2 className="font-display text-2xl font-bold text-[#14221f]">
+          Sign in to access Student Workspace
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#62776e]">
+          Continue with your Google account to view your readiness score, evidence library, connected profiles, and employability passport.
+        </p>
+        <div className="mt-6 space-y-2.5">
+          <GoogleSignInButton label="Continue with Google" fullWidth className="py-2.5" />
+          <Button
+            asChild
+            variant="ghost"
+            className="w-full text-xs font-semibold text-[#64756e] hover:text-[#135f52]"
+          >
+            <Link href="/">Back to Home</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const data = dashboardQuery.data;
   const profile = data?.profile;
