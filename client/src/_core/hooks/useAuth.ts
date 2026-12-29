@@ -1,88 +1,46 @@
-import { startLogin } from "@/const";
-import { trpc } from "@/lib/trpc";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { clearGoogleSession, getStoredGoogleUser, type GoogleUser } from "@/lib/googleAuth";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
   redirectPath?: string;
 };
 
-export const normalizeUser = (raw: any) => {
-  if (!raw || typeof raw !== "object") return null;
-  const email = typeof raw.email === "string" && raw.email.trim() ? raw.email.trim() : "user@careeros.app";
-  const fallbackName = email.split("@")[0].split(/[._-]+/)[0] || "User";
-  const firstName =
-    typeof raw.firstName === "string" && raw.firstName.trim()
-      ? raw.firstName.trim()
-      : fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
-  const lastName = typeof raw.lastName === "string" ? raw.lastName.trim() : "";
-  const rawRole = typeof raw.role === "string" ? raw.role.toUpperCase() : "STUDENT";
-  const role =
-    rawRole === "COLLEGE_ADMIN" || rawRole === "COLLEGE"
-      ? "COLLEGE_ADMIN"
-      : rawRole === "RECRUITER"
-      ? "RECRUITER"
-      : "STUDENT";
+export const getPersistedUser = (): GoogleUser | null => getStoredGoogleUser();
 
-  return {
-    ...raw,
-    email,
-    firstName,
-    lastName,
-    role,
-  };
-};
-
-export const getPersistedUser = () => {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem("careeros_user");
-    return raw ? normalizeUser(JSON.parse(raw)) : null;
-  } catch {
-    return null;
+export const setPersistedUser = (_user: any, _token?: string) => {
+  if (!_user) {
+    clearGoogleSession();
   }
 };
 
-export const setPersistedUser = (_user: any, _token?: string) => {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.removeItem("careeros_user");
-    localStorage.removeItem("careeros_token");
-    localStorage.removeItem("careeros_accounts");
-    window.dispatchEvent(new Event("careeros:auth-change"));
-  } catch {}
-};
-
 export function useAuth(_options?: UseAuthOptions) {
-  // Auth & static users are intentionally cleared while a new login flow is designed
+  const [user, setUser] = useState<GoogleUser | null>(() => getStoredGoogleUser());
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      localStorage.removeItem("careeros_user");
-      localStorage.removeItem("careeros_token");
-      localStorage.removeItem("careeros_accounts");
-    } catch {}
+    const sync = () => setUser(getStoredGoogleUser());
+    window.addEventListener("careeros:auth-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("careeros:auth-change", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const logout = useCallback(async () => {
+    clearGoogleSession();
+    setUser(null);
     if (typeof window !== "undefined") {
-      try {
-        localStorage.removeItem("careeros_user");
-        localStorage.removeItem("careeros_token");
-        localStorage.removeItem("careeros_github");
-        localStorage.removeItem("careeros_linkedin");
-        localStorage.removeItem("careeros_accounts");
-      } catch {}
       window.location.href = "/";
     }
   }, []);
 
   return {
-    user: null as any,
+    user,
     profile: null as any,
     loading: false,
     error: null as any,
-    isAuthenticated: false,
+    isAuthenticated: Boolean(user),
     refresh: async () => ({}),
     logout,
   };

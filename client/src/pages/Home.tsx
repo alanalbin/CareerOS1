@@ -1,5 +1,13 @@
 import DevicePreview3D from "@/components/DevicePreview3D";
 import AnimatedBackground from "@/components/AnimatedBackground";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { useAuth } from "@/_core/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   ArrowRight,
   BarChart3,
@@ -7,6 +15,7 @@ import {
   ClipboardCheck,
   Github,
   GraduationCap,
+  LogOut,
   Menu,
   ShieldCheck,
   UsersRound,
@@ -42,6 +51,7 @@ const roles = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f7f8f5] text-[#14221f]">
@@ -66,7 +76,7 @@ export default function Home() {
 
           {/* Centered Navigation Pill */}
           <nav
-            className="hidden items-center justify-self-center gap-1 rounded-full border border-[#dce7e1]/90 bg-white/80 p-1 text-sm font-medium text-[#4d615a] shadow-xs md:flex"
+            className="hidden items-center justify-self-center gap-1 rounded-full border border-[#dce7e1]/90 bg-white/80 p-1 text-sm font-medium text-[#4d615a] shadow-xs lg:flex"
             aria-label="Main navigation"
           >
             <a
@@ -89,8 +99,41 @@ export default function Home() {
             </a>
           </nav>
 
-          {/* Right Action */}
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
+          {/* Right Actions */}
+          <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#cbdad3] bg-white px-2.5 py-1.5 text-sm font-medium text-[#14221f] shadow-xs transition hover:bg-[#f2f6f3]">
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName}
+                      className="h-6 w-6 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#135f52] text-[11px] font-bold text-white">
+                      {user.firstName.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="max-w-[120px] truncate">{user.firstName}</span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 border border-[#dce7e1] bg-white p-1.5 shadow-xl">
+                  <div className="border-b border-[#edf2ef] px-2.5 py-2">
+                    <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
+                    <p className="truncate text-[11px] text-[#71817b]">{user.email}</p>
+                  </div>
+                  <DropdownMenuItem
+                    onClick={() => logout()}
+                    className="mt-1 cursor-pointer gap-2 text-xs font-medium text-[#a33f3f] hover:bg-[#fce9e7]"
+                  >
+                    <LogOut size={14} /> Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <GoogleSignInButton label="Sign in" />
+            )}
             <Link
               href="/student"
               className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#135f52] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
@@ -102,7 +145,7 @@ export default function Home() {
 
           {/* Mobile Menu Toggle */}
           <button
-            className="justify-self-end rounded-md p-2 text-[#14221f] hover:bg-[#e9f0ec] md:hidden"
+            className="justify-self-end rounded-md p-2 text-[#14221f] hover:bg-[#e9f0ec] lg:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
@@ -111,7 +154,7 @@ export default function Home() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-[#dfe8e2] bg-white px-5 py-4 md:hidden">
+          <div className="border-t border-[#dfe8e2] bg-white px-5 py-4 lg:hidden">
             <div className="flex flex-col gap-2 text-sm">
               <a
                 href="#how-it-works"
@@ -136,8 +179,40 @@ export default function Home() {
               </a>
               <div className="mt-2 border-t border-[#edf2ef] pt-3 flex flex-col gap-2">
                 <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#73837c]">
-                  Workspaces
+                  Account & Workspaces
                 </p>
+                {isAuthenticated && user ? (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#dce7e1] bg-[#f7f8f5] px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      {user.avatarUrl ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt={user.fullName}
+                          className="h-7 w-7 rounded-full object-cover"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <span className="grid h-7 w-7 place-items-center rounded-full bg-[#135f52] text-xs font-bold text-white">
+                          {user.firstName.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
+                        <p className="truncate text-[10px] text-[#71817b]">{user.email}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => logout()}
+                      className="rounded p-1.5 text-[#a33f3f] hover:bg-[#fce9e7]"
+                      aria-label="Sign out"
+                    >
+                      <LogOut size={15} />
+                    </button>
+                  </div>
+                ) : (
+                  <GoogleSignInButton label="Sign in with Google" fullWidth />
+                )}
                 <Link
                   href="/student"
                   onClick={() => setMenuOpen(false)}

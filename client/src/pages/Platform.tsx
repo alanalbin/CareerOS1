@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/_core/hooks/useAuth";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
 import {
@@ -95,6 +97,7 @@ function Metric({ label, value, note }: { label: string; value: string | number;
 export default function Platform({ role }: { role: Role }) {
   const [active, setActive] = useState<string>(navByRole[role][0].id);
   const [mobileNav, setMobileNav] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
   const utils = trpc.useUtils();
 
   const title =
@@ -175,20 +178,44 @@ export default function Platform({ role }: { role: Role }) {
             })}
           </nav>
 
-          {/* User Profile Footer */}
+            {/* User Profile Footer */}
           <div className="mt-auto border-t border-[#dce7e1] px-2 pt-4">
-            <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center">
-              <p className="text-xs font-medium text-[#31574d]">Open Workspace</p>
-              <p className="mt-0.5 text-[11px] text-[#7a8983]">No account connected</p>
-              <Button
-                asChild
-                size="sm"
-                variant="outline"
-                className="mt-2.5 w-full border-[#cbdad3] text-xs font-semibold text-[#135f52] hover:bg-[#f2f6f3]"
-              >
-                <Link href="/">Back to Home</Link>
-              </Button>
-            </div>
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-3 rounded-lg border border-[#d5e2da] bg-white p-2.5">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.fullName}
+                    className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7e8df] text-xs font-bold text-[#135f52]">
+                    {user.firstName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
+                  <p className="truncate text-[10px] text-[#7a8983]">{user.email}</p>
+                </div>
+                <button
+                  onClick={() => {
+                    logout();
+                    toast.success("Signed out");
+                  }}
+                  className="rounded-md p-1.5 text-[#87958f] hover:bg-[#fce9e7] hover:text-[#a33f3f]"
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <LogOut size={15} />
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-[#d5e2da] bg-white p-3.5 text-center space-y-2.5">
+                <p className="text-xs font-medium text-[#31574d]">Open Workspace</p>
+                <GoogleSignInButton label="Sign in with Google" fullWidth className="py-2 text-xs" />
+              </div>
+            )}
           </div>
         </div>
       </aside>

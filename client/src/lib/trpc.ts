@@ -62,19 +62,27 @@ function writeLocalAccounts(accounts: Record<string, any>) {
 async function handleClientFallback(endpoint: string, vars: any = {}, method: "GET" | "POST" = "GET"): Promise<any> {
   const cleanEndpoint = endpoint.replace(/^\/+/, "");
 
-  // 1. Auth Me — zero static users
+  // 1. Auth Me — returns real Google session user if signed in, otherwise null
   if (cleanEndpoint === "auth/me") {
+    try {
+      const rawGoogle = typeof window !== "undefined" ? localStorage.getItem("careeros_google_user") : null;
+      if (rawGoogle) {
+        return { user: JSON.parse(rawGoogle), profile: null };
+      }
+    } catch {}
     return { user: null, profile: null };
   }
 
-  // 2. Auth disabled while new auth system is designed
+  // 2. Password-based auth disabled; Google Sign-In is active
   if (cleanEndpoint === "auth/register" || cleanEndpoint === "auth/login" || cleanEndpoint === "auth/requestPasswordReset") {
-    throw new Error("Authentication is currently disabled while we set up a new login system.");
+    throw new Error("Please use Continue with Google to sign in.");
   }
 
   // 3. Auth Logout
   if (cleanEndpoint === "auth/logout") {
     if (typeof window !== "undefined") {
+      localStorage.removeItem("careeros_google_user");
+      localStorage.removeItem("careeros_google_credential");
       localStorage.removeItem("careeros_user");
       localStorage.removeItem("careeros_token");
       localStorage.removeItem("careeros_github");
