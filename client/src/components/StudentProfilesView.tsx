@@ -275,28 +275,28 @@ export default function StudentProfilesView() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl animate-in space-y-6">
+    <div className="mx-auto w-full max-w-7xl min-w-0 animate-in space-y-6">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
+        <div className="min-w-0">
           <div className="eyebrow">Connected Identity & Artifacts</div>
-          <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">Professional Profiles</h2>
+          <h2 className="font-display mt-2 text-2xl sm:text-3xl font-semibold tracking-tight">Professional Profiles</h2>
           <p className="mt-1.5 text-sm text-[#71817b]">
             Connect your official external accounts to import verified code repositories, demonstrated technologies, and public career history.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
           <Button
             onClick={handleGenerateResume}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#6366f1] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#4f46e5]"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#6366f1] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#4f46e5]"
           >
-            <Sparkles size={15} /> Auto-Generate Resume
+            <Sparkles size={15} className="shrink-0" /> Auto-Generate Resume
           </Button>
           <Link
             href="/student/profile-data"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#135f52] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0d5146]"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#135f52] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0d5146]"
           >
-            <Database size={15} /> Open Profile Data & Verification <ArrowRight size={14} />
+            <Database size={15} className="shrink-0" /> Verification Matrix <ArrowRight size={14} className="shrink-0" />
           </Link>
         </div>
       </div>
@@ -304,7 +304,7 @@ export default function StudentProfilesView() {
       {/* Profiles Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* GitHub Card */}
-        <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow flex flex-col justify-between">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between border-b border-[#e7eeea] pb-4">
               <div className="flex items-center gap-3">
@@ -485,7 +485,7 @@ export default function StudentProfilesView() {
         </section>
 
         {/* LinkedIn Card */}
-        <section className="rounded-xl border border-[#dce7e1] bg-white p-6 panel-shadow flex flex-col justify-between">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between border-b border-[#e7eeea] pb-4">
               <div className="flex items-center gap-3">

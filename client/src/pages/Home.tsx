@@ -66,7 +66,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f7f8f5] text-[#14221f]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] text-[#14221f]">
       <header className="sticky top-0 z-40 border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/98 md:bg-[#f7f8f5]/95 md:backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 lg:px-8">
           {/* Brand */}

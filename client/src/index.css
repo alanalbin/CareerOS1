@@ -30,8 +30,10 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--background); color: var(--foreground); font-family: 'DM Sans', sans-serif; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+body { margin: 0; max-width: 100%; overflow-x: clip; background: var(--background); color: var(--foreground); font-family: 'DM Sans', sans-serif; overscroll-behavior-x: none; }
+#root { max-width: 100%; overflow-x: clip; }
+img, video, canvas { max-width: 100%; }
 button, a, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid rgba(126,183,168,.65); outline-offset: 3px; }

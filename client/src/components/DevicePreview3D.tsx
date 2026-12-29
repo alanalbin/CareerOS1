@@ -66,7 +66,7 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative ${className}`}
+      className={`relative w-full max-w-full overflow-hidden ${className}`}
       style={{ perspective: "1200px" }}
     >
       <div

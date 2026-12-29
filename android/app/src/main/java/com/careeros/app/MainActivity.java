@@ -91,6 +91,8 @@ public class MainActivity extends Activity {
 
         // Native tiled GPU compositor (no forced LAYER_TYPE_HARDWARE snapshot)
         webView.setScrollContainer(true);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             try {
                 webView.setRequestedFrameRate(TARGET_REFRESH_RATE);

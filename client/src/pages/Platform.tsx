@@ -147,10 +147,19 @@ export default function Platform({ role }: { role: Role }) {
       : "Find verified candidate capabilities with deterministic consent controls.";
 
   return (
-    <div className="flex min-h-screen bg-[#f7f8f5] text-[#14221f]">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] text-[#14221f]">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileNav && (
+        <div
+          className="fixed inset-0 z-20 bg-black/40 lg:hidden"
+          onClick={() => setMobileNav(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-72 border-r border-[#dce7e1] bg-[#f2f6f3] transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-72 max-w-[85vw] border-r border-[#dce7e1] bg-[#f2f6f3] transition-transform lg:static lg:translate-x-0 ${
           mobileNav ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -284,24 +293,24 @@ export default function Platform({ role }: { role: Role }) {
       </aside>
 
       {/* Main Content Pane */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[#dce7e1] bg-[#f7f8f5] px-5 py-4 lg:px-8">
-          <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        <header className="flex items-center justify-between gap-2 border-b border-[#dce7e1] bg-[#f7f8f5] px-4 py-3.5 sm:px-5 sm:py-4 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
-              className="rounded-md border border-[#d7e2db] bg-white p-2 lg:hidden text-[#61756c]"
+              className="shrink-0 rounded-md border border-[#d7e2db] bg-white p-2 lg:hidden text-[#61756c]"
               onClick={() => setMobileNav(true)}
               aria-label="Open navigation"
             >
               <Menu size={18} />
             </button>
-            <div>
+            <div className="min-w-0">
               <p className="eyebrow">Active Workspace</p>
-              <h1 className="font-display mt-0.5 text-xl font-semibold tracking-tight text-[#14221f]">
+              <h1 className="font-display mt-0.5 truncate text-lg sm:text-xl font-semibold tracking-tight text-[#14221f]">
                 {navByRole[role].find((item) => item.id === active)?.label ?? title}
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle className="h-8 w-8" />
             <Button
               asChild
@@ -314,7 +323,7 @@ export default function Platform({ role }: { role: Role }) {
           </div>
         </header>
 
-        <main className="flex-1 px-5 py-7 lg:px-8 lg:py-9">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9">
           {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
           {role === "college" && (
             orgSession ? (
@@ -682,19 +691,21 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
         {data?.evidence && data.evidence.length > 0 ? (
           <div className="mt-4 divide-y divide-[#e7eeea]">
             {data.evidence.slice(0, 4).map((item: any) => (
-              <div key={item.id} className="flex items-center justify-between py-3.5 first:pt-0">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#eef5f1] text-[#187563]">
+              <div key={item.id} className="flex items-center justify-between gap-3 py-3.5 first:pt-0">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#eef5f1] text-[#187563]">
                     <FileCheck2 size={16} />
                   </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#14221f]">{item.title}</p>
-                    <p className="text-xs text-[#82918b]">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#14221f]">{item.title}</p>
+                    <p className="truncate text-xs text-[#82918b]">
                       {item.type} · Source: {item.source}
                     </p>
                   </div>
                 </div>
-                <StatusPill status={item.verificationStatus} />
+                <div className="shrink-0">
+                  <StatusPill status={item.verificationStatus} />
+                </div>
               </div>
             ))}
           </div>

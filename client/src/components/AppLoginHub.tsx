@@ -13,7 +13,7 @@ export default function AppLoginHub() {
   const recruiterSignedIn = Boolean(getOrgSession("RECRUITER"));
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] text-[#14221f] flex flex-col px-5 py-6">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] text-[#14221f] flex flex-col px-4 py-5 sm:px-5 sm:py-6">
       {/* Minimal App Top Bar */}
       <div className="flex items-center justify-between">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#dce7e1] bg-white px-3 py-1 text-[11px] font-semibold text-[#135f52]">

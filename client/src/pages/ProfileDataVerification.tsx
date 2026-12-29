@@ -137,42 +137,42 @@ export default function ProfileDataVerification() {
   const accounts = matrixQuery.data?.connectedAccounts;
 
   return (
-    <div className="min-h-screen bg-[#f7f8f5] flex flex-col">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] flex flex-col">
       {/* Top Header */}
-      <header className="border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/95 backdrop-blur px-6 py-4 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/student" className="p-2 rounded-lg hover:bg-[#eaf2ee] transition text-[#5f706a]">
+      <header className="border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/98 md:backdrop-blur px-4 sm:px-6 py-3.5 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/student" className="shrink-0 p-2 rounded-lg hover:bg-[#eaf2ee] transition text-[#5f706a]">
               <ChevronLeft size={18} />
             </Link>
-            <div className="flex items-center gap-3">
-              <BrandLogo className="h-8 w-auto" />
-              <div>
-                <h1 className="font-display text-base font-bold text-[#14221f]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <BrandLogo className="h-7 w-auto shrink-0 sm:h-8" />
+              <div className="min-w-0">
+                <h1 className="truncate font-display text-sm sm:text-base font-bold text-[#14221f]">
                   Profile Data & Verification
                 </h1>
-                <p className="text-[11px] text-[#62776e]">
-                  Cross-source consistency analysis and credential verification matrix
+                <p className="truncate text-[11px] text-[#62776e]">
+                  Cross-source consistency & verification matrix
                 </p>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => matrixQuery.refetch()}
               disabled={matrixQuery.isFetching}
-              className="text-xs border-[#cbdad3] text-[#31574d] hover:bg-white"
+              className="flex-1 sm:flex-none text-xs border-[#cbdad3] text-[#31574d] hover:bg-white"
             >
               <RefreshCw size={13} className={`mr-1.5 ${matrixQuery.isFetching ? "animate-spin" : ""}`} />
               Refresh
             </Button>
             <Link
               href="/student"
-              className="rounded-md bg-[#135f52] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0d5146] transition"
+              className="flex-1 sm:flex-none text-center whitespace-nowrap rounded-md bg-[#135f52] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0d5146] transition"
             >
-              Back to Student Portal
+              Back to Portal
             </Link>
           </div>
         </div>
@@ -278,7 +278,47 @@ export default function ProfileDataVerification() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto mt-4">
+            <>
+              {/* Mobile stacked cards — zero horizontal swipe needed */}
+              <div className="mt-4 space-y-3 md:hidden">
+                {matrixData.map((row) => (
+                  <div key={row.field} className="rounded-xl border border-[#e7eeea] bg-[#f9fbfa] p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-[#14221f]">{row.field}</p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {row.sources.map((src) => (
+                            <span key={src} className="rounded bg-[#eef4f0] px-1.5 py-0.5 text-[10px] font-medium text-[#4d695d]">
+                              {src}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      {renderStatusBadge(row.status)}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#e7eeea] pt-2 text-[11px]">
+                      <div className="min-w-0">
+                        <p className="text-[#73837c]">Career OS</p>
+                        <p className="truncate font-semibold text-[#14221f]">{row.careerOsValue}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[#73837c]">GitHub</p>
+                        <p className="truncate font-medium text-[#50665e]">{row.githubValue}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[#73837c]">LinkedIn</p>
+                        <p className="truncate font-medium text-[#50665e]">{row.linkedinValue}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[#73837c]">OCR</p>
+                        <p className="truncate font-medium text-[#50665e]">{row.ocrValue}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {/* Desktop table */}
+              <div className="hidden md:block overflow-x-auto mt-4">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#e8eeeb] text-[11px] font-bold uppercase tracking-wider text-[#73837c] bg-[#f8faf8]">
@@ -338,6 +378,7 @@ export default function ProfileDataVerification() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
 
