@@ -16,6 +16,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -77,6 +78,7 @@ public class MainActivity extends Activity {
         }
 
         configureWebView();
+        webView.addJavascriptInterface(new AndroidAuthBridge(), "CareerOSAndroid");
 
         retryButton.setOnClickListener(v -> {
             hasMainFrameError = false;
@@ -91,11 +93,73 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
+        String deepLinkUrl = extractGoogleCallbackUrl(getIntent());
+        if (deepLinkUrl != null) {
+            webView.loadUrl(deepLinkUrl);
+        } else if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
             hideSplash();
         } else {
             webView.loadUrl(getString(R.string.app_url));
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String deepLinkUrl = extractGoogleCallbackUrl(intent);
+        if (deepLinkUrl != null && webView != null) {
+            hasMainFrameError = false;
+            errorOverlay.setVisibility(View.GONE);
+            webView.loadUrl(deepLinkUrl);
+        }
+    }
+
+    private String extractGoogleCallbackUrl(Intent intent) {
+        if (intent == null || intent.getData() == null) return null;
+        Uri data = intent.getData();
+        if (!"careeros".equalsIgnoreCase(data.getScheme())
+                || !"auth".equalsIgnoreCase(data.getHost())) {
+            return null;
+        }
+        String path = data.getPath() != null ? data.getPath() : "";
+        if (path.startsWith("/google")) {
+            String fragment = data.getFragment();
+            if (fragment != null && fragment.startsWith("credential=")) {
+                String cred = fragment.substring("credential=".length());
+                if (!cred.isEmpty()) {
+                    return "https://" + APP_HOST + "/student#google_credential=" + cred;
+                }
+            }
+            String queryCred = data.getQueryParameter("credential");
+            if (queryCred != null && !queryCred.isEmpty()) {
+                return "https://" + APP_HOST + "/student#google_credential=" + Uri.encode(queryCred);
+            }
+        }
+        return getString(R.string.app_url);
+    }
+
+    private final class AndroidAuthBridge {
+        @JavascriptInterface
+        public void startGoogleLogin() {
+            runOnUiThread(() -> {
+                Uri authUri = Uri.parse("https://" + APP_HOST + "/google-app-auth");
+                Intent chromeIntent = new Intent(Intent.ACTION_VIEW, authUri);
+                chromeIntent.setPackage("com.android.chrome");
+                chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(chromeIntent);
+                } catch (ActivityNotFoundException e) {
+                    Intent fallback = new Intent(Intent.ACTION_VIEW, authUri);
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try {
+                        startActivity(fallback);
+                    } catch (ActivityNotFoundException ignored) {
+                        // No external browser available
+                    }
+                }
+            });
         }
     }
 
@@ -162,8 +226,19 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "";
+                if ("careeros".equals(scheme)) {
+                    String next = extractGoogleCallbackUrl(new Intent(Intent.ACTION_VIEW, uri));
+                    if (next != null) {
+                        view.loadUrl(next);
+                    }
+                    return true;
+                }
                 if ("http".equals(scheme) || "https".equals(scheme)) {
                     String host = uri.getHost() != null ? uri.getHost().toLowerCase() : "";
+                    if (host.equals(APP_HOST) && "/google-app-auth".equals(uri.getPath())) {
+                        new AndroidAuthBridge().startGoogleLogin();
+                        return true;
+                    }
                     if (isInAppHost(host)) {
                         return false;
                     }

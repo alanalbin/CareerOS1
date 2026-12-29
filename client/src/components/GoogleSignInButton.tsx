@@ -127,11 +127,29 @@ export default function GoogleSignInButton({
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const isAndroidApp =
+    typeof window !== "undefined" &&
+    (navigator.userAgent.includes("CareerOSApp") ||
+      Boolean((window as any).CareerOSAndroid?.startGoogleLogin));
+
+  const handleTrigger = () => {
+    if (isAndroidApp) {
+      const bridge = (window as any).CareerOSAndroid;
+      if (bridge?.startGoogleLogin) {
+        bridge.startGoogleLogin();
+        return;
+      }
+      window.location.href = `${origin}/google-app-auth`;
+      return;
+    }
+    setModalOpen(true);
+  };
+
   return (
     <>
       <button
         type="button"
-        onClick={() => setModalOpen(true)}
+        onClick={handleTrigger}
         className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#cbdad3] bg-white px-4 py-2 text-sm font-semibold text-[#14221f] shadow-xs transition hover:border-[#9eb9ad] hover:bg-[#f6faf7] ${
           fullWidth ? "w-full" : ""
         } ${className}`}
