@@ -70,56 +70,34 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f7f8f5] text-[#14221f]">
       <header className="sticky top-0 z-40 border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
-          <Link href="/" className="flex items-center gap-3" aria-label="Career OS home">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-3 whitespace-nowrap" aria-label="Career OS home">
             <img
               src="/logo.svg"
               alt="Career OS"
-              className="h-10 w-auto object-contain transition-transform hover:scale-105"
+              className="h-9 w-auto shrink-0 object-contain transition-transform hover:scale-105"
             />
-            <div className="flex flex-col">
-              <span className="font-display text-xl font-bold tracking-tight text-[#14221f]">
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-xl font-bold tracking-tight text-[#14221f] whitespace-nowrap">
                 Career OS<span className="text-[#135f52]">.</span>
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#688177]">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[#688177] whitespace-nowrap">
                 Intelligence Platform
               </span>
             </div>
           </Link>
-          <nav className="hidden items-center gap-8 text-sm text-[#5f706a] md:flex" aria-label="Main navigation">
-            <a href="#how-it-works" className="transition-colors hover:text-[#135f52]">How it works</a>
-            <a href="#for-teams" className="transition-colors hover:text-[#135f52]">For teams</a>
-            <a href="#passport" className="transition-colors hover:text-[#135f52]">Employability Passport</a>
+          <nav className="hidden items-center gap-8 whitespace-nowrap text-sm font-medium text-[#5f706a] lg:flex xl:gap-10" aria-label="Main navigation">
+            <a href="#how-it-works" className="whitespace-nowrap transition-colors hover:text-[#135f52]">How it works</a>
+            <a href="#for-teams" className="whitespace-nowrap transition-colors hover:text-[#135f52]">For teams</a>
+            <a href="#passport" className="whitespace-nowrap transition-colors hover:text-[#135f52]">Employability Passport</a>
           </nav>
-          <div className="hidden items-center gap-2 md:flex">
-            {/* Direct visible portal login links */}
-            <div className="flex items-center gap-1 bg-white/70 p-1 rounded-lg border border-[#dce7e1]">
-              <Link
-                href="/login/student"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#135f52] hover:bg-[#eaf4f0] transition"
-              >
-                <GraduationCap size={14} /> Student Login
-              </Link>
-              <Link
-                href="/login/college"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#135f52] hover:bg-[#eaf4f0] transition"
-              >
-                <Building2 size={14} /> College Login
-              </Link>
-              <Link
-                href="/login/recruiter"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#135f52] hover:bg-[#eaf4f0] transition"
-              >
-                <Briefcase size={14} /> Recruiter Login
-              </Link>
-            </div>
-
+          <div className="hidden shrink-0 items-center gap-3 whitespace-nowrap lg:flex">
             {/* Always visible Login & Portals Dropdown */}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-[#135f52] transition hover:bg-[#e7f0ec] border border-[#dce7e1] bg-white shadow-xs">
-                <LogIn size={14} />
+              <DropdownMenuTrigger className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#dce7e1] bg-white px-3.5 py-2 text-sm font-medium text-[#135f52] shadow-xs transition hover:bg-[#e7f0ec]">
+                <LogIn size={15} className="shrink-0" />
                 <span>All Portals</span>
-                <ChevronDown size={13} className="opacity-70" />
+                <ChevronDown size={14} className="shrink-0 opacity-70" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60 bg-white p-1.5 shadow-xl border border-[#dce7e1]">
                 <div className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#73837c]">
@@ -171,18 +149,18 @@ export default function Home() {
             </DropdownMenu>
 
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 whitespace-nowrap">
                 <Link href={userWorkspaceLink} asChild>
                   <motion.a whileHover={{ rotateX: 2, rotateY: -2, scale: 1.02, z: 20 }} transition={{ type: "spring", stiffness: 300 }}
-                    className="flex items-center gap-2 rounded-md bg-[#eaf2ee] px-3 py-2 text-xs font-semibold text-[#135f52] hover:bg-[#dce9e3]"
+                    className="flex items-center gap-2 whitespace-nowrap rounded-md bg-[#eaf2ee] px-3 py-2 text-xs font-semibold text-[#135f52] hover:bg-[#dce9e3]"
                   >
-                    <User size={14} />
+                    <User size={14} className="shrink-0" />
                     <span>{user.firstName} ({user.role.replace("_", " ")})</span>
                   </motion.a>
                 </Link>
                 <Link href={userWorkspaceLink} asChild>
                   <motion.a whileHover={{ rotateX: 2, rotateY: -2, scale: 1.02, z: 20 }} transition={{ type: "spring", stiffness: 300 }}
-                    className="rounded-md bg-[#135f52] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
+                    className="whitespace-nowrap rounded-md bg-[#135f52] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
                   >
                     Go to Workspace <ArrowRight className="ml-1 inline" size={13} />
                   </motion.a>
@@ -190,9 +168,9 @@ export default function Home() {
               </div>
             ) : (
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-md bg-[#135f52] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d5146]">
+                <DropdownMenuTrigger className="flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#135f52] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d5146]">
                   <span>Get started</span>
-                  <ChevronDown size={14} className="opacity-80" />
+                  <ChevronDown size={14} className="shrink-0 opacity-80" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 bg-white p-1.5 shadow-xl border border-[#dce7e1]">
                   <div className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#73837c]">
@@ -232,12 +210,12 @@ export default function Home() {
               </DropdownMenu>
             )}
           </div>
-          <button className="rounded-md p-2 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+          <button className="rounded-md p-2 lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
         {menuOpen && (
-          <div className="border-t border-[#dfe8e2] px-5 py-4 md:hidden bg-white">
+          <div className="border-t border-[#dfe8e2] bg-white px-5 py-4 lg:hidden">
             <div className="flex flex-col gap-3 text-sm">
               <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="text-[#5f706a]">How it works</a>
               <a href="#for-teams" onClick={() => setMenuOpen(false)} className="text-[#5f706a]">For teams</a>
