@@ -66,53 +66,53 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] text-[#14221f]">
-      <header className="sticky top-0 z-40 border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/98 md:bg-[#f7f8f5]/95 md:backdrop-blur-md">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] text-[#111315]">
+      <header className="sticky top-0 z-40 border-b border-[#e6e9ef]/80 bg-[#f5f6f8]/95 md:backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 lg:px-8">
           {/* Brand */}
           <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="Career OS home">
             <BrandLogo className="h-8 w-auto shrink-0 transition-transform hover:scale-105" />
             <div className="flex flex-col leading-none">
-              <span className="font-display text-lg font-bold tracking-tight text-[#14221f] whitespace-nowrap">
-                Career OS<span className="text-[#135f52]">.</span>
+              <span className="font-display text-lg font-bold tracking-tight text-[#111315] whitespace-nowrap">
+                Career OS<span className="text-[#135f52] dark:text-[#ebff85]">.</span>
               </span>
-              <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#688177] whitespace-nowrap">
-                Intelligence Platform
+              <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#667085] whitespace-nowrap">
+                Readiness Platform
               </span>
             </div>
           </Link>
 
           {/* Centered Navigation Pill */}
           <nav
-            className="hidden items-center justify-self-center gap-1 rounded-full border border-[#dce7e1]/90 bg-white/80 p-1 text-sm font-medium text-[#4d615a] shadow-xs lg:flex"
+            className="hidden items-center justify-self-center gap-1 rounded-full border border-[#e6e9ef] bg-white p-1 text-sm font-medium text-[#475467] shadow-xs lg:flex"
             aria-label="Main navigation"
           >
             <a
               href="#how-it-works"
-              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#edf4f0] hover:text-[#135f52]"
+              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#f5f6f8] hover:text-[#111315]"
             >
               How it works
             </a>
             <a
               href="#for-teams"
-              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#edf4f0] hover:text-[#135f52]"
+              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#f5f6f8] hover:text-[#111315]"
             >
               For teams
             </a>
             <a
               href="#passport"
-              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#edf4f0] hover:text-[#135f52]"
+              className="whitespace-nowrap rounded-full px-4 py-1.5 transition-colors hover:bg-[#f5f6f8] hover:text-[#111315]"
             >
-              Employability Passport
+              Passport
             </a>
           </nav>
 
           {/* Right Actions */}
           <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
-            <ThemeToggle />
+            <ThemeToggle className="rounded-full" />
             {isAuthenticated && user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#cbdad3] bg-white px-2.5 py-1.5 text-sm font-medium text-[#14221f] shadow-xs transition hover:bg-[#f2f6f3]">
+                <DropdownMenuTrigger className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#e6e9ef] bg-white px-2.5 py-1.5 text-sm font-medium text-[#111315] shadow-xs transition hover:bg-[#f5f6f8]">
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
@@ -121,20 +121,20 @@ export default function Home() {
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#135f52] text-[11px] font-bold text-white">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#0c0e11] text-[11px] font-bold text-[#ebff85]">
                       {user.firstName.charAt(0).toUpperCase()}
                     </span>
                   )}
                   <span className="max-w-[120px] truncate">{user.firstName}</span>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 border border-[#dce7e1] bg-white p-1.5 shadow-xl">
-                  <div className="border-b border-[#edf2ef] px-2.5 py-2">
-                    <p className="truncate text-xs font-semibold text-[#14221f]">{user.fullName}</p>
-                    <p className="truncate text-[11px] text-[#71817b]">{user.email}</p>
+                <DropdownMenuContent align="end" className="w-56 border border-[#e6e9ef] bg-white p-1.5 shadow-xl">
+                  <div className="border-b border-[#eceef2] px-2.5 py-2">
+                    <p className="truncate text-xs font-semibold text-[#111315]">{user.fullName}</p>
+                    <p className="truncate text-[11px] text-[#667085]">{user.email}</p>
                   </div>
                   <DropdownMenuItem
                     onClick={() => logout()}
-                    className="mt-1 cursor-pointer gap-2 text-xs font-medium text-[#a33f3f] hover:bg-[#fce9e7]"
+                    className="mt-1 cursor-pointer gap-2 text-xs font-medium text-[#b42318] hover:bg-[#fef3f2]"
                   >
                     <LogOut size={14} /> Sign out
                   </DropdownMenuItem>
@@ -145,7 +145,7 @@ export default function Home() {
             )}
             <Link
               href="/student"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#135f52] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d5146]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0c0e11] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
             >
               <span>Open Workspace</span>
               <ArrowRight size={14} className="shrink-0" />
@@ -154,13 +154,13 @@ export default function Home() {
 
           {/* Mobile Actions */}
           <div className="flex items-center justify-self-end gap-2 lg:hidden">
-            <ThemeToggle className="h-8 w-8" />
+            <ThemeToggle className="h-9 w-9 rounded-full" />
             <button
-              className="rounded-md p-2 text-[#14221f] hover:bg-[#e9f0ec]"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#0c0e11] text-white dark:bg-[#ebff85] dark:text-[#111315]"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle menu"
             >
-              {menuOpen ? <X size={21} /> : <Menu size={21} />}
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
@@ -262,24 +262,26 @@ export default function Home() {
               <div className="eyebrow mb-4 flex items-center gap-2 lg:mb-6">
                 <span className="h-px w-7 bg-[#d29e38]" /> CAREER READINESS INTELLIGENCE
               </div>
-              <h1 className="font-display text-[2.65rem] font-semibold leading-[1.06] tracking-[-.04em] text-[#14221f] sm:text-5xl md:text-6xl">
+              <h1 className="font-display text-[2.5rem] font-semibold leading-[1.06] tracking-[-.04em] text-[#111315] sm:text-5xl md:text-6xl">
                 Measure skills.<br />
-                <span className="text-[#135f52]">Discover gaps.</span><br />
-                Build your career.
+                <span className="lime-pill mt-1 inline-block rounded-full bg-[#ebff85] px-4 py-0.5 text-[#111315]">
+                  Discover gaps.
+                </span><br />
+                <span className="font-light text-[#475467]">Build your career.</span>
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-7 text-[#5f706a] sm:mt-7 sm:text-lg sm:leading-8">
+              <p className="mt-5 max-w-lg text-base leading-7 text-[#667085] sm:mt-7 sm:text-lg sm:leading-8">
                 An evidence-based career readiness platform that helps students understand what they can demonstrate — backed by real academic records, verified artifacts, and transparent intelligence.
               </p>
               <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/student"
-                  className="inline-flex items-center justify-center rounded-lg bg-[#135f52] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#135f52]/15 transition hover:-translate-y-0.5 hover:bg-[#0d5146]"
+                  className="inline-flex items-center justify-center rounded-full bg-[#0c0e11] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
                 >
                   Check my readiness <ArrowRight className="ml-2 inline" size={16} />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex items-center justify-center rounded-lg border border-[#cbdad3] bg-white/70 px-5 py-3.5 text-sm font-semibold text-[#31574d] transition hover:bg-white"
+                  className="inline-flex items-center justify-center rounded-full border border-[#e6e9ef] bg-white px-6 py-3.5 text-sm font-semibold text-[#111315] transition hover:border-[#cfd5de]"
                 >
                   Explore platform
                 </a>
@@ -310,56 +312,71 @@ export default function Home() {
               Career OS brings scattered proof of capability into one explainable profile — so a student knows what to work on, a college knows where to intervene, and a recruiter knows what they are seeing.
             </p>
           </div>
-          <div className="mt-12 grid grid-cols-1 border-y border-[#dce7e1] md:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-4">
             {[
               ["01", "Collect", "Academic, project, certification, internship, and OCR document data."],
               ["02", "Validate", "Keep source, hash, and human verification status attached to every claim."],
               ["03", "Map", "Compare demonstrated capability with the requirements of a target role."],
               ["04", "Improve", "Turn gaps into a focused roadmap and reassess as new evidence arrives."],
-            ].map(([num, title, copy]) => (
-              <div key={num} className="border-b border-[#dce7e1] p-6 last:border-0 md:border-b-0 md:border-r md:last:border-r-0">
-                <div className="font-display text-sm font-semibold text-[#d29e38]">{num}</div>
-                <h3 className="mt-10 font-display text-lg font-semibold">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#71817b]">{copy}</p>
+            ].map(([num, title, copy], i) => (
+              <div
+                key={num}
+                className={`p-6 transition hover:-translate-y-0.5 ${
+                  i === 1 ? "bento-card-lime" : i === 3 ? "bento-card-obsidian" : "bento-card"
+                }`}
+              >
+                <div className={`font-display text-xs font-bold inline-block rounded-full px-2.5 py-0.5 ${
+                  i === 1
+                    ? "bg-black/10 text-[#111315]"
+                    : i === 3
+                    ? "bg-[#ebff85] text-[#111315]"
+                    : "bg-[#f5f6f8] text-[#111315]"
+                }`}>{num}</div>
+                <h3 className={`mt-8 font-display text-lg font-bold ${i === 3 ? "text-white" : "text-[#111315]"}`}>{title}</h3>
+                <p className={`mt-2 text-xs leading-6 ${i === 3 ? "text-white/70" : i === 1 ? "text-[#111315]/80" : "text-[#667085]"}`}>{copy}</p>
               </div>
             ))}
           </div>
         </motion.section>
 
-        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="border-y border-[#dce7e1] bg-[#edf3ef]" id="for-teams">
+        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="border-y border-[#e6e9ef] bg-[#eef0f3]/60" id="for-teams">
           <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <div className="eyebrow">One shared evidence layer</div>
-                <h2 className="font-display mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">
+                <h2 className="font-display mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl text-[#111315]">
                   Different perspectives. One trusted profile.
                 </h2>
               </div>
-              <p className="max-w-sm text-sm leading-6 text-[#64756e]">
+              <p className="max-w-sm text-sm leading-6 text-[#667085]">
                 Built for the students, administrators, and hiring teams who value demonstrated capability.
               </p>
             </div>
-            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {roles.map((item) => {
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {roles.map((item, idx) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.href}
-                    className="flex flex-col justify-between rounded-xl border border-[#d5e2da] bg-white p-6 shadow-sm transition hover:border-[#a8c6b9] hover:shadow-md"
+                    className={`flex flex-col justify-between p-6 transition hover:-translate-y-0.5 ${
+                      idx === 0 ? "bento-card-lime" : "bento-card"
+                    }`}
                   >
                     <div>
                       <div className="flex items-start justify-between">
-                        <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#e6f1ec] text-[#135f52]">
-                          <Icon size={19} />
+                        <span className={`grid h-11 w-11 place-items-center rounded-2xl ${
+                          idx === 0 ? "bg-[#0c0e11] text-[#ebff85]" : "bg-[#f5f6f8] text-[#111315]"
+                        }`}>
+                          <Icon size={20} />
                         </span>
                       </div>
-                      <h3 className="mt-5 font-display text-lg font-semibold text-[#14221f]">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-[#6f8079]">{item.copy}</p>
+                      <h3 className="mt-5 font-display text-lg font-bold text-[#111315]">{item.title}</h3>
+                      <p className={`mt-2 text-sm leading-6 ${idx === 0 ? "text-[#111315]/80" : "text-[#667085]"}`}>{item.copy}</p>
                     </div>
-                    <div className="mt-6 pt-4 border-t border-[#edf2ef]">
+                    <div className="mt-6 pt-4 border-t border-black/8">
                       <Link
                         href={item.href}
-                        className="inline-flex w-full items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-[#135f52] text-white text-xs font-semibold hover:bg-[#0d5146] transition"
+                        className="inline-flex w-full items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#0c0e11] text-white text-xs font-semibold hover:opacity-90 transition dark:bg-[#ebff85] dark:text-[#111315]"
                       >
                         {item.ctaLabel} <ArrowRight size={13} />
                       </Link>
@@ -445,40 +462,40 @@ export default function Home() {
           </div>
         </motion.section>
 
-        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="bg-[#143a32] text-white">
+        <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.6 }} className="bg-[#0c0e11] text-white">
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 py-16 md:flex-row md:items-center lg:px-8">
             <div>
-              <div className="eyebrow text-[#b8d4c8]">Start with a clearer signal</div>
-              <h2 className="font-display mt-4 max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#ebff85]">Start with a clearer signal</div>
+              <h2 className="font-display mt-3 max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
                 Your next opportunity deserves more than one number.
               </h2>
             </div>
             <Link
               href="/student"
-              className="inline-flex shrink-0 items-center rounded-md bg-[#e4b85c] px-5 py-3.5 text-sm font-semibold text-[#30220c] hover:bg-[#f0c86f]"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#ebff85] px-6 py-3.5 text-sm font-semibold text-[#111315] hover:opacity-90"
             >
               Open Workspace <ArrowRight className="ml-2" size={16} />
             </Link>
           </div>
         </motion.section>
       </main>
-      <footer className="border-t border-[#dce7e1] bg-[#f7f8f5] py-8">
+      <footer className="border-t border-[#e6e9ef] bg-[#f5f6f8] py-8">
         <div className="mx-auto max-w-7xl px-5 lg:px-8 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2ece7] pb-5">
-            <div className="flex items-center gap-4 text-xs text-[#62776e] flex-wrap">
-              <a href="#how-it-works" className="hover:text-[#135f52]">How it works</a>
-              <a href="#for-teams" className="hover:text-[#135f52]">For teams</a>
-              <a href="#passport" className="hover:text-[#135f52]">Employability Passport</a>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e6e9ef] pb-5">
+            <div className="flex items-center gap-4 text-xs text-[#667085] flex-wrap">
+              <a href="#how-it-works" className="hover:text-[#111315]">How it works</a>
+              <a href="#for-teams" className="hover:text-[#111315]">For teams</a>
+              <a href="#passport" className="hover:text-[#111315]">Passport</a>
             </div>
-            <div className="flex items-center gap-3 text-xs font-semibold text-[#135f52] flex-wrap">
-              <Link href="/student" className="hover:underline">Student Workspace</Link>
-              <span className="text-[#cbdad3]">·</span>
-              <Link href="/college" className="hover:underline">College Workspace</Link>
-              <span className="text-[#cbdad3]">·</span>
-              <Link href="/recruiter" className="hover:underline">Recruiter Workspace</Link>
+            <div className="flex items-center gap-3 text-xs font-semibold text-[#111315] flex-wrap">
+              <Link href="/student" className="hover:underline">Student</Link>
+              <span className="text-[#d0d5dd]">·</span>
+              <Link href="/college" className="hover:underline">College</Link>
+              <span className="text-[#d0d5dd]">·</span>
+              <Link href="/recruiter" className="hover:underline">Recruiter</Link>
             </div>
           </div>
-          <div className="flex flex-col gap-3 text-xs text-[#75857e] md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 text-xs text-[#667085] md:flex-row md:items-center md:justify-between">
             <p>© 2026 Career OS — Career Readiness Intelligence Platform</p>
             <p className="flex items-center gap-2">
               <Github size={14} /> Built for evidence, not optics

@@ -60,20 +60,24 @@ export default function StudentPrivacyView() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl animate-in space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-4xl animate-in space-y-5">
       <div>
-        <div className="eyebrow">Deterministic Granular Consent</div>
-        <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">Data Access & Privacy</h2>
-        <p className="mt-1.5 text-sm text-[#71817b]">
-          You have granular control over what verified evidence, external profiles, and academic records are visible to external recruiters.
+        <h2 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] sm:text-4xl text-[#111315]">
+          <span className="font-semibold">Data &</span>{" "}
+          <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-sm sm:text-lg font-semibold text-[#111315] align-middle">
+            <LockKeyhole size={13} /> Privacy
+          </span>
+        </h2>
+        <p className="mt-1.5 text-xs text-[#667085]">
+          Control exactly which verified profiles and records are visible to recruiters.
         </p>
       </div>
 
-      <div className="rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow space-y-6">
-        <div className="border-b border-[#e7eeea] pb-4">
-          <h3 className="font-display text-lg font-semibold text-[#14221f]">Visibility Controls</h3>
-          <p className="text-xs text-[#71817b]">
-            Changes take effect immediately across all candidate search queries.
+      <div className="bento-card p-5 sm:p-6 space-y-5">
+        <div className="border-b border-[#eceef2] pb-3.5">
+          <h3 className="font-display text-base font-bold text-[#111315]">Visibility Controls</h3>
+          <p className="text-[11px] text-[#667085]">
+            Changes take effect immediately across recruiter candidate discovery.
           </p>
         </div>
 
@@ -179,10 +183,12 @@ export default function StudentPrivacyView() {
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#f6faf7] border border-[#cbe1d5] p-4 text-xs text-[#31574d] flex items-center gap-3">
-          <ShieldCheck size={20} className="shrink-0 text-[#187563]" />
-          <div>
-            <span className="font-semibold">Career OS Privacy Guarantee:</span> Unconsented candidate data is never sold, indexed, or accessible to unauthenticated third parties.
+        <div className="bento-card-obsidian p-4 text-xs text-white/80 flex items-center gap-3">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#ebff85]/15 text-[#ebff85]">
+            <ShieldCheck size={17} />
+          </span>
+          <div className="min-w-0">
+            <span className="font-semibold text-white">Career OS Privacy Guarantee:</span> Unconsented data is never sold, indexed, or exposed to third parties.
           </div>
         </div>
       </div>

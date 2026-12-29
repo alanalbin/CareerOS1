@@ -279,51 +279,56 @@ export default function StudentProfilesView() {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="min-w-0">
-          <div className="eyebrow">Connected Identity & Artifacts</div>
-          <h2 className="font-display mt-2 text-2xl sm:text-3xl font-semibold tracking-tight">Professional Profiles</h2>
-          <p className="mt-1.5 text-sm text-[#71817b]">
-            Connect your official external accounts to import verified code repositories, demonstrated technologies, and public career history.
+          <h2 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] sm:text-4xl text-[#111315]">
+            <span className="font-semibold">Connected</span>{" "}
+            <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-sm sm:text-lg font-semibold text-[#111315] align-middle">
+              <Sparkles size={13} /> Profiles
+            </span>
+          </h2>
+          <p className="mt-1.5 text-xs text-[#667085]">
+            Link official GitHub & LinkedIn accounts to import verified repos and career proof.
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
-          <Button
+          <button
+            type="button"
             onClick={handleGenerateResume}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#6366f1] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#4f46e5]"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#0c0e11] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
           >
-            <Sparkles size={15} className="shrink-0" /> Auto-Generate Resume
-          </Button>
+            <Sparkles size={14} className="shrink-0" /> Auto-Generate Resume
+          </button>
           <Link
             href="/student/profile-data"
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#135f52] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0d5146]"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#e6e9ef] bg-white px-4 py-2.5 text-xs font-semibold text-[#111315] transition hover:border-[#cfd5de]"
           >
-            <Database size={15} className="shrink-0" /> Verification Matrix <ArrowRight size={14} className="shrink-0" />
+            <Database size={14} className="shrink-0" /> Verification Matrix <ArrowRight size={13} className="shrink-0" />
           </Link>
         </div>
       </div>
 
       {/* Profiles Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* GitHub Card */}
-        <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
+        <section className="bento-card min-w-0 overflow-hidden p-5 sm:p-6 flex flex-col justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#e7eeea] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#eceef2] pb-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#24292f] text-white">
-                  <Github size={22} />
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0c0e11] text-white">
+                  <Github size={20} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-display text-base sm:text-lg font-semibold text-[#14221f] break-words">GitHub Integration</h3>
-                  <p className="text-xs text-[#71817b] break-words">Source: Official GitHub REST API</p>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111315] break-words">GitHub</h3>
+                  <p className="text-[11px] text-[#667085] break-words">Official GitHub OAuth API</p>
                 </div>
               </div>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   github
-                    ? "bg-[#e5f1ec] text-[#176b5a] border border-[#c4ded4]"
-                    : "bg-[#eef2f0] text-[#64756e] border border-[#d6e0db]"
+                    ? "bg-[#ebff85] text-[#111315]"
+                    : "bg-[#f5f6f8] text-[#667085] border border-[#e6e9ef]"
                 }`}
               >
-                {github ? "Connected" : "Not connected"}
+                {github ? "Connected" : "Not linked"}
               </span>
             </div>
 
@@ -455,14 +460,14 @@ export default function StudentProfilesView() {
             )}
           </div>
 
-          <div className="mt-6 border-t border-[#e7eeea] pt-4">
+          <div className="mt-6 border-t border-[#eceef2] pt-4">
             {github ? (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => disconnectGithubMutation.mutate()}
                 disabled={disconnectGithubMutation.isPending}
-                className="w-full border-[#f5c6c2] text-xs text-[#a33f3f] hover:bg-[#fce9e7]"
+                className="w-full rounded-full border-[#f5c6c2] text-xs font-semibold text-[#b42318] hover:bg-[#fef3f2]"
               >
                 {disconnectGithubMutation.isPending ? <Loader2 className="mr-1.5 animate-spin" size={14} /> : <Trash2 className="mr-1.5" size={14} />}
                 Disconnect GitHub
@@ -471,7 +476,7 @@ export default function StudentProfilesView() {
               <Button
                 onClick={handleGitHubOAuth}
                 disabled={ghConnecting}
-                className="w-full bg-[#24292f] text-xs font-semibold text-white hover:bg-[#1a1e22]"
+                className="w-full rounded-full bg-[#0c0e11] py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
               >
                 {ghConnecting ? (
                   <Loader2 className="mr-1.5 animate-spin" size={14} />
@@ -485,26 +490,26 @@ export default function StudentProfilesView() {
         </section>
 
         {/* LinkedIn Card */}
-        <section className="min-w-0 overflow-hidden rounded-xl border border-[#dce7e1] bg-white p-4 sm:p-6 panel-shadow flex flex-col justify-between">
+        <section className="bento-card min-w-0 overflow-hidden p-5 sm:p-6 flex flex-col justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#e7eeea] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#eceef2] pb-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#0a66c2] text-white">
-                  <Linkedin size={22} />
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0a66c2] text-white">
+                  <Linkedin size={20} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-display text-base sm:text-lg font-semibold text-[#14221f] break-words">LinkedIn Integration</h3>
-                  <p className="text-xs text-[#71817b] break-words">Source: LinkedIn Public Profile</p>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111315] break-words">LinkedIn</h3>
+                  <p className="text-[11px] text-[#667085] break-words">Official OpenID Connect</p>
                 </div>
               </div>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   linkedin
-                    ? "bg-[#e5f1ec] text-[#176b5a] border border-[#c4ded4]"
-                    : "bg-[#eef2f0] text-[#64756e] border border-[#d6e0db]"
+                    ? "bg-[#ebff85] text-[#111315]"
+                    : "bg-[#f5f6f8] text-[#667085] border border-[#e6e9ef]"
                 }`}
               >
-                {linkedin ? "Connected" : "Not connected"}
+                {linkedin ? "Connected" : "Not linked"}
               </span>
             </div>
 
@@ -619,14 +624,14 @@ export default function StudentProfilesView() {
             )}
           </div>
 
-          <div className="mt-6 border-t border-[#e7eeea] pt-4">
+          <div className="mt-6 border-t border-[#eceef2] pt-4">
             {linkedin ? (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => disconnectLinkedinMutation.mutate()}
                 disabled={disconnectLinkedinMutation.isPending}
-                className="w-full border-[#f5c6c2] text-xs text-[#a33f3f] hover:bg-[#fce9e7]"
+                className="w-full rounded-full border-[#f5c6c2] text-xs font-semibold text-[#b42318] hover:bg-[#fef3f2]"
               >
                 {disconnectLinkedinMutation.isPending ? <Loader2 className="mr-1.5 animate-spin" size={14} /> : <Trash2 className="mr-1.5" size={14} />}
                 Disconnect LinkedIn
@@ -635,7 +640,7 @@ export default function StudentProfilesView() {
               <Button
                 onClick={handleLinkedInOAuth}
                 disabled={liConnecting}
-                className="w-full bg-[#0a66c2] text-xs font-semibold text-white hover:bg-[#084e96]"
+                className="w-full rounded-full bg-[#0a66c2] py-2.5 text-xs font-semibold text-white hover:bg-[#084e96]"
               >
                 {liConnecting ? (
                   <Loader2 className="mr-1.5 animate-spin" size={14} />

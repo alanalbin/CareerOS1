@@ -106,26 +106,25 @@ export default function ProfileDataVerification() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#f7f8f5] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-[#dce7e1] bg-white p-8 text-center panel-shadow animate-in">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
-            <ShieldCheck size={24} />
+      <div className="min-h-screen bg-[#f5f6f8] flex items-center justify-center px-4 py-12">
+        <div className="bento-card w-full max-w-md p-7 text-center animate-in">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#0c0e11] text-[#ebff85]">
+            <ShieldCheck size={22} />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#14221f]">
+          <h1 className="font-display text-2xl font-bold text-[#111315]">
             Sign in required
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#62776e]">
+          <p className="mt-2 text-xs leading-relaxed text-[#667085]">
             Continue with your Google account to access your Profile Data & Verification Matrix.
           </p>
           <div className="mt-6 space-y-2.5">
             <GoogleSignInButton label="Continue with Google" fullWidth className="py-2.5" />
-            <Button
-              asChild
-              variant="ghost"
-              className="w-full text-xs font-semibold text-[#64756e] hover:text-[#135f52]"
+            <Link
+              href="/"
+              className="inline-flex w-full items-center justify-center rounded-full border border-[#e6e9ef] bg-[#f5f6f8] py-2.5 text-xs font-semibold text-[#344054]"
             >
-              <Link href="/">Back to Home</Link>
-            </Button>
+              Back to Home
+            </Link>
           </div>
         </div>
       </div>
@@ -137,128 +136,121 @@ export default function ProfileDataVerification() {
   const accounts = matrixQuery.data?.connectedAccounts;
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] flex flex-col">
-      {/* Top Header */}
-      <header className="border-b border-[#dfe8e2]/80 bg-[#f7f8f5]/98 md:backdrop-blur px-4 sm:px-6 py-3.5 sticky top-0 z-30">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] flex flex-col">
+      {/* Compact Native App Header */}
+      <header className="px-4 sm:px-6 pt-3.5 pb-2 sticky top-0 z-30 bg-[#f5f6f8]/95">
         <div className="max-w-7xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link href="/student" className="shrink-0 p-2 rounded-lg hover:bg-[#eaf2ee] transition text-[#5f706a]">
-              <ChevronLeft size={18} />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link href="/student" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0c0e11] text-white">
+              <ChevronLeft size={17} />
             </Link>
-            <div className="flex min-w-0 items-center gap-2.5">
-              <BrandLogo className="h-7 w-auto shrink-0 sm:h-8" />
-              <div className="min-w-0">
-                <h1 className="truncate font-display text-sm sm:text-base font-bold text-[#14221f]">
-                  Profile Data & Verification
-                </h1>
-                <p className="truncate text-[11px] text-[#62776e]">
-                  Cross-source consistency & verification matrix
-                </p>
-              </div>
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-sm sm:text-base font-bold text-[#111315]">
+                Verification Matrix
+              </h1>
+              <p className="truncate text-[11px] text-[#667085]">
+                Cross-source consistency check
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => matrixQuery.refetch()}
               disabled={matrixQuery.isFetching}
-              className="flex-1 sm:flex-none text-xs border-[#cbdad3] text-[#31574d] hover:bg-white"
+              className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-4 py-2 text-xs font-semibold text-[#111315]"
             >
-              <RefreshCw size={13} className={`mr-1.5 ${matrixQuery.isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw size={13} className={matrixQuery.isFetching ? "animate-spin" : ""} />
               Refresh
-            </Button>
+            </button>
             <Link
               href="/student"
-              className="flex-1 sm:flex-none text-center whitespace-nowrap rounded-md bg-[#135f52] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0d5146] transition"
+              className="flex-1 sm:flex-none text-center whitespace-nowrap rounded-full bg-[#0c0e11] px-4 py-2 text-xs font-semibold text-white dark:bg-[#ebff85] dark:text-[#111315]"
             >
-              Back to Portal
+              Back to App
             </Link>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-5 py-8 space-y-8 animate-in">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 animate-in">
         {/* Source Overview Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-[#dce7e1] p-5 panel-shadow">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bento-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#62776e]">Career OS Account</span>
-              <User size={16} className="text-[#135f52]" />
+              <span className="text-[11px] font-semibold text-[#667085]">Career OS</span>
+              <User size={15} className="text-[#111315]" />
             </div>
-            <p className="mt-2 text-xl font-bold font-display text-[#14221f] truncate">
+            <p className="mt-2 text-lg font-bold font-display text-[#111315] truncate">
               {user?.fullName || user?.email || "Not Connected"}
             </p>
-            <span className="mt-1 inline-block text-[11px] font-semibold text-[#135f52] bg-[#eaf4f0] px-2 py-0.5 rounded">
+            <span className="mt-2 inline-block text-[10px] font-semibold text-[#111315] bg-[#ebff85] px-2.5 py-0.5 rounded-full">
               Primary Identity
             </span>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#dce7e1] p-5 panel-shadow">
+          <div className="bento-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#62776e]">PaddleOCR Extractor</span>
-              <FileText size={16} className="text-[#135f52]" />
+              <span className="text-[11px] font-semibold text-[#667085]">PaddleOCR</span>
+              <FileText size={15} className="text-[#111315]" />
             </div>
-            <p className="mt-2 text-xl font-bold font-display text-[#14221f]">
+            <p className="mt-2 text-lg font-bold font-display text-[#111315]">
               Document Text
             </p>
-            <span className="mt-1 inline-block text-[11px] text-[#62776e]">
-              Confidence: 88% - 98%
+            <span className="mt-2 inline-block text-[10px] text-[#667085]">
+              Confidence: 88% – 98%
             </span>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#dce7e1] p-5 panel-shadow">
+          <div className="bento-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#62776e]">Connected GitHub</span>
-              <Github size={16} className="text-[#14221f]" />
+              <span className="text-[11px] font-semibold text-[#667085]">GitHub</span>
+              <Github size={15} className="text-[#111315]" />
             </div>
-            <p className="mt-2 text-xl font-bold font-display text-[#14221f]">
-              {accounts?.github ? `@${accounts.githubData?.username}` : "Not Connected"}
+            <p className="mt-2 text-lg font-bold font-display text-[#111315] truncate">
+              {accounts?.github ? `@${accounts.githubData?.username}` : "Not Linked"}
             </p>
-            <span className={`mt-1 inline-block text-[11px] font-semibold px-2 py-0.5 rounded ${
-              accounts?.github ? "bg-[#eaf4f0] text-[#135f52]" : "bg-[#f4f4f2] text-[#71817b]"
+            <span className={`mt-2 inline-block text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
+              accounts?.github ? "bg-[#ebff85] text-[#111315]" : "bg-[#f5f6f8] text-[#667085]"
             }`}>
-              {accounts?.github ? `${accounts.githubData?.publicRepos} Public Repos` : "Connect in Portal"}
+              {accounts?.github ? `${accounts.githubData?.publicRepos} Repos` : "Connect in Profiles"}
             </span>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#dce7e1] p-5 panel-shadow">
+          <div className="bento-card p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#62776e]">Connected LinkedIn</span>
-              <Linkedin size={16} className="text-[#0a66c2]" />
+              <span className="text-[11px] font-semibold text-[#667085]">LinkedIn</span>
+              <Linkedin size={15} className="text-[#0a66c2]" />
             </div>
-            <p className="mt-2 text-xl font-bold font-display text-[#14221f]">
-              {accounts?.linkedin ? "Profile Linked" : "Not Connected"}
+            <p className="mt-2 text-lg font-bold font-display text-[#111315]">
+              {accounts?.linkedin ? "Linked" : "Not Linked"}
             </p>
-            <span className={`mt-1 inline-block text-[11px] font-semibold px-2 py-0.5 rounded ${
-              accounts?.linkedin ? "bg-[#eaf4f0] text-[#135f52]" : "bg-[#f4f4f2] text-[#71817b]"
+            <span className={`mt-2 inline-block text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
+              accounts?.linkedin ? "bg-[#ebff85] text-[#111315]" : "bg-[#f5f6f8] text-[#667085]"
             }`}>
-              {accounts?.linkedin ? "Authorized Link" : "Connect in Portal"}
+              {accounts?.linkedin ? "Authorized" : "Connect in Profiles"}
             </span>
           </div>
         </div>
 
         {/* Verification Matrix Section */}
-        <div className="bg-white rounded-2xl border border-[#dce7e1] p-6 panel-shadow">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e8eeeb] pb-5">
+        <div className="bento-card p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#eceef2] pb-4">
             <div>
-              <div className="eyebrow text-[#135f52]">Cross-Source Verification Matrix</div>
-              <h2 className="font-display text-xl font-bold text-[#14221f] mt-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#667085]">Cross-Source Matrix</p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#111315] mt-1">
                 Field-by-Field Evidence Comparison
               </h2>
-              <p className="text-xs text-[#62776e] mt-0.5">
-                Compares actual verified data across Career OS, PaddleOCR extractions, LinkedIn, GitHub, and College records.
-              </p>
             </div>
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <span className="text-xs font-bold text-[#135f52]">{summary.consistent} of {summary.total}</span>
-                <p className="text-[10px] text-[#71817b]">Consistent or Verified</p>
+                <span className="text-xs font-bold text-[#111315]">{summary.consistent} of {summary.total}</span>
+                <p className="text-[10px] text-[#667085]">Consistent</p>
               </div>
               {summary.needsReview > 0 && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#fef2e8] text-[#c25e00] border border-[#fbd38d]">
-                  {summary.needsReview} Need Review
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ebff85] text-[#111315]">
+                  {summary.needsReview} Review
                 </span>
               )}
             </div>

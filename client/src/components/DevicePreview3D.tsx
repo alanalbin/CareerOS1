@@ -71,7 +71,7 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
     >
       <div
         ref={cardRef}
-        className="soft-shadow overflow-hidden rounded-2xl border border-[#d7e3dc] bg-white transition-transform duration-300 ease-out will-change-transform"
+        className="bento-card overflow-hidden transition-transform duration-300 ease-out will-change-transform"
         style={{
           transform: prefersReducedMotion
             ? "none"
@@ -80,48 +80,47 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
         }}
       >
         {/* Top App Header Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#e8eeeb] px-4 py-3.5 sm:px-6 sm:py-4 bg-[#fafcfa]">
+        <div className="flex items-center justify-between gap-2 border-b border-[#eceef2] px-4 py-3.5 sm:px-6 sm:py-4 bg-[#f8f9fb]">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#e85e5e]" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#f4be4f]" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60c454]" />
-            <span className="ml-1 truncate font-display text-xs font-semibold text-[#14221f] whitespace-nowrap">
-              Career OS · Passport View
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#111315]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#ebff85] border border-black/10" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#d0d5dd]" />
+            <span className="ml-1 truncate font-display text-xs font-semibold text-[#111315] whitespace-nowrap">
+              Career OS · Bento Passport
             </span>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#e5f1ec] px-2.5 py-1 text-[11px] font-semibold text-[#176b5a]">
-            <ShieldCheck size={13} className="shrink-0" /> Live Verified
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#ebff85] px-2.5 py-1 text-[10px] font-bold text-[#111315]">
+            <ShieldCheck size={12} className="shrink-0" /> Live Verified
           </span>
         </div>
 
         {/* 3D Content Grid */}
         <div className="grid grid-cols-1 gap-0 md:grid-cols-[.9fr_1.1fr]">
-          {/* Left: Mathematical Score Radial Ring */}
-          <div className="border-b border-[#e8eeeb] p-6 md:border-b-0 md:border-r bg-gradient-to-b from-white to-[#fbfdfb]">
-            <p className="eyebrow text-[#135f52]">Readiness Index</p>
-            <div className="relative mx-auto mt-4 grid h-44 w-44 place-items-center rounded-full bg-[#f3f7f5] shadow-inner">
-              <div
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: "conic-gradient(var(--ring-accent) 0deg 295deg, var(--ring-track) 295deg 360deg)",
-                }}
-              />
-              <div className="absolute inset-3 rounded-full bg-white grid place-items-center shadow-sm">
-                <div className="text-center">
-                  <div className="font-display text-4xl font-bold tracking-tight text-[#14221f]">
-                    82
-                  </div>
-                  <div className="text-[11px] font-semibold text-[#73837c]">/ 100 Verified</div>
-                </div>
+          {/* Left: Score Card */}
+          <div className="border-b border-[#eceef2] p-6 md:border-b-0 md:border-r bg-[#eefb8c] text-[#111315]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#111315]/70">Readiness Index</p>
+            <div className="mt-5 flex items-baseline gap-2">
+              <div className="font-display text-6xl font-bold tracking-tight text-[#111315]">
+                82%
               </div>
+              <span className="rounded-full bg-black/10 px-2.5 py-0.5 text-[10px] font-semibold">
+                Target 80%
+              </span>
             </div>
-            <div className="mt-5 text-center">
-              <span className="text-xs font-semibold text-[#204d41] bg-[#eef5f1] px-2.5 py-1 rounded-full">
+            <div className="mt-6 grid grid-cols-8 gap-1.5">
+              {[1, 1, 1, 1, 1, 1, 1, 0].map((filled, idx) => (
+                <span
+                  key={idx}
+                  className={`h-9 rounded-full ${
+                    filled ? "bg-[#111315]" : "border border-dashed border-black/30"
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="mt-5">
+              <span className="text-[11px] font-semibold text-[#111315] bg-black/10 px-2.5 py-1 rounded-full">
                 High Employability Tier
               </span>
-              <p className="mt-1.5 text-[11px] text-[#73837c]">
-                Calculated across 4 audited credential pillars
-              </p>
             </div>
           </div>
 
@@ -129,8 +128,8 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
           <div className="p-6 bg-white flex flex-col justify-between">
             <div>
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#14221f]">Credential Pillars</span>
-                <span className="text-[11px] text-[#89968f]">Deterministic Weights</span>
+                <span className="text-xs font-bold text-[#111315]">Credential Pillars</span>
+                <span className="text-[11px] text-[#667085]">Live Weights</span>
               </div>
               <div className="space-y-3.5">
                 {[
@@ -141,15 +140,15 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
                 ].map(([label, value, weight]) => (
                   <div key={label as string}>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-[#556961] font-medium">{label}</span>
+                      <span className="text-[#344054] font-medium">{label}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-[#8da097]">{weight}</span>
-                        <span className="font-bold text-[#135f52]">{value}%</span>
+                        <span className="text-[10px] text-[#98a2b3]">{weight}</span>
+                        <span className="font-bold text-[#111315]">{value}%</span>
                       </div>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-[#edf2ef] overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[#eceef2] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#135f52] transition-all duration-700"
+                        className="h-full rounded-full bg-[#111315] dark:bg-[#ebff85] transition-all duration-700"
                         style={{ width: `${value}%` }}
                       />
                     </div>
