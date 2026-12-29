@@ -105,29 +105,37 @@ export default function StudentProfilesView() {
       ? `${window.location.origin}/api/auth/github/callback`
       : "https://career-os-1.vercel.app/api/auth/github/callback";
 
-  // LinkedIn Modal
-  const [liModalOpen, setLiModalOpen] = useState(false);
-  const [liUrl, setLiUrl] = useState("");
-  const [liHeadline, setLiHeadline] = useState("");
-  const [liSkills, setLiSkills] = useState("");
+  // LinkedIn OAuth State
+  const [liSetupOpen, setLiSetupOpen] = useState(false);
+  const [liConnecting, setLiConnecting] = useState(false);
+  const [liCallbackCopied, setLiCallbackCopied] = useState(false);
 
-  // Handle GitHub OAuth redirect result (#gh=... or ?github_error=...)
+  const liCallbackUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/auth/linkedin/callback`
+      : "https://career-os-1.vercel.app/api/auth/linkedin/callback";
+
+  // Helper to decode base64url UTF-8 JSON hash payloads from OAuth callbacks
+  const decodeOAuthHash = (rawB64Url: string) => {
+    const base64 = rawB64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  };
+
+  // Handle GitHub & LinkedIn OAuth redirect results (#gh=... / #li=... / ?*_error=...)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const hash = window.location.hash || "";
     const params = new URLSearchParams(window.location.search);
     const ghError = params.get("github_error");
+    const liError = params.get("linkedin_error");
 
     if (hash.startsWith("#gh=")) {
       try {
-        const rawB64Url = hash.slice(4);
-        const base64 = rawB64Url.replace(/-/g, "+").replace(/_/g, "/");
-        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-        const binary = atob(padded);
-        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-        const profile = JSON.parse(new TextDecoder().decode(bytes));
-
+        const profile = decodeOAuthHash(hash.slice(4));
         if (profile?.username) {
           localStorage.setItem("careeros_github", JSON.stringify(profile));
           toast.success(`Connected GitHub account @${profile.username}!`);
@@ -137,6 +145,24 @@ export default function StudentProfilesView() {
         }
       } catch {
         toast.error("Failed to read GitHub profile response.");
+      } finally {
+        window.history.replaceState(null, "", `${window.location.pathname}?tab=profiles`);
+      }
+      return;
+    }
+
+    if (hash.startsWith("#li=")) {
+      try {
+        const profile = decodeOAuthHash(hash.slice(4));
+        if (profile?.data?.name || profile?.username) {
+          localStorage.setItem("careeros_linkedin", JSON.stringify(profile));
+          toast.success(`Connected LinkedIn as ${profile.data?.name || profile.username}!`);
+          utils.student.getProfessionalProfiles.invalidate();
+          utils.student.getDashboardData.invalidate();
+          utils.verification.getMatrix.invalidate();
+        }
+      } catch {
+        toast.error("Failed to read LinkedIn profile response.");
       } finally {
         window.history.replaceState(null, "", `${window.location.pathname}?tab=profiles`);
       }
@@ -160,6 +186,26 @@ export default function StudentProfilesView() {
         "",
         `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`
       );
+      return;
+    }
+
+    if (liError) {
+      if (liError === "not_configured") {
+        setLiSetupOpen(true);
+      } else if (liError === "cancelled") {
+        toast.info("LinkedIn sign-in was cancelled.");
+      } else if (liError === "invalid_state") {
+        toast.error("LinkedIn session check expired. Please try again.");
+      } else {
+        toast.error("Could not connect LinkedIn account. Please try again.");
+      }
+      params.delete("linkedin_error");
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`
+      );
     }
   }, [utils]);
 
@@ -168,10 +214,21 @@ export default function StudentProfilesView() {
     window.location.href = "/api/auth/github";
   };
 
+  const handleLinkedInOAuth = () => {
+    setLiConnecting(true);
+    window.location.href = "/api/auth/linkedin";
+  };
+
   const handleCopyCallback = () => {
     navigator.clipboard?.writeText(callbackUrl);
     setCallbackCopied(true);
     setTimeout(() => setCallbackCopied(false), 1800);
+  };
+
+  const handleCopyLiCallback = () => {
+    navigator.clipboard?.writeText(liCallbackUrl);
+    setLiCallbackCopied(true);
+    setTimeout(() => setLiCallbackCopied(false), 1800);
   };
 
   const disconnectGithubMutation = trpc.student.disconnectGithub.useMutation({
@@ -182,22 +239,6 @@ export default function StudentProfilesView() {
       utils.verification.getMatrix.invalidate();
     },
     onError: (err) => toast.error(err.message),
-  });
-
-  const connectLinkedinMutation = trpc.student.connectLinkedin.useMutation({
-    onSuccess: (data) => {
-      toast.success(data.message);
-      setLiModalOpen(false);
-      setLiUrl("");
-      setLiHeadline("");
-      setLiSkills("");
-      utils.student.getProfessionalProfiles.invalidate();
-      utils.student.getDashboardData.invalidate();
-      utils.verification.getMatrix.invalidate();
-    },
-    onError: (err) => {
-      toast.error(err.message || "Failed to connect LinkedIn profile.");
-    },
   });
 
   const disconnectLinkedinMutation = trpc.student.disconnectLinkedin.useMutation({
@@ -213,16 +254,6 @@ export default function StudentProfilesView() {
   const profiles = profilesQuery.data;
   const github = profiles?.github;
   const linkedin = profiles?.linkedin;
-
-  const handleConnectLinkedin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!liUrl.trim()) return;
-    connectLinkedinMutation.mutate({
-      profileUrl: liUrl.trim(),
-      headline: liHeadline.trim() || undefined,
-      skills: liSkills.trim() ? liSkills.split(",").map(s => s.trim()).filter(Boolean) : undefined,
-    } as any);
-  };
 
   if (profilesQuery.isLoading) {
     return (
@@ -469,28 +500,38 @@ export default function StudentProfilesView() {
             {linkedin ? (
               <div className="mt-5 space-y-4">
                 <div className="rounded-lg bg-[#f7f9f8] p-3 border border-[#dce7e1]">
-                  <span className="eyebrow">Profile URL</span>
-                  <div className="flex items-center justify-between mt-1">
-                    <p className="font-semibold text-sm text-[#14221f] truncate max-w-[280px]">
-                      {linkedin.profileUrl}
-                    </p>
-                    <a
-                      href={linkedin.profileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0a66c2] hover:underline"
-                    >
-                      View Profile <ExternalLink size={13} />
-                    </a>
+                  <div className="flex items-center gap-3">
+                    {linkedin.data?.avatar_url ? (
+                      <img
+                        src={linkedin.data.avatar_url}
+                        alt={linkedin.data?.name || linkedin.username}
+                        className="h-10 w-10 shrink-0 rounded-full object-cover border border-[#dce7e1]"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <span className="eyebrow">LinkedIn Account</span>
+                      <p className="font-semibold text-sm text-[#14221f] truncate">
+                        {linkedin.data?.name || linkedin.username}
+                      </p>
+                      {linkedin.data?.email && (
+                        <p className="text-[11px] text-[#5f706a] truncate">{linkedin.data.email}</p>
+                      )}
+                    </div>
+                    {linkedin.profileUrl ? (
+                      <a
+                        href={linkedin.profileUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#0a66c2] hover:underline"
+                      >
+                        View <ExternalLink size={13} />
+                      </a>
+                    ) : null}
                   </div>
-                  <p className="text-[11px] text-[#71817b] mt-1">
+                  <p className="text-[11px] text-[#71817b] mt-2">
                     Connected: {new Date(linkedin.connectedAt).toLocaleDateString()}
                   </p>
-                  {linkedin.data?.headline && (
-                    <div className="mt-2 pt-2 border-t border-[#e2ece7]">
-                      <p className="text-xs text-[#243530] font-medium">{linkedin.data.headline}</p>
-                    </div>
-                  )}
                   {linkedin.data?.skills && linkedin.data.skills.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1">
                       {linkedin.data.skills.map((skill: string, idx: number) => (
@@ -581,10 +622,16 @@ export default function StudentProfilesView() {
               </Button>
             ) : (
               <Button
-                onClick={() => setLiModalOpen(true)}
+                onClick={handleLinkedInOAuth}
+                disabled={liConnecting}
                 className="w-full bg-[#0a66c2] text-xs font-semibold text-white hover:bg-[#084e96]"
               >
-                <Plus className="mr-1.5" size={14} /> Connect LinkedIn
+                {liConnecting ? (
+                  <Loader2 className="mr-1.5 animate-spin" size={14} />
+                ) : (
+                  <Linkedin className="mr-1.5" size={14} />
+                )}
+                Login with LinkedIn
               </Button>
             )}
           </div>
@@ -642,50 +689,54 @@ export default function StudentProfilesView() {
         </DialogContent>
       </Dialog>
 
-      {/* Connect LinkedIn Dialog */}
-      <Dialog open={liModalOpen} onOpenChange={setLiModalOpen}>
-        <DialogContent className="sm:max-w-md bg-white">
+      {/* LinkedIn OAuth Setup Dialog (shown only when env vars aren't configured yet) */}
+      <Dialog open={liSetupOpen} onOpenChange={setLiSetupOpen}>
+        <DialogContent className="sm:max-w-md bg-white border-[#dce7e1] text-[#14221f]">
           <DialogHeader>
-            <DialogTitle>Connect LinkedIn Profile</DialogTitle>
-            <DialogDescription>
-              Enter your public LinkedIn profile URL or vanity username. We will link this profile to your Career OS identity for recruiter verification.
+            <DialogTitle className="flex items-center gap-2">
+              <Linkedin size={20} className="text-[#0a66c2]" /> Configure LinkedIn OAuth Login
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#64756e]">
+              Create a LinkedIn Developer App, enable <strong>Sign In with LinkedIn using OpenID Connect</strong>, and add its credentials in Vercel.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleConnectLinkedin} className="space-y-4 pt-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs">LinkedIn Profile URL or Vanity Handle</Label>
-              <Input
-                required
-                placeholder="https://linkedin.com/in/your-handle or your-handle"
-                value={liUrl}
-                onChange={(e) => setLiUrl(e.target.value)}
-              />
+          <div className="space-y-4 py-1 text-xs text-[#4d615a]">
+            <div className="rounded-xl border border-[#f2dca2] bg-[#fffaf0] p-3.5 text-[#705313]">
+              <p className="font-semibold">Environment variables needed in Vercel</p>
+              <p className="mt-1 leading-relaxed">
+                Add <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">LINKEDIN_CLIENT_ID</code> and{" "}
+                <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">LINKEDIN_CLIENT_SECRET</code>{" "}
+                in Vercel → Project Settings → Environment Variables, then redeploy.
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Professional Headline (Optional)</Label>
-              <Input
-                placeholder="e.g. Full-Stack Developer | CS Scholar"
-                value={liHeadline}
-                onChange={(e) => setLiHeadline(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Demonstrated Skills (Optional, comma separated)</Label>
-              <Input
-                placeholder="e.g. TypeScript, React, Python, Cloud Architecture"
-                value={liSkills}
-                onChange={(e) => setLiSkills(e.target.value)}
-              />
+            <div className="space-y-2 rounded-xl border border-[#dce7e1] bg-[#f7f8f5] p-3.5">
+              <p className="font-semibold text-[#14221f]">Authorized redirect URL</p>
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d6e2db] bg-white px-2.5 py-1.5">
+                <code className="truncate font-mono text-[11px] text-[#0a66c2]">{liCallbackUrl}</code>
+                <button
+                  type="button"
+                  onClick={handleCopyLiCallback}
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold text-[#0a66c2] hover:bg-[#eef5fc]"
+                >
+                  {liCallbackCopied ? <Check size={12} /> : <Copy size={12} />}
+                  {liCallbackCopied ? "Copied" : "Copy"}
+                </button>
+              </div>
             </div>
             <Button
-              type="submit"
-              disabled={connectLinkedinMutation.isPending}
-              className="w-full bg-[#0a66c2] font-semibold text-white hover:bg-[#084e96]"
+              asChild
+              variant="outline"
+              className="w-full border-[#cbdad3] text-xs font-semibold text-[#0a66c2]"
             >
-              {connectLinkedinMutation.isPending ? <Loader2 className="mr-2 animate-spin" size={15} /> : <Linkedin className="mr-2" size={15} />}
-              Link LinkedIn Profile
+              <a
+                href="https://www.linkedin.com/developers/apps"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open LinkedIn Developers <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+              </a>
             </Button>
-          </form>
+          </div>
         </DialogContent>
       </Dialog>
 
