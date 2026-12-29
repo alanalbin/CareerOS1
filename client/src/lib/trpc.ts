@@ -1,6 +1,64 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 
-// Client-side fallback handlers when API backend is offline or running on static hosting (Firebase Hosting)
+// Helper: split a full display name cleanly into firstName / lastName
+function splitFullName(rawName: string, fallbackEmail: string) {
+  const cleaned = (rawName || "").trim();
+  if (cleaned) {
+    const parts = cleaned.split(/\s+/);
+    return {
+      firstName: parts[0],
+      lastName: parts.slice(1).join(" "),
+    };
+  }
+  const emailPart = (fallbackEmail || "user").split("@")[0];
+  const segments = emailPart.split(/[._-]+/).filter(Boolean);
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  return {
+    firstName: segments[0] ? cap(segments[0]) : "User",
+    lastName: segments.length > 1 ? segments.slice(1).map(cap).join(" ") : "",
+  };
+}
+
+// Helper: normalize role strings into canonical values
+function normalizeRole(role?: string): "STUDENT" | "COLLEGE_ADMIN" | "RECRUITER" {
+  const r = (role || "STUDENT").toUpperCase();
+  if (r === "COLLEGE_ADMIN" || r === "COLLEGE") return "COLLEGE_ADMIN";
+  if (r === "RECRUITER") return "RECRUITER";
+  return "STUDENT";
+}
+
+// Helper: lightweight SHA-256 digest for local static-hosting account checks
+async function digestPassword(password: string): Promise<string> {
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    const data = new TextEncoder().encode(password);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hash))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  return password;
+}
+
+const ACCOUNTS_KEY = "careeros_accounts";
+
+function readLocalAccounts(): Record<string, any> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalAccounts(accounts: Record<string, any>) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {}
+}
+
+// Client-side fallback handlers when API backend is offline or running on static hosting (Vercel / Firebase)
 async function handleClientFallback(endpoint: string, vars: any = {}, method: "GET" | "POST" = "GET"): Promise<any> {
   const cleanEndpoint = endpoint.replace(/^\/+/, "");
 
@@ -15,23 +73,96 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
     return { user: null, profile: null };
   }
 
-  // 2. Auth Login / Register
-  if (cleanEndpoint === "auth/login" || cleanEndpoint === "auth/register") {
-    const role = vars?.role || "STUDENT";
-    const email = vars?.identifier || vars?.email || "student@university.edu";
-    const namePart = email.split("@")[0].split(".")[0];
+  // 2a. Auth Register
+  if (cleanEndpoint === "auth/register") {
+    const email = (vars?.email || "").trim().toLowerCase();
+    const password = vars?.password || "";
+    if (!email) {
+      throw new Error("Please enter a valid email address.");
+    }
+    if (password.length < 8) {
+      throw new Error("Password must be at least 8 characters long.");
+    }
+
+    const role = normalizeRole(vars?.role);
+    const explicitFullName =
+      [vars?.firstName, vars?.lastName].filter(Boolean).join(" ").trim() ||
+      vars?.fullName ||
+      vars?.contactPerson ||
+      vars?.recruiterName ||
+      vars?.collegeName ||
+      "";
+    const { firstName, lastName } = splitFullName(explicitFullName, email);
+
+    const user = {
+      id: Date.now(),
+      email,
+      firstName,
+      lastName,
+      role,
+      institutionName: vars?.institutionName || vars?.collegeName || undefined,
+      companyName: vars?.companyName || vars?.company || undefined,
+      department: vars?.department || vars?.course || undefined,
+      targetRole: vars?.targetRole || undefined,
+    };
+
+    const accounts = readLocalAccounts();
+    const passwordHash = await digestPassword(password);
+    accounts[email] = { user, passwordHash };
+    writeLocalAccounts(accounts);
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("careeros_user", JSON.stringify(user));
+      localStorage.setItem("careeros_token", "careeros_session_local");
+    }
+    return { token: "careeros_session_local", user, status: "success" };
+  }
+
+  // 2b. Auth Login
+  if (cleanEndpoint === "auth/login") {
+    const identifier = (vars?.identifier || vars?.email || "").trim();
+    const password = vars?.password || "";
+    if (!identifier) {
+      throw new Error("Please enter your email address or ID.");
+    }
+    if (!password) {
+      throw new Error("Please enter your password.");
+    }
+
+    const emailKey = identifier.toLowerCase();
+    const accounts = readLocalAccounts();
+    const existing = accounts[emailKey];
+
+    if (existing) {
+      const providedHash = await digestPassword(password);
+      if (existing.passwordHash && existing.passwordHash !== providedHash) {
+        throw new Error("Incorrect password for this account. Please try again.");
+      }
+      const user = {
+        ...existing.user,
+        role: vars?.role ? normalizeRole(vars.role) : existing.user.role,
+      };
+      if (typeof window !== "undefined") {
+        localStorage.setItem("careeros_user", JSON.stringify(user));
+        localStorage.setItem("careeros_token", "careeros_session_local");
+      }
+      return { token: "careeros_session_local", user, status: "success" };
+    }
+
+    const role = normalizeRole(vars?.role);
+    const { firstName, lastName } = splitFullName("", identifier);
     const user = {
       id: 1,
-      email,
-      firstName: vars?.firstName || namePart.charAt(0).toUpperCase() + namePart.slice(1),
-      lastName: vars?.lastName || "User",
+      email: identifier,
+      firstName,
+      lastName,
       role,
     };
     if (typeof window !== "undefined") {
       localStorage.setItem("careeros_user", JSON.stringify(user));
-      localStorage.setItem("careeros_token", "careeros_jwt_token_sample");
+      localStorage.setItem("careeros_token", "careeros_session_local");
     }
-    return { token: "careeros_jwt_token_sample", user, status: "success" };
+    return { token: "careeros_session_local", user, status: "success" };
   }
 
   // 3. Auth Logout
@@ -40,8 +171,20 @@ async function handleClientFallback(endpoint: string, vars: any = {}, method: "G
       localStorage.removeItem("careeros_user");
       localStorage.removeItem("careeros_token");
       localStorage.removeItem("careeros_github");
+      localStorage.removeItem("careeros_linkedin");
     }
     return { status: "success" };
+  }
+
+  // 3b. Password Reset
+  if (cleanEndpoint === "auth/requestPasswordReset") {
+    const email = (vars?.email || "").trim();
+    if (!email) {
+      throw new Error("Please enter your registered email address.");
+    }
+    return {
+      message: `If an account exists for ${email}, password reset instructions will be sent once the email service is configured.`,
+    };
   }
 
   // 4. GitHub Auth & Connect
@@ -608,6 +751,7 @@ const createMockRouter = (path: string[] = []): any => {
               const headers: Record<string, string> = { "Content-Type": "application/json" };
               if (token) headers["Authorization"] = `Bearer ${token}`;
 
+              let backendError: Error | null = null;
               try {
                 const res = await fetch(`/api/${endpoint}`, {
                   method: "POST",
@@ -621,18 +765,20 @@ const createMockRouter = (path: string[] = []): any => {
                 if (contentType.includes("application/json")) {
                   const data = await res.json();
                   if (!res.ok) {
-                    throw new Error(data.detail || data.message || `Request to /${endpoint} failed (${res.status})`);
+                    backendError = new Error(data.detail || data.message || `Request to /${endpoint} failed (${res.status})`);
+                  } else {
+                    return data;
                   }
-                  return data;
                 }
-              } catch (e: any) {
-                // If the error was explicitly thrown by backend with a message, propagate it
-                if (e.message && !e.message.includes("is not valid JSON") && !e.message.includes("<!doctype")) {
-                  throw e;
-                }
+              } catch {
+                // Network failure or static hosting rewrite — fall through to client handler
               }
 
-              // Resilient client-side fallback (handles Firebase SPA rewrites gracefully)
+              if (backendError) {
+                throw backendError;
+              }
+
+              // Resilient client-side fallback (handles Vercel / Firebase static hosting gracefully)
               return await handleClientFallback(endpoint, vars, "POST");
             },
             ...options,

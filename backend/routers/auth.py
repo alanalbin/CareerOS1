@@ -1,22 +1,44 @@
 from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel
 from typing import Optional, Dict, Any
+import hashlib
 import requests
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# In-memory session store for current active session
+# In-memory session and registered accounts store
 current_session: Dict[str, Any] = {
-    "user": {
-        "id": 1,
-        "email": "student@university.edu",
-        "firstName": "Alex",
-        "lastName": "Vance",
-        "role": "STUDENT",
-    },
+    "user": None,
     "profile": None,
     "github_profile": None,
 }
+registered_accounts: Dict[str, Dict[str, Any]] = {}
+
+
+def _hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+
+def _normalize_role(role: Optional[str]) -> str:
+    r = (role or "STUDENT").upper()
+    if r in ("COLLEGE_ADMIN", "COLLEGE"):
+        return "COLLEGE_ADMIN"
+    if r == "RECRUITER":
+        return "RECRUITER"
+    return "STUDENT"
+
+
+def _split_name(raw_name: Optional[str], fallback_email: str) -> tuple[str, str]:
+    cleaned = (raw_name or "").strip()
+    if cleaned:
+        parts = cleaned.split(None, 1)
+        return parts[0], (parts[1] if len(parts) > 1 else "")
+    prefix = fallback_email.split("@")[0]
+    parts = [p for p in prefix.replace("_", ".").replace("-", ".").split(".") if p]
+    first = parts[0].capitalize() if parts else "User"
+    last = parts[1].capitalize() if len(parts) > 1 else ""
+    return first, last
+
 
 class LoginRequest(BaseModel):
     identifier: Optional[str] = None
@@ -24,21 +46,35 @@ class LoginRequest(BaseModel):
     password: Optional[str] = None
     role: Optional[str] = "STUDENT"
 
+
 class GitHubAuthRequest(BaseModel):
     username: str
     token: Optional[str] = None
     code: Optional[str] = None
 
+
 class RegisterRequest(BaseModel):
     email: str
     password: str
     role: Optional[str] = "STUDENT"
-    firstName: Optional[str] = "Student"
-    lastName: Optional[str] = "User"
+    firstName: Optional[str] = None
+    lastName: Optional[str] = None
+    fullName: Optional[str] = None
+    collegeName: Optional[str] = None
+    contactPerson: Optional[str] = None
+    recruiterName: Optional[str] = None
+    phone: Optional[str] = None
+    college: Optional[str] = None
+    studentId: Optional[str] = None
+    collegeId: Optional[str] = None
+    course: Optional[str] = None
+    graduationYear: Optional[int] = None
     department: Optional[str] = None
     targetRole: Optional[str] = None
     institutionName: Optional[str] = None
+    company: Optional[str] = None
     companyName: Optional[str] = None
+    designation: Optional[str] = None
 
 @router.get("/me")
 @router.post("/me")
@@ -50,34 +86,34 @@ def get_current_user():
 
 @router.post("/login")
 def login(payload: Optional[LoginRequest] = None):
-    role = "STUDENT"
-    email = "student@university.edu"
-    first_name = "Alex"
-    last_name = "Vance"
+    if not payload:
+        raise HTTPException(status_code=400, detail="Email and password are required.")
 
-    if payload:
+    identifier = (payload.identifier or payload.email or "").strip()
+    if not identifier:
+        raise HTTPException(status_code=400, detail="Please enter your email address or ID.")
+    if not payload.password:
+        raise HTTPException(status_code=400, detail="Please enter your password.")
+
+    key = identifier.lower()
+    existing = registered_accounts.get(key)
+    if existing:
+        if existing["password_hash"] != _hash_password(payload.password):
+            raise HTTPException(status_code=401, detail="Incorrect password for this account.")
+        user_obj = dict(existing["user"])
         if payload.role:
-            role = payload.role.upper()
-        if payload.identifier:
-            email = payload.identifier
-            parts = payload.identifier.split("@")[0].split(".")
-            first_name = parts[0].capitalize()
-            if len(parts) > 1:
-                last_name = parts[1].capitalize()
-        elif payload.email:
-            email = payload.email
-            parts = payload.email.split("@")[0].split(".")
-            first_name = parts[0].capitalize()
-            if len(parts) > 1:
-                last_name = parts[1].capitalize()
+            user_obj["role"] = _normalize_role(payload.role)
+    else:
+        role = _normalize_role(payload.role)
+        first_name, last_name = _split_name(None, identifier)
+        user_obj = {
+            "id": 1,
+            "email": identifier,
+            "firstName": first_name,
+            "lastName": last_name,
+            "role": role,
+        }
 
-    user_obj = {
-        "id": 1,
-        "email": email,
-        "firstName": first_name,
-        "lastName": last_name,
-        "role": role,
-    }
     current_session["user"] = user_obj
 
     return {
@@ -183,27 +219,38 @@ def login_with_github(payload: GitHubAuthRequest):
 
 @router.post("/register")
 def register(payload: Optional[RegisterRequest] = None):
-    role = "STUDENT"
-    first_name = "Jane"
-    last_name = "Doe"
-    email = "newuser@domain.com"
+    if not payload or not payload.email.strip():
+        raise HTTPException(status_code=400, detail="Email address is required.")
+    if not payload.password or len(payload.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
 
-    if payload:
-        if payload.role:
-            role = payload.role.upper()
-        if payload.firstName:
-            first_name = payload.firstName
-        if payload.lastName:
-            last_name = payload.lastName
-        if payload.email:
-            email = payload.email
+    email = payload.email.strip().lower()
+    role = _normalize_role(payload.role)
+    combined_explicit = " ".join(p for p in [payload.firstName, payload.lastName] if p).strip()
+    display_name = (
+        combined_explicit
+        or payload.fullName
+        or payload.contactPerson
+        or payload.recruiterName
+        or payload.collegeName
+        or ""
+    )
+    first_name, last_name = _split_name(display_name, email)
 
     user_obj = {
-        "id": 1,
+        "id": len(registered_accounts) + 1,
         "email": email,
         "firstName": first_name,
         "lastName": last_name,
         "role": role,
+        "institutionName": payload.institutionName or payload.collegeName or payload.college,
+        "companyName": payload.companyName or payload.company,
+        "department": payload.department or payload.course,
+        "targetRole": payload.targetRole,
+    }
+    registered_accounts[email] = {
+        "user": user_obj,
+        "password_hash": _hash_password(payload.password),
     }
     current_session["user"] = user_obj
 
@@ -216,6 +263,7 @@ def register(payload: Optional[RegisterRequest] = None):
 @router.post("/logout")
 def logout():
     current_session["user"] = None
+    current_session["github_profile"] = None
     return {"status": "success"}
 
 @router.post("/requestPasswordReset")

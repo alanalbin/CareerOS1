@@ -162,7 +162,7 @@ export default function ProfileDataVerification() {
               <User size={16} className="text-[#135f52]" />
             </div>
             <p className="mt-2 text-xl font-bold font-display text-[#14221f]">
-              {user ? `${user.firstName} ${user.lastName}` : "Active"}
+              {user ? ([user.firstName, user.lastName].filter(Boolean).join(" ") || user.email || "Active") : "Active"}
             </p>
             <span className="mt-1 inline-block text-[11px] font-semibold text-[#135f52] bg-[#eaf4f0] px-2 py-0.5 rounded">
               Primary Identity

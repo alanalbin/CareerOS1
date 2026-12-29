@@ -113,8 +113,12 @@ export default function Platform({ role }: { role: Role }) {
       ? "Institutional placement readiness and departmental capability tracking."
       : "Find verified candidate capabilities with deterministic consent controls.";
 
-  const userInitials = user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : "VP";
-  const userFullName = user ? `${user.firstName} ${user.lastName}` : "Guest User";
+  const userFirst = user?.firstName?.trim() || "";
+  const userLast = user?.lastName?.trim() || "";
+  const userInitials = user
+    ? (`${userFirst.charAt(0)}${userLast.charAt(0)}`.toUpperCase() || userFirst.slice(0, 2).toUpperCase() || "CO")
+    : "CO";
+  const userFullName = user ? ([userFirst, userLast].filter(Boolean).join(" ") || user.email || "Career OS User") : "Guest User";
 
   return (
     <div className="flex min-h-screen bg-[#f7f8f5] text-[#14221f]">
@@ -190,7 +194,7 @@ export default function Platform({ role }: { role: Role }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-[#14221f]">{userFullName}</p>
                   <p className="text-[11px] capitalize text-[#81908a]">
-                    {user.role.replace("_", " ").toLowerCase()}
+                    {(user.role || "STUDENT").replace("_", " ").toLowerCase()}
                   </p>
                 </div>
                 <button

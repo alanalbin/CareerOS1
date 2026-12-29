@@ -7,11 +7,37 @@ type UseAuthOptions = {
   redirectPath?: string;
 };
 
+export const normalizeUser = (raw: any) => {
+  if (!raw || typeof raw !== "object") return null;
+  const email = typeof raw.email === "string" && raw.email.trim() ? raw.email.trim() : "user@careeros.app";
+  const fallbackName = email.split("@")[0].split(/[._-]+/)[0] || "User";
+  const firstName =
+    typeof raw.firstName === "string" && raw.firstName.trim()
+      ? raw.firstName.trim()
+      : fallbackName.charAt(0).toUpperCase() + fallbackName.slice(1);
+  const lastName = typeof raw.lastName === "string" ? raw.lastName.trim() : "";
+  const rawRole = typeof raw.role === "string" ? raw.role.toUpperCase() : "STUDENT";
+  const role =
+    rawRole === "COLLEGE_ADMIN" || rawRole === "COLLEGE"
+      ? "COLLEGE_ADMIN"
+      : rawRole === "RECRUITER"
+      ? "RECRUITER"
+      : "STUDENT";
+
+  return {
+    ...raw,
+    email,
+    firstName,
+    lastName,
+    role,
+  };
+};
+
 export const getPersistedUser = () => {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem("careeros_user");
-    return raw ? JSON.parse(raw) : null;
+    return raw ? normalizeUser(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -20,13 +46,15 @@ export const getPersistedUser = () => {
 export const setPersistedUser = (user: any, token?: string) => {
   if (typeof window === "undefined") return;
   try {
-    if (user) {
-      localStorage.setItem("careeros_user", JSON.stringify(user));
+    const normalized = normalizeUser(user);
+    if (normalized) {
+      localStorage.setItem("careeros_user", JSON.stringify(normalized));
       if (token) localStorage.setItem("careeros_token", token);
     } else {
       localStorage.removeItem("careeros_user");
       localStorage.removeItem("careeros_token");
       localStorage.removeItem("careeros_github");
+      localStorage.removeItem("careeros_linkedin");
     }
     window.dispatchEvent(new Event("careeros:auth-change"));
   } catch {}
@@ -70,7 +98,7 @@ export function useAuth(options?: UseAuthOptions) {
 
   // Synchronize server user with localStorage in an effect, NOT during render
   useEffect(() => {
-    const serverUser = meQuery.data?.user;
+    const serverUser = normalizeUser(meQuery.data?.user);
     if (serverUser && JSON.stringify(serverUser) !== JSON.stringify(localUser)) {
       setPersistedUser(serverUser);
     }
@@ -79,7 +107,7 @@ export function useAuth(options?: UseAuthOptions) {
   const state = useMemo(() => {
     const rawData = meQuery.data;
     // Prefer server meQuery, fallback to localStorage user
-    const user = rawData?.user ?? localUser ?? null;
+    const user = normalizeUser(rawData?.user) ?? localUser ?? null;
     const profile = rawData?.profile ?? null;
 
     return {

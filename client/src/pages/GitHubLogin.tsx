@@ -32,63 +32,35 @@ export default function GitHubLogin() {
   const githubAuthMutation = trpc.auth.github.useMutation({
     onSuccess: (data: any) => {
       toast.success(data.message || `Connected to GitHub as @${data.user?.githubUsername || username}!`);
-      
-      // Save user session in localStorage so it persists across reloads
-      if (data.user) {
-        setPersistedUser(data.user, data.token || "careeros_jwt_token_sample");
-      }
-      
-      // Cache github profile
+
       if (data.github) {
         try {
           localStorage.setItem("careeros_github", JSON.stringify(data.github));
         } catch {}
       }
 
-      // Navigate directly to student platform
+      if (data.user) {
+        setPersistedUser(data.user, data.token || "careeros_session_local");
+      }
+      utils.auth.me.invalidate();
+
       setLocation("/student");
-      setTimeout(() => {
-        window.location.href = "/student";
-      }, 50);
     },
-    onError: () => {
-      const cleanUsername = username.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
-      if (!cleanUsername) return;
-      const demoUser = {
-        id: 1,
-        email: `${cleanUsername}@users.noreply.github.com`,
-        firstName: cleanUsername,
-        lastName: "",
-        role: "STUDENT",
-        githubUsername: cleanUsername,
-      };
-      setPersistedUser(demoUser, "careeros_jwt_token_sample");
-      toast.success(`Entering student workspace as @${cleanUsername}...`);
-      setLocation("/student");
-      setTimeout(() => {
-        window.location.href = "/student";
-      }, 50);
+    onError: (err: any) => {
+      toast.error(err?.message || "Could not verify that GitHub username. Please check it and try again.");
     },
   });
 
+  const cleanHandle = (raw: string) =>
+    raw.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\/.*$/, "").replace(/^@/, "").trim();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanUsername = username.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+    const cleanUsername = cleanHandle(username);
     if (!cleanUsername) {
-      toast.error("Please enter a GitHub username.");
+      toast.error("Please enter a valid GitHub username.");
       return;
     }
-    
-    // Immediate persistence
-    const immediateUser = {
-      id: 1,
-      email: `${cleanUsername}@users.noreply.github.com`,
-      firstName: cleanUsername,
-      lastName: "",
-      role: "STUDENT",
-      githubUsername: cleanUsername,
-    };
-    setPersistedUser(immediateUser, "careeros_jwt_token_sample");
 
     githubAuthMutation.mutate({
       username: cleanUsername,
@@ -98,15 +70,6 @@ export default function GitHubLogin() {
 
   const handleQuickDemo = (demoHandle: string) => {
     setUsername(demoHandle);
-    const demoUser = {
-      id: 1,
-      email: `${demoHandle}@users.noreply.github.com`,
-      firstName: demoHandle,
-      lastName: "",
-      role: "STUDENT",
-      githubUsername: demoHandle,
-    };
-    setPersistedUser(demoUser, "careeros_jwt_token_sample");
     githubAuthMutation.mutate({ username: demoHandle });
   };
 

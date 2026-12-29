@@ -65,7 +65,8 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { isAuthenticated, user, logout } = useAuth();
 
-  const userWorkspaceLink = user?.role === "STUDENT" ? "/student" : user?.role === "COLLEGE_ADMIN" ? "/college" : "/recruiter";
+  const userWorkspaceLink =
+    user?.role === "COLLEGE_ADMIN" ? "/college" : user?.role === "RECRUITER" ? "/recruiter" : "/student";
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f7f8f5] text-[#14221f]">
@@ -155,7 +156,7 @@ export default function Home() {
                     className="flex items-center gap-2 whitespace-nowrap rounded-md bg-[#eaf2ee] px-3 py-2 text-xs font-semibold text-[#135f52] hover:bg-[#dce9e3]"
                   >
                     <User size={14} className="shrink-0" />
-                    <span>{user.firstName} ({user.role.replace("_", " ")})</span>
+                    <span>{user.firstName || "Account"} ({(user.role || "STUDENT").replace("_", " ")})</span>
                   </motion.a>
                 </Link>
                 <Link href={userWorkspaceLink} asChild>

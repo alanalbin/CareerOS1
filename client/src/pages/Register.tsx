@@ -61,29 +61,29 @@ export default function Register({ initialRole = "student" }: RegisterProps) {
     onSuccess: (data) => {
       const user = data?.user;
       if (user) {
-        setPersistedUser(user, data.token || "careeros_jwt_token_sample");
+        setPersistedUser(user, data.token || "careeros_session_local");
         toast.success(`Account created successfully! Welcome to Career OS, ${user.firstName || "User"}.`);
       } else {
         toast.success("Account created successfully!");
       }
+      utils.auth.me.invalidate();
 
       const role = user?.role || (activeRole === "college" ? "COLLEGE_ADMIN" : activeRole === "recruiter" ? "RECRUITER" : "STUDENT");
       const targetUrl = role === "COLLEGE_ADMIN" ? "/college" : role === "RECRUITER" ? "/recruiter" : "/student";
-      
       setLocation(targetUrl);
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 50);
     },
-    onError: () => {
-      const targetUrl = activeRole === "college" ? "/college" : activeRole === "recruiter" ? "/recruiter" : "/student";
-      toast.success("Account created! Entering workspace...");
-      setLocation(targetUrl);
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 50);
+    onError: (err: any) => {
+      toast.error(err?.message || "Could not create account. Please review your details and try again.");
     },
   });
+
+  const splitName = (full: string) => {
+    const parts = full.trim().split(/\s+/).filter(Boolean);
+    return {
+      firstName: parts[0] || "",
+      lastName: parts.slice(1).join(" "),
+    };
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,35 +99,48 @@ export default function Register({ initialRole = "student" }: RegisterProps) {
     }
 
     if (activeRole === "student") {
+      const { firstName, lastName } = splitName(studentFullName);
       registerMutation.mutate({
         role: "STUDENT",
-        fullName: studentFullName,
-        email: studentEmail,
-        phone: studentPhone,
-        college: studentCollege,
-        studentId: studentId,
-        course: studentCourse,
+        firstName,
+        lastName,
+        fullName: studentFullName.trim(),
+        email: studentEmail.trim(),
+        phone: studentPhone.trim(),
+        college: studentCollege.trim(),
+        institutionName: studentCollege.trim(),
+        studentId: studentId.trim(),
+        course: studentCourse.trim(),
+        department: studentCourse.trim(),
         graduationYear: Number(graduationYear),
         password,
       });
     } else if (activeRole === "college") {
+      const { firstName, lastName } = splitName(contactPerson || collegeName);
       registerMutation.mutate({
         role: "COLLEGE_ADMIN",
-        collegeName,
-        email: collegeOfficialEmail,
-        collegeId,
-        contactPerson,
-        phone: collegePhone,
+        firstName,
+        lastName,
+        collegeName: collegeName.trim(),
+        institutionName: collegeName.trim(),
+        email: collegeOfficialEmail.trim(),
+        collegeId: collegeId.trim(),
+        contactPerson: contactPerson.trim(),
+        phone: collegePhone.trim(),
         password,
       });
     } else if (activeRole === "recruiter") {
+      const { firstName, lastName } = splitName(recruiterName);
       registerMutation.mutate({
         role: "RECRUITER",
-        recruiterName,
-        company: recruiterCompany,
-        email: recruiterEmail,
-        phone: recruiterPhone,
-        designation,
+        firstName,
+        lastName,
+        recruiterName: recruiterName.trim(),
+        company: recruiterCompany.trim(),
+        companyName: recruiterCompany.trim(),
+        email: recruiterEmail.trim(),
+        phone: recruiterPhone.trim(),
+        designation: designation.trim(),
         password,
       });
     }

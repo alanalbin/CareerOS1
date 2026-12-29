@@ -31,6 +31,8 @@ export default function Login({ initialRole = "student" }: LoginProps) {
     setActiveRole(getRoleFromPath());
   }, [location]);
 
+  const utils = trpc.useUtils();
+
   const handleQuickDemoLogin = (roleToLogin: "student" | "college" | "recruiter") => {
     const roleParam = roleToLogin === "student" ? "STUDENT" : roleToLogin === "college" ? "COLLEGE_ADMIN" : "RECRUITER";
     const targetUrl = roleToLogin === "student" ? "/student" : roleToLogin === "college" ? "/college" : "/recruiter";
@@ -41,64 +43,50 @@ export default function Login({ initialRole = "student" }: LoginProps) {
       lastName: roleToLogin === "student" ? "Vance" : roleToLogin === "college" ? "Reynolds" : "Chen",
       role: roleParam,
     };
-    setPersistedUser(demoUser, "careeros_jwt_token_sample");
+    setPersistedUser(demoUser, "careeros_demo_session");
+    utils.auth.me.invalidate();
     toast.success(`Welcome to Career OS, ${demoUser.firstName}!`);
     setLocation(targetUrl);
-    setTimeout(() => {
-      window.location.href = targetUrl;
-    }, 50);
   };
 
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: (data) => {
       const user = data?.user;
       if (user) {
-        setPersistedUser(user, data.token || "careeros_jwt_token_sample");
+        setPersistedUser(user, data.token || "careeros_session_local");
         toast.success(`Welcome back, ${user.firstName || "User"}!`);
       } else {
         toast.success("Signed in successfully!");
       }
+      utils.auth.me.invalidate();
 
       const role = user?.role || (activeRole === "college" ? "COLLEGE_ADMIN" : activeRole === "recruiter" ? "RECRUITER" : "STUDENT");
       const targetUrl = role === "COLLEGE_ADMIN" ? "/college" : role === "RECRUITER" ? "/recruiter" : "/student";
-      
       setLocation(targetUrl);
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 50);
     },
-    onError: () => {
-      // Resilient fallback to prevent login lock
-      const targetUrl = activeRole === "college" ? "/college" : activeRole === "recruiter" ? "/recruiter" : "/student";
-      toast.success("Signing in to demo workspace...");
-      setLocation(targetUrl);
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 50);
+    onError: (err: any) => {
+      toast.error(err?.message || "Invalid credentials. Please check your email and password.");
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const roleParam = activeRole === "student" ? "STUDENT" : activeRole === "college" ? "COLLEGE_ADMIN" : "RECRUITER";
-    const targetUrl = activeRole === "student" ? "/student" : activeRole === "college" ? "/college" : "/recruiter";
+    const email = identifier.trim();
 
-    const email = identifier.trim() || (activeRole === "student" ? "student@university.edu" : activeRole === "college" ? "admin@college.edu" : "recruiter@company.com");
-    const namePart = email.split("@")[0].split(".")[0];
-    const immediateUser = {
-      id: 1,
-      email,
-      firstName: namePart.charAt(0).toUpperCase() + namePart.slice(1),
-      lastName: activeRole === "student" ? "Vance" : "Admin",
-      role: roleParam,
-    };
-
-    // Save session immediately so user is NEVER stuck on login page
-    setPersistedUser(immediateUser, "careeros_jwt_token_sample");
+    if (!email) {
+      toast.error("Please enter your email address or ID.");
+      return;
+    }
+    if (!password) {
+      toast.error("Please enter your password.");
+      return;
+    }
 
     loginMutation.mutate({
       identifier: email,
-      password: password || "password123",
+      email,
+      password,
       role: roleParam,
     });
   };
@@ -267,6 +255,7 @@ export default function Login({ initialRole = "student" }: LoginProps) {
                 <Mail className="absolute left-3 top-3 text-[#97a8a0]" size={15} />
                 <Input
                   type="text"
+                  required
                   autoComplete="username"
                   placeholder={currentRoleConfig.placeholder}
                   value={identifier}
@@ -284,6 +273,7 @@ export default function Login({ initialRole = "student" }: LoginProps) {
                 <Lock className="absolute left-3 top-3 text-[#97a8a0]" size={15} />
                 <Input
                   type="password"
+                  required
                   autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}

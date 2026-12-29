@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { setPersistedUser } from "@/_core/hooks/useAuth";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -26,6 +26,13 @@ export default function AuthModal({
   const [role, setRole] = useState<"STUDENT" | "COLLEGE_ADMIN" | "RECRUITER">(defaultRole);
   const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
+
+  useEffect(() => {
+    if (open) {
+      setMode(defaultMode);
+      setRole(defaultRole);
+    }
+  }, [open, defaultMode, defaultRole]);
 
   // Form State
   const [email, setEmail] = useState("");
@@ -94,21 +101,21 @@ export default function AuthModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === "login") {
-      loginMutation.mutate({ email, password });
+      loginMutation.mutate({ identifier: email.trim(), email: email.trim(), password, role });
     } else if (mode === "register") {
       registerMutation.mutate({
-        email,
+        email: email.trim(),
         password,
         role,
-        firstName,
-        lastName,
-        institutionName: role === "COLLEGE_ADMIN" ? orgName : undefined,
-        companyName: role === "RECRUITER" ? orgName : undefined,
-        department: role === "STUDENT" ? department : undefined,
-        targetRole: role === "STUDENT" ? targetRole : undefined,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        institutionName: role === "COLLEGE_ADMIN" ? orgName.trim() : undefined,
+        companyName: role === "RECRUITER" ? orgName.trim() : undefined,
+        department: role === "STUDENT" ? department.trim() : undefined,
+        targetRole: role === "STUDENT" ? targetRole.trim() : undefined,
       });
     } else if (mode === "forgot") {
-      resetMutation.mutate({ email });
+      resetMutation.mutate({ email: email.trim() });
     }
   };
 
@@ -123,7 +130,7 @@ export default function AuthModal({
               <Target size={17} />
             </span>
             <DialogTitle className="font-display text-xl font-bold tracking-tight text-[#14221f]">
-              Vantage<span className="text-[#d29e38]">.</span>
+              Career OS<span className="text-[#135f52]">.</span>
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs text-[#62776e]">
