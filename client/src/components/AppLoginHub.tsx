@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ArrowRight, BriefcaseBusiness, Building2, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -13,108 +13,117 @@ export default function AppLoginHub() {
   const recruiterSignedIn = Boolean(getOrgSession("RECRUITER"));
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f7f8f5] text-[#14221f] flex flex-col px-4 py-5 sm:px-5 sm:py-6">
-      {/* Minimal App Top Bar */}
-      <div className="flex items-center justify-between">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#dce7e1] bg-white px-3 py-1 text-[11px] font-semibold text-[#135f52]">
-          <ShieldCheck size={13} />
-          <span>Verified Career Platform</span>
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] text-[#111315] flex flex-col px-4 py-5 sm:px-6 sm:py-7">
+      {/* Minimal Native App Bar */}
+      <div className="mx-auto flex w-full max-w-md items-center justify-between">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#e6e9ef] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#111315]">
+          <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+          <span>Career OS</span>
         </div>
-        <ThemeToggle className="h-9 w-9" />
+        <ThemeToggle className="h-9 w-9 rounded-full" />
       </div>
 
-      {/* Centered App Brand & Login Options */}
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-        <div className="flex flex-col items-center text-center mb-8">
-          <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-[#dce7e1] bg-white p-3 panel-shadow">
-            <BrandLogo className="h-12 w-auto" />
+      {/* Centered Bento Login Hub */}
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-6 space-y-5">
+        {/* Mixed-weight Brand Headline */}
+        <div className="px-1">
+          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#0c0e11] p-2.5 shadow-md" style={{ ["--logo-mark" as any]: "#ffffff", ["--logo-accent" as any]: "#ebff85" }}>
+            <BrandLogo className="h-8 w-auto" />
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-[#14221f]">
-            Career OS<span className="text-[#135f52]">.</span>
+          <h1 className="font-display text-[2rem] leading-[1.12] tracking-[-0.03em] text-[#111315]">
+            <span className="font-semibold">Powering Your</span>
+            <br />
+            <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475467]">
+              <span>career</span>
+              <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-lg font-semibold text-[#111315]">
+                <Sparkles size={14} /> Readiness
+              </span>
+            </span>
           </h1>
-          <p className="mt-1.5 text-sm text-[#64756e]">
-            Choose your portal to sign in and continue
+          <p className="mt-2 text-xs text-[#667085]">
+            Choose your workspace to sign in and continue.
           </p>
         </div>
 
-        <div className="space-y-3.5">
-          {/* Student Card — Google Sign-In */}
-          <div className="rounded-2xl border border-[#dce7e1] bg-white p-5 panel-shadow">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
-                <GraduationCap size={20} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-display text-base font-bold text-[#14221f]">Student Portal</h2>
-                <p className="text-xs text-[#64756e]">
-                  {isAuthenticated && user
-                    ? `Signed in as ${user.fullName}`
-                    : "Sign in with Google · Connect GitHub & LinkedIn"}
-                </p>
-              </div>
+        {/* Student Card — Electric Lime Signature Highlight */}
+        <div className="bento-card-lime p-5">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#111315] text-[#ebff85]">
+              <GraduationCap size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-base font-bold text-[#111315]">Student Portal</h2>
+              <p className="truncate text-[11px] text-[#111315]/75">
+                {isAuthenticated && user
+                  ? `Signed in as ${user.fullName}`
+                  : "Google sign-in · GitHub & LinkedIn"}
+              </p>
             </div>
-            {isAuthenticated && user ? (
-              <Link
-                href="/student"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#135f52] py-2.5 text-sm font-semibold text-white transition hover:bg-[#0d5146]"
-              >
-                <span>Open Student Workspace</span>
-                <ArrowRight size={15} />
-              </Link>
-            ) : (
-              <GoogleSignInButton
-                label="Continue with Google"
-                fullWidth
-                className="py-2.5"
-                onSuccess={() => setLocation("/student")}
-              />
-            )}
           </div>
+          {isAuthenticated && user ? (
+            <Link
+              href="/student"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0c0e11] py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+            >
+              <span>Open Workspace</span>
+              <ArrowRight size={14} />
+            </Link>
+          ) : (
+            <GoogleSignInButton
+              label="Continue with Google"
+              fullWidth
+              className="py-2.5"
+              onSuccess={() => setLocation("/student")}
+            />
+          )}
+        </div>
 
-          {/* College Card — Own Email & Password */}
+        {/* College & Recruiter — Clean 2-Row Bento Cards */}
+        <div className="grid grid-cols-1 gap-3">
           <Link
             href="/college"
-            className="flex items-center gap-3.5 rounded-2xl border border-[#dce7e1] bg-white p-5 panel-shadow transition hover:border-[#9eb9ad]"
+            className="bento-card flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
-              <Building2 size={20} />
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
+              <Building2 size={19} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-base font-bold text-[#14221f]">College Portal</h2>
-              <p className="text-xs text-[#64756e]">
-                {collegeSignedIn
-                  ? "Signed in · Manage student approvals"
-                  : "Email & password login · Approve students"}
+              <h2 className="font-display text-sm font-bold text-[#111315]">College Portal</h2>
+              <p className="truncate text-[11px] text-[#667085]">
+                {collegeSignedIn ? "Signed in · Manage approvals" : "Email & password · Approve students"}
               </p>
             </div>
-            <ArrowRight size={18} className="shrink-0 text-[#135f52]" />
+            <ArrowUpRight size={17} className="shrink-0 text-[#98a2b3]" />
           </Link>
 
-          {/* Recruiter Card — Own Email & Password */}
           <Link
             href="/recruiter"
-            className="flex items-center gap-3.5 rounded-2xl border border-[#dce7e1] bg-white p-5 panel-shadow transition hover:border-[#9eb9ad]"
+            className="bento-card flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e6f1ec] text-[#135f52]">
-              <BriefcaseBusiness size={20} />
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
+              <BriefcaseBusiness size={19} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-base font-bold text-[#14221f]">Recruiter Portal</h2>
-              <p className="text-xs text-[#64756e]">
-                {recruiterSignedIn
-                  ? "Signed in · Discover approved talent"
-                  : "Email & password login · Hire approved talent"}
+              <h2 className="font-display text-sm font-bold text-[#111315]">Recruiter Portal</h2>
+              <p className="truncate text-[11px] text-[#667085]">
+                {recruiterSignedIn ? "Signed in · View approved talent" : "Email & password · Hire talent"}
               </p>
             </div>
-            <ArrowRight size={18} className="shrink-0 text-[#135f52]" />
+            <ArrowUpRight size={17} className="shrink-0 text-[#98a2b3]" />
           </Link>
         </div>
-      </div>
 
-      {/* Subtle App Version Note */}
-      <p className="text-center text-[11px] text-[#7a8983]">
-        Career OS · Evidence-Based Readiness
-      </p>
+        {/* Dark Trust Pill Footer */}
+        <div className="bento-card-obsidian flex items-center justify-between gap-2 px-4 py-3 text-[11px] text-white/75">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={14} className="text-[#ebff85]" />
+            Evidence-based verification
+          </span>
+          <span className="rounded-full bg-[#10b981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34d399]">
+            Live
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
