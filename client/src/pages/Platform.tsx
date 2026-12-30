@@ -243,6 +243,181 @@ function FluxHatchedBarChart({
   );
 }
 
+function resolvePriorityDestination(item: { title?: string; reason?: string; skill?: string }): {
+  label: string;
+  tab?: string;
+  route?: string;
+} {
+  const hay = `${item.title || ""} ${item.reason || ""} ${item.skill || ""}`.toLowerCase();
+  if (hay.includes("github") || hay.includes("linkedin") || hay.includes("repo") || hay.includes("profile")) {
+    return { label: "Profiles", tab: "profiles" };
+  }
+  if (hay.includes("evidence") || hay.includes("certificate") || hay.includes("resume") || hay.includes("upload") || hay.includes("ocr") || hay.includes("document")) {
+    return { label: "Evidence", tab: "evidence" };
+  }
+  if (hay.includes("verification matrix") || hay.includes("matrix") || hay.includes("cross-source") || hay.includes("discrepanc")) {
+    return { label: "Matrix", route: "/student/profile-data" };
+  }
+  if (hay.includes("privacy") || hay.includes("consent")) {
+    return { label: "Privacy", tab: "privacy" };
+  }
+  if (hay.includes("passport")) {
+    return { label: "Passport", tab: "passport" };
+  }
+  return { label: "Roadmap", tab: "roadmap" };
+}
+
+function SwipePriorityStep({
+  item,
+  onNavigate,
+}: {
+  item: { title: string; reason?: string; time?: string; skill?: string };
+  onNavigate: (dest: { tab?: string; route?: string }) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const startXRef = useRef<number | null>(null);
+  const startYRef = useRef<number | null>(null);
+  const draggingHorizontalRef = useRef(false);
+  const pointerIdRef = useRef<number | null>(null);
+
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [completing, setCompleting] = useState(false);
+
+  const dest = resolvePriorityDestination(item);
+  const getThreshold = () => Math.max(76, Math.min(130, (trackRef.current?.offsetWidth ?? 280) * 0.34));
+  const triggered = dragX >= getThreshold();
+
+  const triggerOpen = () => {
+    const width = trackRef.current?.offsetWidth ?? 300;
+    setCompleting(true);
+    setDragging(false);
+    setDragX(width);
+    window.setTimeout(() => {
+      onNavigate(dest);
+    }, 150);
+  };
+
+  const reset = () => {
+    setDragging(false);
+    setDragX(0);
+    startXRef.current = null;
+    startYRef.current = null;
+    draggingHorizontalRef.current = false;
+    pointerIdRef.current = null;
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (completing) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    startXRef.current = e.clientX;
+    startYRef.current = e.clientY;
+    draggingHorizontalRef.current = false;
+    pointerIdRef.current = e.pointerId;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (completing || startXRef.current === null || startYRef.current === null) return;
+    if (pointerIdRef.current !== e.pointerId) return;
+
+    const dx = e.clientX - startXRef.current;
+    const dy = e.clientY - startYRef.current;
+
+    if (!draggingHorizontalRef.current) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        // Vertical scroll wins — release gesture immediately so scrolling stays smooth
+        startXRef.current = null;
+        startYRef.current = null;
+        return;
+      }
+      if (dx > 8 && dx > Math.abs(dy)) {
+        draggingHorizontalRef.current = true;
+        setDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {}
+      } else {
+        return;
+      }
+    }
+
+    const maxSlide = (trackRef.current?.offsetWidth ?? 300) * 0.85;
+    setDragX(Math.max(0, Math.min(maxSlide, dx)));
+  };
+
+  const handlePointerUp = () => {
+    if (completing || startXRef.current === null) return;
+    const wasTap = !draggingHorizontalRef.current && dragX < 6;
+    if (wasTap || dragX >= getThreshold()) {
+      triggerOpen();
+      return;
+    }
+    reset();
+  };
+
+  const progress = Math.max(0, Math.min(1, dragX / getThreshold()));
+
+  return (
+    <div
+      ref={trackRef}
+      className="relative overflow-hidden rounded-2xl bg-[#dcf86f]"
+    >
+      {/* Revealed Acid-Lime Action Layer Under the Message */}
+      <div
+        className="pointer-events-none absolute inset-0 flex items-center justify-between px-4 text-[#18191b]"
+        style={{ opacity: dragX > 4 ? Math.min(1, 0.35 + progress * 0.65) : 0 }}
+        aria-hidden="true"
+      >
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+          <ArrowRight size={14} className={triggered ? "translate-x-0.5 transition-transform" : ""} />
+          <span>{triggered ? `Open ${dest.label}` : `Swipe to ${dest.label}`}</span>
+        </span>
+      </div>
+
+      {/* Foreground Swipeable Message Card */}
+      <div
+        role="button"
+        tabIndex={0}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={reset}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            triggerOpen();
+          }
+        }}
+        style={{
+          transform: `translate3d(${dragX}px, 0, 0)`,
+          transition: dragging ? "none" : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+          touchAction: "pan-y",
+        }}
+        className="relative z-10 flex min-w-0 cursor-grab select-none items-center gap-3 rounded-2xl bg-[#f4f4f6] p-3 active:cursor-grabbing dark:bg-[#222328]"
+        aria-label={`${item.title}. Swipe right to open ${dest.label}`}
+      >
+        <span
+          className={`grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors ${
+            triggered ? "bg-[#dcf86f] text-[#18191b]" : "bg-[#18191b] text-[#dcf86f]"
+          }`}
+        >
+          <ArrowRight size={13} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold text-[#18191b] break-words">{item.title}</p>
+          <p className="truncate text-[11px] text-[#71717a]">{item.reason}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          {item.time && <span className="text-[10px] font-semibold text-[#71717a]">{item.time}</span>}
+          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-[#18191b]/55 dark:text-[#dcf86f]/75">
+            Swipe <ChevronRight size={10} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CapsuleMeter({ percent, total = 8, heightClass = "h-8 sm:h-9" }: { percent: number; total?: number; heightClass?: string }) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const filled = clamped === 0 ? 0 : Math.max(1, Math.round((clamped / 100) * total));
@@ -743,6 +918,7 @@ export default function Platform({ role }: { role: Role }) {
 /* ========================================================================= */
 function StudentWorkspace({ active, setActive }: { active: string; setActive: (tab: string) => void }) {
   const { isAuthenticated, user } = useAuth();
+  const [, setLocation] = useLocation();
   const dashboardQuery = trpc.student.getDashboardData.useQuery(undefined, {
     enabled: isAuthenticated,
   });
@@ -1027,22 +1203,23 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="bento-card min-w-0 overflow-hidden p-5">
           <div className="flex items-center justify-between gap-2 border-b border-[#eceef2] pb-3">
-            <h3 className="font-display text-sm sm:text-base font-bold text-[#18191b]">Priority Steps</h3>
-            <span className="flux-badge-lime px-2.5 py-0.5 text-[10px]">{priorityActions.length} steps</span>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm sm:text-base font-bold text-[#18191b]">Priority Steps</h3>
+              <p className="text-[10px] text-[#71717a]">Swipe right on any step to open it</p>
+            </div>
+            <span className="flux-badge-lime shrink-0 px-2.5 py-0.5 text-[10px]">{priorityActions.length} steps</span>
           </div>
           <div className="mt-3 space-y-2">
             {priorityActions.length > 0 ? (
               priorityActions.slice(0, 4).map((item: any) => (
-                <div key={item.title} className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#f4f4f6] p-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#18191b] text-[#dcf86f]">
-                    <ArrowRight size={13} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#18191b] break-words">{item.title}</p>
-                    <p className="truncate text-[11px] text-[#71717a]">{item.reason}</p>
-                  </div>
-                  <span className="shrink-0 text-[10px] font-semibold text-[#71717a]">{item.time}</span>
-                </div>
+                <SwipePriorityStep
+                  key={item.title}
+                  item={item}
+                  onNavigate={(dest) => {
+                    if (dest.route) setLocation(dest.route);
+                    else if (dest.tab) setActive(dest.tab);
+                  }}
+                />
               ))
             ) : (
               <p className="py-6 text-center text-xs text-[#71717a]">All primary actions complete.</p>
