@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -59,6 +60,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private boolean firstLoadFinished = false;
     private boolean hasMainFrameError = false;
+    private int safeTopDp = 0;
+    private int safeBottomDp = 0;
     private CredentialManager credentialManager;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -66,6 +69,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         enableHighRefreshRate();
+        enableEdgeToEdge();
         setContentView(R.layout.activity_main);
 
         credentialManager = CredentialManager.create(this);
@@ -73,14 +77,17 @@ public class MainActivity extends Activity {
         View rootContainer = findViewById(R.id.rootContainer);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             rootContainer.setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets bars = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()
-                );
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                Insets topBars = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+                Insets bottomBars = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime());
+                float density = getResources().getDisplayMetrics().density;
+                safeTopDp = Math.round(topBars.top / density);
+                safeBottomDp = Math.round(bottomBars.bottom / density);
+                view.setPadding(0, 0, 0, 0);
+                injectSafeAreaCss();
                 return insets;
             });
         } else {
-            rootContainer.setFitsSystemWindows(true);
+            rootContainer.setFitsSystemWindows(false);
         }
 
         webView = findViewById(R.id.webView);
@@ -261,6 +268,35 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void enableEdgeToEdge() {
+        Window window = getWindow();
+        if (window == null) return;
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            if (window.getInsetsController() != null) {
+                // Keep status bar icons crisp white over the steel-blue/midnight sky
+                window.getInsetsController().setSystemBarsAppearance(
+                        0,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                );
+            }
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            window.getDecorView().setSystemUiVisibility(flags);
+        }
+    }
+
+    private void injectSafeAreaCss() {
+        if (webView == null) return;
+        String js = "document.documentElement.style.setProperty('--safe-top','" + safeTopDp + "px');"
+                + "document.documentElement.style.setProperty('--safe-bottom','" + safeBottomDp + "px');";
+        webView.evaluateJavascript(js, null);
+    }
+
     private void enableHighRefreshRate() {
         Window window = getWindow();
         if (window == null) return;
@@ -360,6 +396,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progressBar.setVisibility(View.GONE);
+                injectSafeAreaCss();
                 if (!hasMainFrameError) {
                     errorOverlay.setVisibility(View.GONE);
                     firstLoadFinished = true;

@@ -5,8 +5,8 @@
         <item name="android:colorPrimaryDark">@color/brand_dark</item>
         <item name="android:colorAccent">@color/brand_primary</item>
         <item name="android:windowBackground">@color/brand_bg</item>
-        <item name="android:statusBarColor">@color/brand_bg</item>
-        <item name="android:navigationBarColor">@color/brand_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

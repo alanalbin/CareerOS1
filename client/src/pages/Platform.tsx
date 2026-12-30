@@ -968,24 +968,65 @@ export default function Platform({ role }: { role: Role }) {
 
       {/* Main Serene Atmospheric Content Column */}
       <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
-        {/* Minimal Floating App Top Bar */}
-        <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-4 pb-1 sm:px-7">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Native Single-Row App Bar (only shown on sub-tabs on mobile, hidden on Overview so Today leads cleanly!) */}
+        {active !== "overview" && (
+          <header
+            className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pb-1 lg:hidden"
+            style={{ paddingTop: "calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 14px)" }}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                className="glass-icon-btn grid h-10 w-10 shrink-0 place-items-center"
+                onClick={() => setActive("overview")}
+                aria-label="Back to Today"
+              >
+                <ArrowLeft size={17} />
+              </button>
+              <p className="truncate font-display text-lg font-medium text-white">
+                {navByRole[role].find((n) => n.id === active)?.label ?? title}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle className="glass-icon-btn h-10 w-10" />
+              <button
+                type="button"
+                className="glass-icon-btn grid h-10 w-10 place-items-center"
+                onClick={() => setMobileNav(true)}
+                aria-label="Open menu"
+              >
+                <Menu size={17} />
+              </button>
+            </div>
+          </header>
+        )}
+
+        {/* Mobile Overview Minimal Floating Controls (sits flush beside Today, zero wasted top bar!) */}
+        {active === "overview" && (
+          <div
+            className="mx-auto flex w-full max-w-5xl items-center justify-end gap-2 px-5 pb-0 lg:hidden"
+            style={{ paddingTop: "calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 8px)" }}
+          >
+            <ThemeToggle className="glass-icon-btn h-8 w-8" />
             <button
-              className="glass-icon-btn grid h-10 w-10 shrink-0 place-items-center lg:hidden"
+              type="button"
+              className="glass-icon-btn grid h-8 w-8 place-items-center"
               onClick={() => setMobileNav(true)}
               aria-label="Open menu"
             >
-              <Menu size={17} />
+              <Menu size={15} />
             </button>
-            <div className="min-w-0">
-              <p className="truncate font-display text-sm font-semibold text-white">
-                {navByRole[role].find((n) => n.id === active)?.label ?? title}
-              </p>
-              <p className="truncate text-[10px] text-white/75">{displayEmail}</p>
-            </div>
           </div>
+        )}
 
+        {/* Desktop Minimal Controls */}
+        <header className="mx-auto hidden lg:flex w-full max-w-5xl items-center justify-between gap-3 px-7 pt-5 pb-1">
+          <div className="min-w-0">
+            <p className="truncate font-display text-sm font-semibold text-white">
+              {navByRole[role].find((n) => n.id === active)?.label ?? title}
+            </p>
+            <p className="truncate text-[10px] text-white/75">{displayEmail}</p>
+          </div>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle className="glass-icon-btn h-10 w-10" />
             <button
@@ -999,28 +1040,10 @@ export default function Platform({ role }: { role: Role }) {
           </div>
         </header>
 
-        {/* Smooth Horizontal Pill Tab Switcher */}
-        <div className="mx-auto w-full min-w-0 max-w-5xl px-5 pt-2 pb-1 sm:px-7">
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-            {navByRole[role].map((item) => {
-              const isActive = active === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActive(item.id)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 text-xs font-semibold transition ${
-                    isActive ? "glass-pill-active" : "glass-pill"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <main className="mx-auto min-w-0 w-full max-w-5xl flex-1 overflow-x-hidden px-5 py-4 sm:px-7 sm:py-6">
+        <main
+          className="mx-auto min-w-0 w-full max-w-5xl flex-1 overflow-x-hidden px-5 py-2 sm:px-7 sm:py-5"
+          style={{ paddingBottom: "calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)" }}
+        >
           {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
           {role === "college" && (
             orgSession ? (

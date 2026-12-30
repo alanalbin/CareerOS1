@@ -39,8 +39,7 @@ body {
   color: var(--foreground);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   overscroll-behavior-x: none;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-touch-callout: none;
 }
 #root { max-width: 100%; overflow-x: clip; }
 img, video, canvas { max-width: 100%; }

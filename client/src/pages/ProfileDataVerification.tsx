@@ -138,7 +138,10 @@ export default function ProfileDataVerification() {
   return (
     <div className="atmos-bg min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
       {/* Compact Atmospheric Header */}
-      <header className="px-4 sm:px-6 pt-4 pb-2 sticky top-0 z-30">
+      <header
+        className="px-4 sm:px-6 pb-2 sticky top-0 z-30"
+        style={{ paddingTop: "calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 14px)" }}
+      >
         <div className="max-w-5xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/student" className="glass-icon-btn grid h-10 w-10 shrink-0 place-items-center">

@@ -13,7 +13,13 @@ export default function AppLoginHub() {
   const todayStr = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
   return (
-    <div className="atmos-bg min-h-screen w-full max-w-full overflow-x-clip flex flex-col px-5 py-6 sm:px-6 sm:py-8">
+    <div
+      className="atmos-bg min-h-screen w-full max-w-full overflow-x-clip flex flex-col px-5 sm:px-6"
+      style={{
+        paddingTop: "calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 20px)",
+        paddingBottom: "calc(var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + 20px)",
+      }}
+    >
       {/* Minimal Atmospheric Top Header */}
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
         <div>
