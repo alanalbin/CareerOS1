@@ -15,7 +15,6 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -54,7 +53,6 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private ProgressBar progressBar;
-    private View splashOverlay;
     private View errorOverlay;
     private ValueCallback<Uri[]> filePathCallback;
     private boolean firstLoadFinished = false;
@@ -85,9 +83,11 @@ public class MainActivity extends Activity {
 
         webView = findViewById(R.id.webView);
         progressBar = findViewById(R.id.progressBar);
-        splashOverlay = findViewById(R.id.splashOverlay);
         errorOverlay = findViewById(R.id.errorOverlay);
         Button retryButton = findViewById(R.id.retryButton);
+
+        // Match native WebView canvas to app background for instant flicker-free launch
+        webView.setBackgroundColor(getResources().getColor(R.color.brand_bg, getTheme()));
 
         // Native tiled GPU compositor (no forced LAYER_TYPE_HARDWARE snapshot)
         webView.setScrollContainer(true);
@@ -107,8 +107,7 @@ public class MainActivity extends Activity {
         retryButton.setOnClickListener(v -> {
             hasMainFrameError = false;
             errorOverlay.setVisibility(View.GONE);
-            splashOverlay.setAlpha(1f);
-            splashOverlay.setVisibility(View.VISIBLE);
+            progressBar.setVisibility(View.VISIBLE);
             String currentUrl = webView.getUrl();
             if (currentUrl == null || currentUrl.isEmpty() || currentUrl.startsWith("about:")) {
                 webView.loadUrl(getString(R.string.app_url));
@@ -122,7 +121,6 @@ public class MainActivity extends Activity {
             webView.loadUrl(deepLinkUrl);
         } else if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
-            hideSplash();
         } else {
             webView.loadUrl(getString(R.string.app_url));
         }
@@ -305,7 +303,7 @@ public class MainActivity extends Activity {
         // Identify native app shell so Career OS opens the App Login Hub instead of marketing web page
         String defaultUa = settings.getUserAgentString();
         if (defaultUa != null && !defaultUa.contains("CareerOSApp")) {
-            settings.setUserAgentString(defaultUa + " CareerOSApp/1.4");
+            settings.setUserAgentString(defaultUa + " CareerOSApp/1.5");
         }
 
         CookieManager cookieManager = CookieManager.getInstance();
@@ -356,7 +354,6 @@ public class MainActivity extends Activity {
                 if (!hasMainFrameError) {
                     errorOverlay.setVisibility(View.GONE);
                     firstLoadFinished = true;
-                    hideSplash();
                 }
                 CookieManager.getInstance().flush();
             }
@@ -367,7 +364,6 @@ public class MainActivity extends Activity {
                 if (request.isForMainFrame()) {
                     hasMainFrameError = true;
                     progressBar.setVisibility(View.GONE);
-                    splashOverlay.setVisibility(View.GONE);
                     errorOverlay.setVisibility(View.VISIBLE);
                 }
             }
@@ -421,17 +417,6 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException ignored) {
             // No handler available on device
-        }
-    }
-
-    private void hideSplash() {
-        if (splashOverlay.getVisibility() == View.VISIBLE) {
-            splashOverlay.animate()
-                    .alpha(0f)
-                    .setDuration(240)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .withEndAction(() -> splashOverlay.setVisibility(View.GONE))
-                    .start();
         }
     }
 

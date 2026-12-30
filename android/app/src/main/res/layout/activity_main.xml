@@ -24,58 +24,6 @@
         android:progressDrawable="@drawable/progress_horizontal"
         android:visibility="gone" />
 
-    <!-- Clean fullscreen splash overlay -->
-    <LinearLayout
-        android:id="@+id/splashOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/brand_bg"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp">
-
-        <FrameLayout
-            android:layout_width="104dp"
-            android:layout_height="104dp"
-            android:background="@drawable/bg_splash_card"
-            android:elevation="6dp"
-            android:padding="12dp">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@string/app_name"
-                android:scaleType="fitCenter"
-                android:src="@mipmap/ic_launcher" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="Career OS."
-            android:textColor="@color/brand_text"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:letterSpacing="0.16"
-            android:text="INTELLIGENCE PLATFORM"
-            android:textColor="@color/brand_muted"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <ProgressBar
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginTop="30dp"
-            android:indeterminateTint="@color/brand_primary" />
-    </LinearLayout>
-
     <!-- Offline error recovery overlay -->
     <LinearLayout
         android:id="@+id/errorOverlay"
