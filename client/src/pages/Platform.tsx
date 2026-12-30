@@ -8,11 +8,11 @@ import { clearOrgSession, getOrgSession, type OrgSession } from "@/lib/orgAuth";
 import { trpc } from "@/lib/trpc";
 import { startLogin } from "@/const";
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness,
-  Check, CheckCircle2, ChevronRight, CircleHelp, Cog, Download, FileCheck2,
+  ArrowLeft, ArrowRight, ArrowUpRight, Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness,
+  Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Cog, Download, FileCheck2,
   FileText, Github, GraduationCap, Home, LayoutDashboard, LockKeyhole, LogOut,
   Menu, MoreHorizontal, MoreVertical, Network, Play, Plus, Radar, Search, ShieldCheck,
-  Sparkles, Target, Upload, UsersRound, X, Loader2, AlertCircle, RefreshCw, Eye
+  Sparkles, Target, Upload, UsersRound, X, Loader2, AlertCircle, RefreshCw, Eye, Zap
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { Link, useLocation } from "wouter";
@@ -48,6 +48,200 @@ const navByRole = {
     { id: "saved", label: "Shortlist", icon: CheckCircle2 },
   ],
 } as const;
+
+function FluxLogoMark({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <path d="M12.5 4L16 11.5L10 15L5 9.5L8.5 5.5L12.5 4Z" fill="#dcf86f" />
+      <path d="M23.5 11L27 16.5L21 22.5L17.5 17L23.5 11Z" fill="#dcf86f" />
+      <path d="M13 17L17.5 22L12.5 28L7 22.5L13 17Z" fill="#c3bdf9" />
+    </svg>
+  );
+}
+
+function FluxBubbleCluster({
+  items,
+}: {
+  items: [
+    { label: string; value: number; unit?: string },
+    { label: string; value: number; unit?: string },
+    { label: string; value: number; unit?: string }
+  ];
+}) {
+  const [a, b, c] = items;
+  return (
+    <div className="relative mx-auto my-2 h-[215px] w-full max-w-[290px] select-none">
+      {/* Large Lavender Bubble (top-left) */}
+      <div
+        className="bubble-light-ink absolute left-[4%] top-[8%] grid h-[142px] w-[142px] place-items-center rounded-full bg-[#c3bdf9] text-center text-[#18191b] shadow-sm transition-transform hover:scale-105"
+      >
+        <div className="px-2">
+          <p className="font-display text-3xl font-semibold leading-none tracking-tight">{a.value}%</p>
+          <p className="mt-1 text-[11px] font-medium opacity-75">{a.label}</p>
+        </div>
+      </div>
+      {/* Medium Charcoal Bubble (middle-right) */}
+      <div
+        className="absolute right-[4%] top-[18%] grid h-[112px] w-[112px] place-items-center rounded-full bg-[#18191b] text-center text-white shadow-md ring-[4px] ring-white transition-transform hover:scale-105 dark:ring-[#1b1c20]"
+      >
+        <div className="px-2">
+          <p className="font-display text-2xl font-semibold leading-none tracking-tight">{b.value}%</p>
+          <p className="mt-1 text-[11px] font-medium text-white/70">{b.label}</p>
+        </div>
+      </div>
+      {/* Small Acid-Lime Bubble (bottom-center) */}
+      <div
+        className="bubble-light-ink absolute bottom-[4%] left-[31%] grid h-[86px] w-[86px] place-items-center rounded-full bg-[#dcf86f] text-center text-[#18191b] shadow-sm ring-[4px] ring-white transition-transform hover:scale-105 dark:ring-[#1b1c20]"
+      >
+        <div className="px-1">
+          <p className="font-display text-xl font-bold leading-none tracking-tight">{c.value}%</p>
+          <p className="mt-0.5 text-[10px] font-semibold opacity-80">{c.label}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FluxDotMatrix({ values }: { values: number[] }) {
+  const rows = 8;
+  const cols = values.slice(0, 10);
+  return (
+    <div className="mt-4 flex items-end justify-between gap-1.5 sm:gap-2" aria-label="Dot matrix index chart">
+      {cols.map((val, colIdx) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(val)));
+        const activeRows = clamped === 0 ? 1 : Math.max(2, Math.round((clamped / 100) * rows));
+        return (
+          <div key={colIdx} className="flex flex-1 flex-col-reverse items-center gap-1.5">
+            {Array.from({ length: rows }).map((_, rIdx) => {
+              const isLit = rIdx < activeRows;
+              const isPeak = isLit && rIdx >= rows - 2;
+              return (
+                <span
+                  key={rIdx}
+                  className={`h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 transition-all ${
+                    isPeak
+                      ? "bg-[#9c94f0]"
+                      : isLit
+                      ? colIdx % 3 === 0
+                        ? "bg-[#b4adf7]"
+                        : "bg-[#c9c4fa]"
+                      : "bg-[#f0effc] dark:bg-[#272830]"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FluxHatchedBarChart({
+  title,
+  statLeft,
+  statRight,
+  chipLabel,
+  items,
+  emptyText,
+}: {
+  title: string;
+  statLeft: { value: string; label: string };
+  statRight: { value: string; label: string };
+  chipLabel: string;
+  items: { label: string; value: number }[];
+  emptyText?: string;
+}) {
+  const peakIdx = items.reduce(
+    (best, cur, idx, arr) => (cur.value > (arr[best]?.value ?? -1) ? idx : best),
+    0
+  );
+  const secondIdx = peakIdx < items.length - 1 ? peakIdx + 1 : Math.max(0, peakIdx - 1);
+
+  return (
+    <section className="bento-card-obsidian min-w-0 w-full overflow-hidden p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-white">
+            <Sparkles size={13} />
+          </span>
+          <h3 className="font-display text-sm sm:text-base font-semibold text-white truncate">{title}</h3>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/85">
+          {chipLabel} <ChevronDown size={12} />
+        </span>
+      </div>
+
+      {/* 2 Side-by-Side Summary Stats with Colored Vertical Bars */}
+      <div className="mt-4 flex flex-wrap items-center gap-6">
+        <div className="flex items-center gap-2.5">
+          <span className="h-9 w-1 rounded-full bg-[#dcf86f]" />
+          <div>
+            <p className="font-display text-xl sm:text-2xl font-semibold leading-none text-white">{statLeft.value}</p>
+            <p className="mt-1 text-[11px] text-white/55">{statLeft.label}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <span className="h-9 w-1 rounded-full bg-[#c3bdf9]" />
+          <div>
+            <p className="font-display text-xl sm:text-2xl font-semibold leading-none text-white">{statRight.value}</p>
+            <p className="mt-1 text-[11px] text-white/55">{statRight.label}</p>
+          </div>
+        </div>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-white/15 py-10 text-center text-xs text-white/55">
+          {emptyText || "Connect sources to view live capability analysis."}
+        </div>
+      ) : (
+        <div
+          className="mt-6 grid items-end gap-2 sm:gap-2.5"
+          style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        >
+          {items.map((item, idx) => {
+            const pct = Math.max(0, Math.min(100, Math.round(item.value)));
+            const barH = pct === 0 ? 22 : Math.max(26, Math.round(pct));
+            const isLime = idx === peakIdx && pct > 0;
+            const isLavender = idx === secondIdx && items.length > 1 && idx !== peakIdx && items[peakIdx]?.value > 0;
+            return (
+              <div key={item.label} className="flex min-w-0 flex-col items-center gap-2">
+                <div className="flex h-32 w-full items-end justify-center gap-1">
+                  {isLime ? (
+                    <div
+                      className="w-full max-w-[18px] sm:max-w-[22px] rounded-full bg-[#dcf86f] transition-all duration-500"
+                      style={{ height: `${barH}%` }}
+                      title={`${item.label}: ${pct}%`}
+                    />
+                  ) : isLavender ? (
+                    <div
+                      className="w-full max-w-[18px] sm:max-w-[22px] rounded-full bg-[#c3bdf9] transition-all duration-500"
+                      style={{ height: `${Math.max(30, barH)}%` }}
+                      title={`${item.label}: ${pct}%`}
+                    />
+                  ) : (
+                    <div
+                      className="bar-hatched w-full max-w-[28px] rounded-t-xl transition-all duration-500"
+                      style={{ height: `${barH}%` }}
+                      title={`${item.label}: ${pct}%`}
+                    />
+                  )}
+                </div>
+                <span
+                  className={`w-full truncate text-center text-[10px] font-medium ${
+                    isLime ? "text-[#dcf86f]" : isLavender ? "text-[#c3bdf9]" : "text-white/50"
+                  }`}
+                >
+                  {item.label}{isLime ? " ↗" : ""}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function CapsuleMeter({ percent, total = 8, heightClass = "h-8 sm:h-9" }: { percent: number; total?: number; heightClass?: string }) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
@@ -287,36 +481,44 @@ export default function Platform({ role }: { role: Role }) {
       ? "Institutional placement readiness and departmental capability tracking."
       : "Find verified candidate capabilities with deterministic consent controls.";
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const displayName =
+    role === "student"
+      ? user?.fullName || "Student Account"
+      : orgSession?.name || (role === "college" ? "College Admin" : "Recruiter");
+  const displayEmail =
+    role === "student"
+      ? user?.email || "Sign in to sync"
+      : orgSession?.email || (role === "college" ? "College portal" : "Recruiter portal");
+  const displayAvatar = role === "student" ? user?.avatarUrl : null;
+  const displayInitial = displayName.charAt(0).toUpperCase();
+
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] text-[#111315]">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#18191b] text-[#18191b]">
       {/* Mobile Slide-Out Drawer Backdrop */}
       {mobileNav && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileNav(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile Dark App Drawer Sheet */}
+      {/* Full-Height Charcoal Sidebar (Desktop fixed rail + Mobile slide-out sheet) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[82vw] flex-col rounded-r-[30px] bg-[#0c0e11] px-4 py-6 text-white shadow-2xl transition-transform duration-200 lg:hidden ${
-          mobileNav ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[248px] max-w-[82vw] flex-col bg-[#18191b] px-4 py-6 text-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-[236px] lg:shrink-0 lg:translate-x-0 ${
+          mobileNav ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between px-2">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5"
-            style={{ ["--logo-mark" as any]: "#ffffff", ["--logo-accent" as any]: "#ebff85" }}
-          >
-            <BrandLogo className="h-7 w-auto" />
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Career OS<span className="text-[#ebff85]">.</span>
+          <Link href="/" className="flex items-center gap-2.5">
+            <FluxLogoMark className="h-7 w-7 shrink-0" />
+            <span className="font-display text-xl font-bold tracking-tight text-white">
+              Career OS
             </span>
           </Link>
           <button
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 lg:hidden"
             onClick={() => setMobileNav(false)}
             aria-label="Close menu"
           >
@@ -324,14 +526,18 @@ export default function Platform({ role }: { role: Role }) {
           </button>
         </div>
 
-        <p className="mt-7 px-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
-          {role === "student" ? "Student App" : role === "college" ? "College Portal" : "Recruiter Portal"}
-        </p>
-
-        <nav className="mt-3 space-y-1.5" aria-label="Mobile workspace navigation">
+        <nav className="mt-8 space-y-1.5" aria-label="Workspace navigation">
           {navByRole[role].map((item) => {
             const Icon = item.icon;
             const isActive = active === item.id;
+            const badge =
+              item.id === "overview"
+                ? role === "student" ? 4 : role === "college" ? "Live" : null
+                : item.id === "evidence" && role === "college"
+                ? "!"
+                : item.id === "roadmap"
+                ? "AI"
+                : null;
             return (
               <button
                 key={item.id}
@@ -339,201 +545,158 @@ export default function Platform({ role }: { role: Role }) {
                   setActive(item.id);
                   setMobileNav(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm transition ${
+                className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm transition ${
                   isActive
-                    ? "bg-[#ebff85] font-semibold text-[#111315]"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                    ? "flux-nav-active bg-white font-semibold text-[#18191b] shadow-sm"
+                    : "text-white/65 hover:bg-white/8 hover:text-white"
                 }`}
               >
-                <Icon size={17} />
-                <span>{item.label}</span>
-                {isActive && <ChevronRight className="ml-auto" size={15} />}
+                <Icon size={17} className={isActive ? "text-[#18191b]" : "text-white/60"} />
+                <span className="truncate">{item.label}</span>
+                {badge && (
+                  <span className="flux-badge-lime ml-auto inline-flex h-5 min-w-[20px] items-center justify-center px-1.5 text-[10px] font-bold">
+                    {badge}
+                  </span>
+                )}
               </button>
             );
           })}
+
           <Link
             href="/"
             onClick={() => setMobileNav(false)}
-            className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm text-white/65 hover:bg-white/10 hover:text-white"
+            className="flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm text-white/55 transition hover:bg-white/8 hover:text-white"
           >
             <Home size={17} />
-            <span>Portal Switcher</span>
+            <span>Portals</span>
           </Link>
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-white/10">
-          {role === "student" ? (
-            isAuthenticated && user ? (
-              <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.fullName}
-                    className="h-9 w-9 shrink-0 rounded-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebff85] text-xs font-bold text-[#111315]">
-                    {user.firstName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-white">{user.fullName}</p>
-                  <p className="truncate text-[10px] text-white/55">{user.email}</p>
-                </div>
-                <button
-                  onClick={() => {
-                    logout();
-                    setMobileNav(false);
-                    toast.success("Signed out");
-                  }}
-                  className="rounded-full p-2 text-white/70 hover:bg-white/15 hover:text-[#ebff85]"
-                  aria-label="Sign out"
-                >
-                  <LogOut size={15} />
-                </button>
+        {/* Bottom Acid-Lime Action Card (matching "Upgrade to Pro" card in reference) */}
+        <div className="mt-auto space-y-3 pt-4">
+          <div className="flux-sidebar-promo rounded-[22px] bg-[#dcf86f] p-4 text-[#18191b]">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-display text-sm font-bold leading-tight">
+                  {role === "student" ? "AI Readiness Scan" : role === "college" ? "Review Queue" : "Verified Talent"}
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-[#18191b]/75">
+                  {role === "student"
+                    ? "Sync GitHub, LinkedIn & docs into one live score."
+                    : role === "college"
+                    ? "Approve pending students for recruiters."
+                    : "Browse college-approved talent."}
+                </p>
               </div>
-            ) : (
-              <div className="rounded-2xl bg-white/8 p-3.5 text-center space-y-2.5">
-                <p className="text-xs font-medium text-white/80">Student Account</p>
-                <GoogleSignInButton label="Sign in with Google" fullWidth className="py-2 text-xs" />
-              </div>
-            )
-          ) : orgSession && orgRole ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ebff85] text-xs font-bold text-[#111315]">
-                {orgSession.name.charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-white">{orgSession.name}</p>
-                <p className="truncate text-[10px] text-[#ebff85]">{orgSession.organization}</p>
-              </div>
-              <button
-                onClick={() => {
-                  clearOrgSession(orgRole);
-                  setMobileNav(false);
-                  toast.success("Signed out");
-                }}
-                className="rounded-full p-2 text-white/70 hover:bg-white/15 hover:text-[#ebff85]"
-                aria-label="Sign out"
-              >
-                <LogOut size={15} />
-              </button>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#18191b] text-[#dcf86f]">
+                <Sparkles size={15} />
+              </span>
             </div>
-          ) : null}
-        </div>
-      </aside>
-
-      {/* Desktop Floating Obsidian Icon Pill Rail */}
-      <aside className="hidden lg:flex w-[84px] shrink-0 flex-col items-center py-4 pl-4">
-        <div className="sticky top-4 flex h-[calc(100vh-2rem)] w-[62px] flex-col items-center justify-between rounded-[32px] bg-[#0c0e11] py-4 text-white shadow-xl">
-          <div className="flex flex-col items-center gap-4">
             <button
-              onClick={() => setActive(role === "student" ? "evidence" : role === "recruiter" ? "jobs" : "evidence")}
-              className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#111315] shadow-sm transition hover:scale-105 dark:bg-[#ebff85]"
-              title={role === "recruiter" ? "Post new role" : "Add evidence"}
-              aria-label="Quick add"
+              type="button"
+              onClick={() => {
+                setActive(role === "student" ? "profiles" : role === "college" ? "evidence" : "candidates");
+                setMobileNav(false);
+              }}
+              className="mt-3 w-full rounded-full bg-[#18191b] py-2 text-xs font-semibold text-white transition hover:opacity-90"
             >
-              <Plus size={18} />
+              {role === "student" ? "Connect Sources" : role === "college" ? "Open Queue" : "Explore Talent"}
             </button>
-
-            <nav className="mt-2 flex flex-col items-center gap-1.5" aria-label="Workspace navigation">
-              {navByRole[role].map((item) => {
-                const Icon = item.icon;
-                const isActive = active === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActive(item.id)}
-                    title={item.label}
-                    aria-label={item.label}
-                    className={`grid h-10 w-10 place-items-center rounded-2xl transition ${
-                      isActive
-                        ? "bg-[#ebff85] text-[#111315] shadow-sm"
-                        : "text-white/60 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <Icon size={18} />
-                  </button>
-                );
-              })}
-            </nav>
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <Link
-              href="/"
-              title="Portal switcher"
-              aria-label="Portal switcher"
-              className="grid h-9 w-9 place-items-center rounded-xl text-white/55 transition hover:bg-white/10 hover:text-white"
+          {(role === "student" ? isAuthenticated && user : orgSession && orgRole) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (role === "student") logout();
+                else if (orgRole) clearOrgSession(orgRole);
+                setMobileNav(false);
+                toast.success("Signed out");
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/12 py-2 text-xs font-medium text-white/65 transition hover:bg-white/8 hover:text-white"
             >
-              <Home size={16} />
-            </Link>
-            {(role === "student" ? isAuthenticated && user : orgSession && orgRole) && (
-              <button
-                onClick={() => {
-                  if (role === "student") logout();
-                  else if (orgRole) clearOrgSession(orgRole);
-                  toast.success("Signed out");
-                }}
-                title="Sign out"
-                aria-label="Sign out"
-                className="grid h-9 w-9 place-items-center rounded-xl text-white/55 transition hover:bg-white/10 hover:text-[#ebff85]"
-              >
-                <LogOut size={16} />
-              </button>
-            )}
-          </div>
+              <LogOut size={14} />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </aside>
 
-      {/* Main Content Pane */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
-        {/* Compact Native App Bar */}
-        <header className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1 sm:px-5 lg:px-7 lg:pt-5">
+      {/* Main Content Rounded Panel (#ededee matching reference) */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden bg-[#ededee] lg:my-2.5 lg:mr-2.5 lg:rounded-[30px]">
+        {/* Top Profile + Search + Notification Header */}
+        <header className="flex flex-wrap items-center justify-between gap-2.5 px-4 pt-3.5 pb-2 sm:px-6 lg:px-7 lg:pt-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0c0e11] text-white shadow-sm lg:hidden dark:bg-[#ebff85] dark:text-[#111315]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#18191b] text-white lg:hidden"
               onClick={() => setMobileNav(true)}
               aria-label="Open menu"
             >
               <Menu size={17} />
             </button>
-            <div className="min-w-0 lg:hidden">
-              <p className="truncate font-display text-sm font-bold tracking-tight text-[#111315]">
-                Career OS<span className="text-[#135f52] dark:text-[#ebff85]">.</span>
-              </p>
-              <p className="truncate text-[10px] font-medium text-[#667085]">
-                {navByRole[role].find((item) => item.id === active)?.label ?? title}
-              </p>
-            </div>
-            <div className="hidden lg:inline-flex items-center gap-2 rounded-full border border-[#e6e9ef] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#344054]">
-              <span className="h-2 w-2 rounded-full bg-[#10b981]" />
-              <span>{role === "student" ? "Student Workspace" : role === "college" ? "College Intelligence" : "Recruiter Talent Pool"}</span>
+            <div className="flex min-w-0 items-center gap-2.5">
+              {displayAvatar ? (
+                <img
+                  src={displayAvatar}
+                  alt={displayName}
+                  className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#c3bdf9] text-xs font-bold text-[#18191b] ring-2 ring-white">
+                  {displayInitial}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 truncate text-xs sm:text-sm font-semibold text-[#18191b]">
+                  <span className="truncate">{displayName}</span>
+                  <ChevronDown size={13} className="hidden sm:inline shrink-0 text-[#71717a]" />
+                </p>
+                <p className="truncate text-[10px] sm:text-[11px] text-[#71717a]">{displayEmail}</p>
+              </div>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {/* Search Pill (Desktop/Tablet) */}
+            <div className="hidden md:flex items-center gap-2 rounded-full border border-[#e4e4e7] bg-white px-3.5 py-2 text-xs text-[#71717a]">
+              <Search size={14} className="text-[#71717a]" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchTerm.trim()) {
+                    const q = searchTerm.toLowerCase();
+                    const hit = navByRole[role].find((n) => n.label.toLowerCase().includes(q));
+                    if (hit) setActive(hit.id);
+                    setSearchTerm("");
+                  }
+                }}
+                placeholder="Search..."
+                className="w-28 lg:w-36 bg-transparent text-xs text-[#18191b] placeholder:text-[#a1a1aa] focus:outline-none"
+              />
+            </div>
+
             <ThemeToggle className="h-9 w-9 rounded-full" />
-            <Link
-              href="/"
-              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e6e9ef] bg-white px-3.5 text-xs font-semibold text-[#344054] transition hover:border-[#cfd5de]"
-            >
-              Portals
-            </Link>
+
             <button
               type="button"
-              onClick={() => setActive(role === "student" ? "evidence" : role === "recruiter" ? "jobs" : "evidence")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0c0e11] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
+              onClick={() => setActive(role === "student" ? "evidence" : role === "college" ? "evidence" : "candidates")}
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#e4e4e7] bg-white text-[#18191b] transition hover:bg-[#f4f4f5]"
+              aria-label="Notifications"
+              title="Quick view"
             >
-              <Plus size={14} />
-              <span>{role === "student" ? "Evidence" : role === "recruiter" ? "Role" : "Review"}</span>
+              <Bell size={15} />
+              <span className="flux-badge-lime absolute -right-0.5 -top-0.5 grid h-4 min-w-[16px] place-items-center px-1 text-[9px]">
+                {role === "student" ? "2" : "1"}
+              </span>
             </button>
           </div>
         </header>
 
-        {/* Native Horizontal Pill Tab Strip (One-tap switching on mobile & desktop) */}
-        <div className="w-full min-w-0 px-4 pt-2.5 pb-1 sm:px-5 lg:px-7">
+        {/* Mobile Horizontal Pill Tab Strip (one-tap native switching) */}
+        <div className="w-full min-w-0 px-4 pt-1 pb-1 sm:px-6 lg:hidden">
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {navByRole[role].map((item) => {
               const isActive = active === item.id;
@@ -542,8 +705,8 @@ export default function Platform({ role }: { role: Role }) {
                   key={item.id}
                   type="button"
                   onClick={() => setActive(item.id)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-2 text-xs font-semibold transition ${
-                    isActive ? "bento-pill-active" : "bento-pill hover:border-[#cfd5de]"
+                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 text-xs font-semibold transition ${
+                    isActive ? "bento-pill-active" : "bento-pill"
                   }`}
                 >
                   {item.label}
@@ -553,7 +716,7 @@ export default function Platform({ role }: { role: Role }) {
           </div>
         </div>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6">
           {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
           {role === "college" && (
             orgSession ? (
@@ -657,420 +820,253 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
 
   const firstName = profile?.name ? profile.name.split(" ")[0] : null;
   const profileCompletion = profile?.profileCompletion ?? 0;
-  const placementReadiness = profile?.placementReadiness ?? 0;
-  const trendItems = [
-    { label: "Tech", value: data?.assessment?.technicalScore ?? 0 },
-    { label: "Evid.", value: data?.assessment?.evidenceStrengthScore ?? 0 },
-    { label: "Impact", value: data?.assessment?.problemSolvingScore ?? 0 },
-    { label: "ID", value: data?.assessment?.academicScore ?? 0 },
+  const techScore = data?.assessment?.technicalScore ?? 0;
+  const evidScore = data?.assessment?.evidenceStrengthScore ?? 0;
+  const impactScore = data?.assessment?.problemSolvingScore ?? 0;
+  const idScore = data?.assessment?.academicScore ?? 0;
+  const todayLabel = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const capabilityBars = [
+    { label: "Tech", value: techScore },
+    { label: "Evid.", value: evidScore },
+    { label: "Impact", value: impactScore },
+    { label: "ID", value: idScore },
     { label: "Fit", value: placementReadiness },
     { label: "Sync", value: profileCompletion },
     { label: "Score", value: score },
   ];
+  const dotMatrixValues = [techScore, evidScore, impactScore, idScore, placementReadiness, profileCompletion, score, evidScore, techScore];
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      {/* Mixed-weight Editorial Headline + Primary Action (matching reference) */}
-      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* Flux Overview Title Row */}
+      <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] sm:text-4xl text-[#111315]">
-            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
-              <span>{firstName ? `Hi ${firstName},` : "Elevating"}</span>
-              <span className="inline-grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-full border border-[#e6e9ef] bg-white text-[#111315] shadow-xs">
-                <Cog size={14} className="sm:h-4 sm:w-4" />
-              </span>
-              <span>Your Career</span>
-            </span>
-            <br />
-            <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475467]">
-              <span>and</span>
-              <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-sm sm:text-lg font-semibold text-[#111315]">
-                <Sparkles size={13} className="shrink-0" /> Readiness
-              </span>
-            </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18191b]">
+            Career Overview
           </h2>
-          <p className="mt-2 text-xs text-[#667085] break-words">
-            Target role: <strong className="font-semibold text-[#111315]">{profile?.targetRole || "Connect GitHub to detect"}</strong>
-            {profile?.department ? ` · ${profile.department}` : ""}
+          <p className="mt-1 text-xs text-[#71717a] break-words">
+            {firstName ? `Welcome back, ${firstName}! ` : ""}
+            Take control of your verified readiness today.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => recalculateMutation.mutate()}
-          disabled={recalculateMutation.isPending}
-          className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-full bg-[#0c0e11] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60 dark:bg-[#ebff85] dark:text-[#111315]"
-        >
-          {recalculateMutation.isPending ? (
-            <Loader2 className="animate-spin" size={14} />
-          ) : (
-            <Sparkles size={14} />
-          )}
-          <span>Run New AI Audit</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline text-[11px] font-medium text-[#71717a]">{todayLabel}</span>
+          <button
+            type="button"
+            onClick={() => recalculateMutation.mutate()}
+            disabled={recalculateMutation.isPending}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#18191b] transition hover:bg-[#f4f4f5]"
+          >
+            {recalculateMutation.isPending ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+            <span>{recalculateMutation.isPending ? "Scanning..." : "Scan Today"}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Main Bento Layout: Left KPIs + Chart, Right Quick Actions + Live Status */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_312px]">
-        {/* Left Column */}
-        <div className="min-w-0 space-y-4">
-          {/* 3 Signature Bento Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {/* 1. White KPI Card — Readiness Score */}
-            <section className="bento-card flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#e6e9ef] bg-[#f5f6f8] text-[#111315]">
-                    <Target size={14} />
-                  </span>
-                  <span className="truncate text-xs font-semibold text-[#344054]">Readiness Score</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActive("passport")}
-                  aria-label="Open passport"
-                  className="text-[#98a2b3] hover:text-[#111315]"
-                >
-                  <MoreVertical size={15} />
-                </button>
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-display text-4xl font-semibold tracking-tight text-[#111315]">
-                    {score}%
-                  </span>
-                  <span className="rounded-full border border-[#e6e9ef] bg-[#f5f6f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#344054]">
-                    80% Target
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-[11px] text-[#667085]">
-                  {score > 0 ? `${profile?.verifiedEvidence ?? 0} verified artifacts` : "Connect sources to score"}
-                </p>
-              </div>
-              <CapsuleMeter percent={score} />
-            </section>
-
-            {/* 2. Electric Lime KPI Card — Sources Synced / Profile Coverage */}
-            <section className="bento-card-lime flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/10 text-[#111315]">
-                    <Radar size={14} />
-                  </span>
-                  <span className="truncate text-xs font-semibold text-[#111315]">Source Coverage</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActive("profiles")}
-                  aria-label="Open profiles"
-                  className="text-[#111315]/60 hover:text-[#111315]"
-                >
-                  <MoreVertical size={15} />
-                </button>
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-display text-4xl font-semibold tracking-tight text-[#111315]">
-                    {profileCompletion}%
-                  </span>
-                  <span className="rounded-full bg-black/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#111315]">
-                    {analyzedCount}/{totalChecks} Linked
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-[11px] text-[#111315]/75">
-                  {overallStatus === "complete"
-                    ? "All sources analyzed live"
-                    : "Google · GitHub · LinkedIn · Docs"}
-                </p>
-              </div>
-              <CapsuleMeter percent={profileCompletion} />
-            </section>
-
-            {/* 3. Obsidian Dark AI Action Card */}
-            <section className="bento-card-obsidian relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden p-5 sm:col-span-2 lg:col-span-1">
-              <ConstellationGlow />
-              <div className="relative z-10 min-w-0">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ebff85]">
-                  <Sparkles size={12} /> Autonomous AI
-                </p>
-                <h3 className="mt-2 font-display text-xl font-semibold leading-tight text-white">
-                  Readiness
-                  <br />
-                  Auto-Scan <ArrowUpRight size={15} className="inline -mt-0.5 text-[#ebff85]" />
-                </h3>
-                <p className="mt-2 max-w-[210px] text-[11px] leading-relaxed text-white/65">
-                  Cross-verify GitHub, LinkedIn, and submitted evidence into one live score.
-                </p>
+      {/* Asymmetric Flux Bento Grid */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)]">
+        {/* LEFT TALL CARD — Readiness Signal (mirrors "Energy Used") */}
+        <section className="bento-card flex min-w-0 flex-col justify-between p-5 sm:p-6">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Zap size={16} className="text-[#18191b]" />
+                <span className="text-sm font-semibold text-[#18191b]">Readiness Signal</span>
               </div>
               <button
                 type="button"
-                onClick={() => recalculateMutation.mutate()}
-                disabled={recalculateMutation.isPending}
-                className="relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-[#111315] transition hover:opacity-90 disabled:opacity-60"
+                onClick={() => setActive("passport")}
+                aria-label="Open passport"
+                className="text-[#a1a1aa] hover:text-[#18191b]"
               >
-                {recalculateMutation.isPending ? (
-                  <Loader2 size={13} className="animate-spin" />
-                ) : (
-                  <span>Analyze Profile</span>
-                )}
-                <Play size={11} className="fill-current" />
+                <MoreVertical size={16} />
               </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-baseline gap-2">
+              <span className="font-display text-4xl font-semibold tracking-tight text-[#18191b]">
+                {score}
+              </span>
+              <span className="text-xs text-[#71717a]">/100 score</span>
+              <span className="flux-badge-lime -translate-y-2 px-2 py-0.5 text-[10px]">
+                {analyzedCount}/{totalChecks}
+              </span>
+            </div>
+
+            {/* 3 Overlapping Bubbles (Lavender + Charcoal + Acid-Lime) */}
+            <FluxBubbleCluster
+              items={[
+                { label: "Tech", value: techScore },
+                { label: "Evidence", value: evidScore },
+                { label: "Impact", value: impactScore },
+              ]}
+            />
+          </div>
+
+          {/* 3 Colored Horizontal Bars */}
+          <div className="mt-4 space-y-3.5">
+            {[
+              { label: "Technical", value: techScore, color: "bg-[#c3bdf9]", dot: "bg-[#c3bdf9]" },
+              { label: "Evidence", value: evidScore, color: "bg-[#18191b] dark:bg-white", dot: "bg-[#18191b] dark:bg-white" },
+              { label: "Identity", value: idScore, color: "bg-[#dcf86f]", dot: "bg-[#dcf86f]" },
+            ].map((bar) => (
+              <div key={bar.label} className="min-w-0">
+                <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <span className="font-display text-base font-semibold text-[#18191b]">{bar.value}%</span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#71717a]">
+                    {bar.label}
+                    <span className={`h-2 w-2 rounded-full ${bar.dot}`} />
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f0f0f3] dark:bg-[#272830]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${bar.color}`}
+                    style={{ width: `${Math.max(bar.value > 0 ? 6 : 0, Math.min(100, bar.value))}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* RIGHT STACKED COLUMN */}
+        <div className="min-w-0 space-y-4">
+          {/* Top 2-col: 2 Stacked Compact Metric Cards + Dot-Matrix Index Card */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,.88fr)_minmax(0,1.12fr)]">
+            <div className="grid grid-cols-1 gap-4">
+              {/* Compact Card A — Evidence */}
+              <button
+                type="button"
+                onClick={() => setActive("evidence")}
+                className="bento-card flex min-w-0 flex-col justify-between p-5 text-left transition hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#18191b]">
+                    <FileCheck2 size={15} /> Evidence
+                  </span>
+                  <MoreVertical size={14} className="text-[#a1a1aa]" />
+                </div>
+                <div className="mt-5 flex items-end justify-between gap-2">
+                  <div>
+                    <span className="font-display text-3xl font-semibold text-[#18191b]">
+                      {String(profile?.verifiedEvidence ?? 0).padStart(2, "0")}
+                    </span>
+                    <span className="ml-1 text-[11px] text-[#71717a]">verified</span>
+                  </div>
+                  <div className="text-right text-[10px] leading-tight text-[#71717a]">
+                    <p>Total</p>
+                    <p className="font-semibold text-[#18191b]">{profile?.totalEvidence ?? 0} docs</p>
+                  </div>
+                </div>
+              </button>
+
+              {/* Compact Card B — Sources */}
+              <button
+                type="button"
+                onClick={() => setActive("profiles")}
+                className="bento-card flex min-w-0 flex-col justify-between p-5 text-left transition hover:-translate-y-0.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#18191b]">
+                    <Activity size={15} /> Sources
+                  </span>
+                  <MoreVertical size={14} className="text-[#a1a1aa]" />
+                </div>
+                <div className="mt-5 flex items-end justify-between gap-2">
+                  <div>
+                    <span className="font-display text-3xl font-semibold text-[#18191b]">
+                      {analyzedCount}/{totalChecks}
+                    </span>
+                    <span className="ml-1 text-[11px] text-[#71717a]">linked</span>
+                  </div>
+                  <div className="text-right text-[10px] leading-tight text-[#71717a]">
+                    <p>Approval</p>
+                    <p className="font-semibold text-[#18191b]">
+                      {approvalStatus === "APPROVED" ? "Approved" : approvalStatus === "REJECTED" ? "Rejected" : "Pending"}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            {/* Dot-Matrix Card (mirrors "Wellness Index") */}
+            <section className="bento-card flex min-w-0 flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18191b]">
+                    <span className="font-bold">%</span> Wellness Index
+                  </span>
+                  <MoreVertical size={14} className="text-[#a1a1aa]" />
+                </div>
+                <div className="mt-4 flex flex-wrap items-start gap-2">
+                  <span className="font-display text-4xl font-semibold tracking-tight text-[#18191b]">
+                    {profileCompletion}<span className="text-lg font-medium text-[#71717a]">%</span>
+                  </span>
+                  <span className="flux-badge-lime px-2 py-0.5 text-[10px]">
+                    {overallStatus === "complete" ? "Live" : `${analyzedCount}/${totalChecks}`}
+                  </span>
+                </div>
+              </div>
+              <FluxDotMatrix values={dotMatrixValues} />
             </section>
           </div>
 
-          {/* Rounded Vertical Bar Chart — Capability Trends */}
-          <BentoBarChart
-            title="Capability Trends"
-            legendPrimary="Live Signal"
-            legendSecondary="Target Benchmark"
-            chipLabel={
-              overallStatus === "complete"
-                ? "All Sources Synced"
-                : overallStatus === "partial"
-                ? `${analyzedCount}/${totalChecks} Analyzed`
-                : "Ready to Scan"
-            }
-            items={trendItems}
+          {/* Dark Charcoal Hatched Bar Chart Card (mirrors "Sleep Analysis") */}
+          <FluxHatchedBarChart
+            title="Capability Analysis"
+            statLeft={{ value: `${placementReadiness}%`, label: "Role Fit" }}
+            statRight={{ value: `${profileCompletion}%`, label: "Profile Sync" }}
+            chipLabel={overallStatus === "complete" ? "Synced" : "Live"}
+            items={capabilityBars}
           />
         </div>
-
-        {/* Right Compact Action Column (matching reference) */}
-        <aside className="min-w-0 space-y-3.5">
-          {/* 2-up Square Shortcut Cards */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setActive("evidence")}
-              className="bento-card flex flex-col items-center justify-center gap-2 p-4 text-center transition hover:-translate-y-0.5"
-            >
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <FileCheck2 size={17} />
-              </span>
-              <span className="text-xs font-semibold text-[#111315]">Evidence</span>
-              <span className="text-[10px] text-[#667085]">{data?.evidence?.length ?? 0} records</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActive("profiles")}
-              className="bento-card flex flex-col items-center justify-center gap-2 p-4 text-center transition hover:-translate-y-0.5"
-            >
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <Github size={17} />
-              </span>
-              <span className="text-xs font-semibold text-[#111315]">Profiles</span>
-              <span className="text-[10px] text-[#667085]">GitHub & LinkedIn</span>
-            </button>
-          </div>
-
-          {/* 3 Clean Action Rows with Corner Arrows */}
-          <Link
-            href="/student/profile-data"
-            className="bento-card flex items-start gap-3 p-4 transition hover:-translate-y-0.5"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-              <ShieldCheck size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#111315]">Verification Matrix</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
-                Audit Google, GitHub & LinkedIn records side by side.
-              </p>
-            </div>
-            <ArrowUpRight size={15} className="shrink-0 text-[#98a2b3]" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setActive("roadmap")}
-            className="bento-card flex w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-              <Target size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#111315]">AI Career Roadmap</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
-                {priorityActions.length > 0
-                  ? `${priorityActions.length} prioritized steps from your live gaps.`
-                  : "Generate personalized skill-building actions."}
-              </p>
-            </div>
-            <ArrowUpRight size={15} className="shrink-0 text-[#98a2b3]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActive("passport")}
-            className="bento-card flex w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-              <LockKeyhole size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#111315]">Employability Passport</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-[#667085]">
-                Shareable verified credentials with privacy consent.
-              </p>
-            </div>
-            <ArrowUpRight size={15} className="shrink-0 text-[#98a2b3]" />
-          </button>
-
-          {/* Dark Live Status Card (matching bottom right card in reference) */}
-          <div className="bento-card-obsidian p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#ebff85]/15 text-[#ebff85]">
-                  <GraduationCap size={16} />
-                </span>
-                <p className="truncate text-xs font-semibold text-white">
-                  {profile?.name || user?.fullName || "Student Account"}
-                </p>
-              </div>
-              <span
-                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                  approvalStatus === "APPROVED"
-                    ? "bg-[#10b981]/20 text-[#34d399]"
-                    : approvalStatus === "REJECTED"
-                    ? "bg-[#ef4444]/20 text-[#f87171]"
-                    : "bg-[#ebff85]/15 text-[#ebff85]"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    approvalStatus === "APPROVED"
-                      ? "bg-[#34d399]"
-                      : approvalStatus === "REJECTED"
-                      ? "bg-[#f87171]"
-                      : "bg-[#ebff85]"
-                  }`}
-                />
-                {approvalStatus === "APPROVED"
-                  ? "Approved"
-                  : approvalStatus === "REJECTED"
-                  ? "Rejected"
-                  : "Pending"}
-              </span>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-white/55">
-              <span className="truncate">{user?.email || "Verified Student"}</span>
-              <span className="shrink-0 inline-flex items-center gap-1 text-[#ebff85]">
-                <ShieldCheck size={11} />
-                {approvalStatus === "APPROVED" ? "Recruiter Live" : "College Review"}
-              </span>
-            </div>
-          </div>
-        </aside>
       </div>
 
-      {/* Analysis Source Checklist */}
-      <section className="bento-card min-w-0 w-full overflow-hidden p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#eceef2]">
-          <div className="min-w-0">
-            <h3 className="font-display text-sm sm:text-base font-semibold text-[#111315]">
-              Source Analysis Checklist
-            </h3>
-            <p className="text-[11px] text-[#667085] break-words">{analysis?.summary}</p>
-          </div>
-          {analysis?.analyzedAt && (
-            <span className="shrink-0 rounded-full border border-[#e6e9ef] bg-[#f5f6f8] px-2.5 py-1 text-[10px] font-medium text-[#344054]">
-              {new Date(analysis.analyzedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </span>
-          )}
-        </div>
-        <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {checks.map((chk) => (
-            <div
-              key={chk.id}
-              className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#e6e9ef] bg-[#f8f9fb] p-3.5 text-xs"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 break-words font-semibold text-[#111315]">{chk.label}</span>
-                  {chk.status === "analyzed" ? (
-                    <CheckCircle2 size={14} className="shrink-0 text-[#10b981]" />
-                  ) : (
-                    <AlertCircle size={14} className="shrink-0 text-[#d97706]" />
-                  )}
-                </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#667085] break-words">{chk.detail}</p>
-              </div>
-              {chk.actionLabel && (
-                <button
-                  type="button"
-                  onClick={() => setActive(chk.targetTab)}
-                  className="mt-2.5 inline-flex items-center gap-1 self-start text-[11px] font-semibold text-[#111315] hover:underline"
-                >
-                  {chk.actionLabel} <ArrowRight size={11} />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Priority Actions & Recent Evidence Split */}
+      {/* Quick Actions + Recent Evidence Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="bento-card min-w-0 w-full overflow-hidden p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#eceef2]">
-            <h3 className="font-display text-sm sm:text-base font-semibold text-[#111315]">
-              Next Best Actions
-            </h3>
-            <span className="rounded-full bg-[#ebff85] px-2.5 py-0.5 text-[10px] font-semibold text-[#111315]">
-              {priorityActions.length} steps
-            </span>
+        <section className="bento-card min-w-0 overflow-hidden p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-[#eceef2] pb-3">
+            <h3 className="font-display text-sm sm:text-base font-bold text-[#18191b]">Priority Steps</h3>
+            <span className="flux-badge-lime px-2.5 py-0.5 text-[10px]">{priorityActions.length} steps</span>
           </div>
           <div className="mt-3 space-y-2">
             {priorityActions.length > 0 ? (
               priorityActions.slice(0, 4).map((item: any) => (
-                <div
-                  key={item.title}
-                  className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#e6e9ef] bg-[#f8f9fb] p-3"
-                >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0c0e11] text-[#ebff85]">
+                <div key={item.title} className="flex min-w-0 items-center gap-3 rounded-2xl bg-[#f4f4f6] p-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#18191b] text-[#dcf86f]">
                     <ArrowRight size={13} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#111315] break-words">{item.title}</p>
-                    <p className="truncate text-[11px] text-[#667085]">{item.reason}</p>
+                    <p className="text-xs font-semibold text-[#18191b] break-words">{item.title}</p>
+                    <p className="truncate text-[11px] text-[#71717a]">{item.reason}</p>
                   </div>
-                  <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-[#667085]">
-                    {item.time}
-                  </span>
+                  <span className="shrink-0 text-[10px] font-semibold text-[#71717a]">{item.time}</span>
                 </div>
               ))
             ) : (
-              <p className="py-6 text-center text-xs text-[#667085]">
-                All primary actions completed! Keep shipping verified evidence.
-              </p>
+              <p className="py-6 text-center text-xs text-[#71717a]">All primary actions complete.</p>
             )}
           </div>
         </section>
 
-        <section className="bento-card min-w-0 w-full overflow-hidden p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#eceef2]">
-            <h3 className="font-display text-sm sm:text-base font-semibold text-[#111315]">
-              Recent Evidence
-            </h3>
-            <button
-              type="button"
-              onClick={() => setActive("evidence")}
-              className="text-[11px] font-semibold text-[#344054] hover:underline"
-            >
-              View all ({data?.evidence?.length ?? 0})
-            </button>
+        <section className="bento-card min-w-0 overflow-hidden p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-[#eceef2] pb-3">
+            <h3 className="font-display text-sm sm:text-base font-bold text-[#18191b]">Recent Evidence</h3>
+            <Link href="/student/profile-data" className="text-[11px] font-semibold text-[#18191b] hover:underline">
+              Verification Matrix ↗
+            </Link>
           </div>
           {data?.evidence && data.evidence.length > 0 ? (
             <div className="mt-2 divide-y divide-[#eceef2]">
               {data.evidence.slice(0, 4).map((item: any) => (
                 <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-2">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#f5f6f8] text-[#111315]">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#f0effc] text-[#18191b]">
                       <FileCheck2 size={15} />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-[#111315]">{item.title}</p>
-                      <p className="truncate text-[10px] text-[#667085]">
-                        {item.type} · {item.source}
-                      </p>
+                      <p className="truncate text-xs font-semibold text-[#18191b]">{item.title}</p>
+                      <p className="truncate text-[10px] text-[#71717a]">{item.type} · {item.source}</p>
                     </div>
                   </div>
                   <div className="shrink-0">
@@ -1080,8 +1076,8 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-[#667085]">
-              No evidence records yet. Tap <strong>+ Evidence</strong> above to add your first artifact.
+            <div className="py-8 text-center text-xs text-[#71717a]">
+              No evidence yet — open Evidence to add your first artifact.
             </div>
           )}
         </section>
@@ -2007,122 +2003,83 @@ function CollegeWorkspace({ active, setActive, session }: { active: string; setA
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      <div>
-        <h2 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] sm:text-4xl text-[#111315]">
-          <span className="inline-flex flex-wrap items-center gap-x-2 font-semibold">
-            <span>Managing</span>
-            <span className="inline-grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-full border border-[#e6e9ef] bg-white">
-              <Cog size={14} />
-            </span>
-            <span>Campus</span>
-          </span>
-          <br />
-          <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475467]">
-            <span>and</span>
-            <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-sm sm:text-lg font-semibold text-[#111315]">
-              <Sparkles size={13} /> Readiness
-            </span>
-          </span>
-        </h2>
-        <p className="mt-2 text-xs text-[#667085]">
-          {session.organization || overview?.collegeName || "Institution Intelligence"}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18191b]">
+            Campus Overview
+          </h2>
+          <p className="mt-1 text-xs text-[#71717a]">
+            {session.organization || overview?.collegeName || "Institution Intelligence"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActive("evidence")}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#18191b] px-4 py-2 text-xs font-semibold text-white dark:bg-[#dcf86f] dark:text-[#18191b]"
+        >
+          <span>Review Queue</span>
+          <span className="flux-badge-lime px-1.5 py-0.5 text-[10px]">{pendingCount}</span>
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_312px]">
-        <div className="min-w-0 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <section className="bento-card flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f5f6f8] text-[#111315]">
-                  <GraduationCap size={14} />
-                </span>
-                <span className="text-xs font-semibold text-[#344054]">Placement Ready</span>
-              </div>
-              <div>
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="font-display text-4xl font-semibold text-[#111315]">{readyPct}%</span>
-                  <span className="rounded-full border border-[#e6e9ef] bg-[#f5f6f8] px-2.5 py-0.5 text-[10px] font-semibold text-[#344054]">
-                    {overview?.metrics?.totalStudents ?? 0} Students
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#667085]">Readiness score ≥ 70</p>
-              </div>
-              <CapsuleMeter percent={readyPct} />
-            </section>
-
-            <section className="bento-card-lime flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/10 text-[#111315]">
-                  <CheckCircle2 size={14} />
-                </span>
-                <span className="text-xs font-semibold text-[#111315]">Verified Evidence</span>
-              </div>
-              <div>
-                <span className="font-display text-4xl font-semibold text-[#111315]">{verifiedPct}%</span>
-                <p className="mt-1 text-[11px] text-[#111315]/75">Claims reviewed by admin</p>
-              </div>
-              <CapsuleMeter percent={verifiedPct} />
-            </section>
-
-            <section className="bento-card-obsidian relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden p-5 sm:col-span-2 lg:col-span-1">
-              <ConstellationGlow />
-              <div className="relative z-10">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ebff85]">
-                  <Sparkles size={12} /> Approval Queue
-                </p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-white">
-                  {pendingCount} Pending Reviews
-                </h3>
-                <p className="mt-2 text-[11px] text-white/65">
-                  Approve students to unlock recruiter discovery across verified roles.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActive("evidence")}
-                className="relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-[#111315]"
-              >
-                Review Queue <Play size={11} className="fill-current" />
-              </button>
-            </section>
-          </div>
-
-          <BentoBarChart
-            title="Department Readiness"
-            legendPrimary="Avg Score"
-            legendSecondary="Target"
-            chipLabel="Live Campus Data"
-            items={deptBars}
-            emptyText="Students will appear here once they sign in and link sources."
-          />
-        </div>
-
-        <aside className="min-w-0 space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => setActive("roster")} className="bento-card flex flex-col items-center gap-2 p-4 text-center">
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <UsersRound size={17} />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)]">
+        <section className="bento-card flex min-w-0 flex-col justify-between p-5 sm:p-6">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#18191b]">
+                <GraduationCap size={16} /> Readiness Split
               </span>
-              <span className="text-xs font-semibold text-[#111315]">Students</span>
-            </button>
-            <button type="button" onClick={() => setActive("heatmap")} className="bento-card flex flex-col items-center gap-2 p-4 text-center">
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <Radar size={17} />
-              </span>
-              <span className="text-xs font-semibold text-[#111315]">Heatmap</span>
-            </button>
-          </div>
-          <div className="bento-card-obsidian p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-xs font-semibold text-white">{session.name}</p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#10b981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34d399]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" /> Admin Active
+              <span className="flux-badge-lime px-2 py-0.5 text-[10px]">
+                {overview?.metrics?.totalStudents ?? 0} students
               </span>
             </div>
-            <p className="mt-2 truncate text-[10px] text-white/55">{session.email}</p>
+            <FluxBubbleCluster
+              items={[
+                { label: "Ready", value: readyPct },
+                { label: "Verified", value: verifiedPct },
+                { label: "Queue", value: Math.min(100, pendingCount * 10) },
+              ]}
+            />
           </div>
-        </aside>
+          <div className="mt-3 space-y-3">
+            {[
+              { label: "Placement Ready", value: readyPct, color: "bg-[#c3bdf9]" },
+              { label: "Evidence Verified", value: verifiedPct, color: "bg-[#18191b] dark:bg-white" },
+            ].map((b) => (
+              <div key={b.label}>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="font-display font-semibold text-[#18191b]">{b.value}%</span>
+                  <span className="text-[11px] text-[#71717a]">{b.label}</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f0f0f3] dark:bg-[#272830]">
+                  <div className={`h-full rounded-full ${b.color}`} style={{ width: `${Math.max(b.value > 0 ? 6 : 0, b.value)}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="min-w-0 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <button type="button" onClick={() => setActive("roster")} className="bento-card p-5 text-left">
+              <p className="text-xs font-semibold text-[#18191b]">Total Students</p>
+              <p className="mt-4 font-display text-4xl font-semibold text-[#18191b]">{overview?.metrics?.totalStudents ?? 0}</p>
+              <p className="mt-1 text-[11px] text-[#71717a]">Tap to open roster</p>
+            </button>
+            <section className="bento-card p-5">
+              <p className="text-xs font-semibold text-[#18191b]">Verification Index</p>
+              <FluxDotMatrix values={[readyPct, verifiedPct, 50, readyPct, 40, verifiedPct, readyPct, verifiedPct]} />
+            </section>
+          </div>
+          <FluxHatchedBarChart
+            title="Department Readiness"
+            statLeft={{ value: `${readyPct}%`, label: "Placement Ready" }}
+            statRight={{ value: `${verifiedPct}%`, label: "Verified Claims" }}
+            chipLabel="Campus"
+            items={deptBars}
+            emptyText="Students appear here once they sign in and link profiles."
+          />
+        </div>
       </div>
     </div>
   );
@@ -2476,108 +2433,84 @@ function RecruiterWorkspace({ active, setActive, session }: { active: string; se
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      <div>
-        <h2 className="font-display text-[1.75rem] leading-[1.15] tracking-[-0.03em] sm:text-4xl text-[#111315]">
-          <span className="inline-flex flex-wrap items-center gap-x-2 font-semibold">
-            <span>Hiring</span>
-            <span className="inline-grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-full border border-[#e6e9ef] bg-white">
-              <BriefcaseBusiness size={14} />
-            </span>
-            <span>Verified</span>
-          </span>
-          <br />
-          <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475467]">
-            <span>ready</span>
-            <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-sm sm:text-lg font-semibold text-[#111315]">
-              <Sparkles size={13} /> Talent
-            </span>
-          </span>
-        </h2>
-        <p className="mt-2 text-xs text-[#667085]">
-          {session.organization || overview?.companyName || "Recruiter Intelligence"}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#18191b]">
+            Talent Overview
+          </h2>
+          <p className="mt-1 text-xs text-[#71717a]">
+            {session.organization || overview?.companyName || "Recruiter Intelligence"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActive("candidates")}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#18191b] px-4 py-2 text-xs font-semibold text-white dark:bg-[#dcf86f] dark:text-[#18191b]"
+        >
+          <span>Search Talent</span>
+          <span className="flux-badge-lime px-1.5 py-0.5 text-[10px]">{consented}</span>
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_312px]">
-        <div className="min-w-0 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <section className="bento-card flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f5f6f8] text-[#111315]">
-                  <Search size={14} />
-                </span>
-                <span className="text-xs font-semibold text-[#344054]">Eligible Pool</span>
-              </div>
-              <div>
-                <span className="font-display text-4xl font-semibold text-[#111315]">{eligible}</span>
-                <p className="mt-1 text-[11px] text-[#667085]">College-approved & score ≥ 60</p>
-              </div>
-              <CapsuleMeter percent={poolRatio} />
-            </section>
-
-            <section className="bento-card-lime flex min-w-0 flex-col justify-between gap-5 p-5">
-              <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/10 text-[#111315]">
-                  <BriefcaseBusiness size={14} />
-                </span>
-                <span className="text-xs font-semibold text-[#111315]">Open Roles</span>
-              </div>
-              <div>
-                <span className="font-display text-4xl font-semibold text-[#111315]">{openRoles}</span>
-                <p className="mt-1 text-[11px] text-[#111315]/75">{shortlist.length} candidates shortlisted</p>
-              </div>
-              <CapsuleMeter percent={Math.min(100, openRoles * 20)} />
-            </section>
-
-            <section className="bento-card-obsidian relative flex min-w-0 flex-col justify-between gap-5 overflow-hidden p-5 sm:col-span-2 lg:col-span-1">
-              <ConstellationGlow />
-              <div className="relative z-10">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#ebff85]">
-                  <Sparkles size={12} /> Talent Discovery
-                </p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-white">
-                  {consented} Consented Profiles
-                </h3>
-                <p className="mt-2 text-[11px] text-white/65">
-                  Browse only college-approved candidates with verified proof.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActive("candidates")}
-                className="relative z-10 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-[#111315]"
-              >
-                Search Talent <Play size={11} className="fill-current" />
-              </button>
-            </section>
-          </div>
-        </div>
-
-        <aside className="min-w-0 space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => setActive("jobs")} className="bento-card flex flex-col items-center gap-2 p-4 text-center">
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <Plus size={17} />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)]">
+        <section className="bento-card flex min-w-0 flex-col justify-between p-5 sm:p-6">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#18191b]">
+                <Search size={16} /> Talent Pool Signal
               </span>
-              <span className="text-xs font-semibold text-[#111315]">Post Role</span>
-            </button>
-            <button type="button" onClick={() => setActive("saved")} className="bento-card flex flex-col items-center gap-2 p-4 text-center">
-              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
-                <CheckCircle2 size={17} />
-              </span>
-              <span className="text-xs font-semibold text-[#111315]">Shortlist</span>
-            </button>
-          </div>
-          <div className="bento-card-obsidian p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-xs font-semibold text-white">{session.name}</p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#10b981]/20 px-2 py-0.5 text-[10px] font-semibold text-[#34d399]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" /> Verified
-              </span>
+              <span className="flux-badge-lime px-2 py-0.5 text-[10px]">{poolRatio}% fit</span>
             </div>
-            <p className="mt-2 truncate text-[10px] text-white/55">{session.email}</p>
+            <FluxBubbleCluster
+              items={[
+                { label: "Eligible", value: poolRatio },
+                { label: "Roles", value: Math.min(100, openRoles * 20) },
+                { label: "Saved", value: Math.min(100, shortlist.length * 25) },
+              ]}
+            />
           </div>
-        </aside>
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#eceef2] pt-4 text-center">
+            <div>
+              <p className="font-display text-xl font-bold text-[#18191b]">{eligible}</p>
+              <p className="text-[10px] text-[#71717a]">Eligible</p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-bold text-[#18191b]">{openRoles}</p>
+              <p className="text-[10px] text-[#71717a]">Roles</p>
+            </div>
+            <div>
+              <p className="font-display text-xl font-bold text-[#18191b]">{shortlist.length}</p>
+              <p className="text-[10px] text-[#71717a]">Saved</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="min-w-0 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <button type="button" onClick={() => setActive("jobs")} className="bento-card p-5 text-left">
+              <p className="text-xs font-semibold text-[#18191b]">Open Roles</p>
+              <p className="mt-4 font-display text-4xl font-semibold text-[#18191b]">{openRoles}</p>
+              <p className="mt-1 text-[11px] text-[#71717a]">Tap to post or manage</p>
+            </button>
+            <button type="button" onClick={() => setActive("saved")} className="bento-card-lime p-5 text-left">
+              <p className="text-xs font-semibold text-[#18191b]">Shortlisted</p>
+              <p className="mt-4 font-display text-4xl font-semibold text-[#18191b]">{shortlist.length}</p>
+              <p className="mt-1 text-[11px] text-[#18191b]/75">Verified candidates</p>
+            </button>
+          </div>
+          <FluxHatchedBarChart
+            title="Pipeline Snapshot"
+            statLeft={{ value: `${consented}`, label: "Consented" }}
+            statRight={{ value: `${eligible}`, label: "Eligible" }}
+            chipLabel="Live Pool"
+            items={[
+              { label: "Pool", value: Math.min(100, consented * 20) },
+              { label: "Elig.", value: poolRatio },
+              { label: "Roles", value: Math.min(100, openRoles * 25) },
+              { label: "Saved", value: Math.min(100, shortlist.length * 25) },
+            ]}
+          />
+        </div>
       </div>
     </div>
   );

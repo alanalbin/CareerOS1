@@ -96,29 +96,27 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
 
         {/* 3D Content Grid */}
         <div className="grid grid-cols-1 gap-0 md:grid-cols-[.9fr_1.1fr]">
-          {/* Left: Score Card */}
-          <div className="border-b border-[#eceef2] p-6 md:border-b-0 md:border-r bg-[#eefb8c] text-[#111315]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#111315]/70">Readiness Index</p>
-            <div className="mt-5 flex items-baseline gap-2">
-              <div className="font-display text-6xl font-bold tracking-tight text-[#111315]">
-                82%
+          {/* Left: Score Card (Soft Lavender + Acid-Lime bubble accent) */}
+          <div className="bento-card-lavender rounded-none border-b border-[#eceef2] p-6 md:border-b-0 md:border-r text-[#18191b]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#18191b]/70">Readiness Index</p>
+            <div className="mt-4 flex items-start gap-2">
+              <div className="font-display text-6xl font-bold tracking-tight text-[#18191b]">
+                82<span className="text-2xl">%</span>
               </div>
-              <span className="rounded-full bg-black/10 px-2.5 py-0.5 text-[10px] font-semibold">
-                Target 80%
+              <span className="flux-badge-lime px-2.5 py-0.5 text-[10px]">
+                +10%
               </span>
             </div>
-            <div className="mt-6 grid grid-cols-8 gap-1.5">
-              {[1, 1, 1, 1, 1, 1, 1, 0].map((filled, idx) => (
-                <span
-                  key={idx}
-                  className={`h-9 rounded-full ${
-                    filled ? "bg-[#111315]" : "border border-dashed border-black/30"
-                  }`}
-                />
-              ))}
+            <div className="relative mt-5 h-24 w-full">
+              <div className="absolute left-0 top-1 grid h-16 w-16 place-items-center rounded-full bg-[#18191b] text-xs font-bold text-white">
+                Tech
+              </div>
+              <div className="absolute left-12 top-5 grid h-14 w-14 place-items-center rounded-full bg-[#dcf86f] text-[11px] font-bold text-[#18191b] ring-2 ring-[#c3bdf9]">
+                Evid.
+              </div>
             </div>
-            <div className="mt-5">
-              <span className="text-[11px] font-semibold text-[#111315] bg-black/10 px-2.5 py-1 rounded-full">
+            <div className="mt-2">
+              <span className="text-[11px] font-semibold text-[#18191b] bg-black/10 px-2.5 py-1 rounded-full">
                 High Employability Tier
               </span>
             </div>

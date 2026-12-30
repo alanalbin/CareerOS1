@@ -13,11 +13,11 @@ export default function AppLoginHub() {
   const recruiterSignedIn = Boolean(getOrgSession("RECRUITER"));
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] text-[#111315] flex flex-col px-4 py-5 sm:px-6 sm:py-7">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#ededee] text-[#18191b] flex flex-col px-4 py-5 sm:px-6 sm:py-7">
       {/* Minimal Native App Bar */}
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#e6e9ef] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#111315]">
-          <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#18191b] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+          <span className="h-2 w-2 rounded-full bg-[#dcf86f]" />
           <span>Career OS</span>
         </div>
         <ThemeToggle className="h-9 w-9 rounded-full" />
@@ -45,15 +45,15 @@ export default function AppLoginHub() {
           </p>
         </div>
 
-        {/* Student Card — Electric Lime Signature Highlight */}
-        <div className="bento-card-lime p-5">
+        {/* Student Card — Soft Lavender Signature Highlight */}
+        <div className="bento-card-lavender p-5">
           <div className="flex items-center gap-3 mb-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#111315] text-[#ebff85]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#18191b] text-[#dcf86f]">
               <GraduationCap size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-base font-bold text-[#111315]">Student Portal</h2>
-              <p className="truncate text-[11px] text-[#111315]/75">
+              <h2 className="font-display text-base font-bold text-[#18191b]">Student Portal</h2>
+              <p className="truncate text-[11px] text-[#18191b]/75">
                 {isAuthenticated && user
                   ? `Signed in as ${user.fullName}`
                   : "Google sign-in · GitHub & LinkedIn"}
@@ -63,7 +63,7 @@ export default function AppLoginHub() {
           {isAuthenticated && user ? (
             <Link
               href="/student"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0c0e11] py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#18191b] py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
             >
               <span>Open Workspace</span>
               <ArrowRight size={14} />
