@@ -68,32 +68,40 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
         enableHighRefreshRate();
         enableEdgeToEdge();
-        setContentView(R.layout.activity_main);
 
         credentialManager = CredentialManager.create(this);
-
-        View rootContainer = findViewById(R.id.rootContainer);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            rootContainer.setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets topBars = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
-                Insets bottomBars = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime());
-                float density = getResources().getDisplayMetrics().density;
-                safeTopDp = Math.round(topBars.top / density);
-                safeBottomDp = Math.round(bottomBars.bottom / density);
-                view.setPadding(0, 0, 0, 0);
-                injectSafeAreaCss();
-                return insets;
-            });
-        } else {
-            rootContainer.setFitsSystemWindows(false);
-        }
 
         webView = findViewById(R.id.webView);
         progressBar = findViewById(R.id.progressBar);
         errorOverlay = findViewById(R.id.errorOverlay);
         Button retryButton = findViewById(R.id.retryButton);
+
+        View rootContainer = findViewById(R.id.rootContainer);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            rootContainer.setOnApplyWindowInsetsListener((view, insets) -> {
+                try {
+                    Insets topBars = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+                    Insets bottomBars = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime());
+                    float density = getResources().getDisplayMetrics().density;
+                    if (density > 0f) {
+                        safeTopDp = Math.round(topBars.top / density);
+                        safeBottomDp = Math.round(bottomBars.bottom / density);
+                    }
+                    view.setPadding(0, 0, 0, 0);
+                    if (firstLoadFinished) {
+                        injectSafeAreaCss();
+                    }
+                } catch (Throwable ignored) {
+                    // Never crash on vendor insets quirk
+                }
+                return insets;
+            });
+        } else {
+            rootContainer.setFitsSystemWindows(false);
+        }
 
         // Match native WebView canvas to app background for instant flicker-free launch
         webView.setBackgroundColor(getResources().getColor(R.color.brand_bg, getTheme()));
@@ -269,62 +277,75 @@ public class MainActivity extends Activity {
     }
 
     private void enableEdgeToEdge() {
-        Window window = getWindow();
-        if (window == null) return;
-        window.setStatusBarColor(Color.TRANSPARENT);
-        window.setNavigationBarColor(Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false);
-            if (window.getInsetsController() != null) {
-                // Keep status bar icons crisp white over the steel-blue/midnight sky
-                window.getInsetsController().setSystemBarsAppearance(
-                        0,
-                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                );
+        try {
+            Window window = getWindow();
+            if (window == null) return;
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.setDecorFitsSystemWindows(false);
+                android.view.WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    // Keep status bar icons crisp white over the steel-blue/midnight sky
+                    controller.setSystemBarsAppearance(
+                            0,
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    );
+                }
+            } else {
+                int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+                window.getDecorView().setSystemUiVisibility(flags);
             }
-        } else {
-            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-            window.getDecorView().setSystemUiVisibility(flags);
+        } catch (Throwable ignored) {
+            // Fallback gracefully on devices/ROMs that disallow custom edge-to-edge calls
         }
     }
 
     private void injectSafeAreaCss() {
         if (webView == null) return;
-        String js = "document.documentElement.style.setProperty('--safe-top','" + safeTopDp + "px');"
-                + "document.documentElement.style.setProperty('--safe-bottom','" + safeBottomDp + "px');";
-        webView.evaluateJavascript(js, null);
+        try {
+            String js = "if(document.documentElement){document.documentElement.style.setProperty('--safe-top','" + safeTopDp + "px');"
+                    + "document.documentElement.style.setProperty('--safe-bottom','" + safeBottomDp + "px');}";
+            webView.evaluateJavascript(js, null);
+        } catch (Throwable ignored) {
+            // Safe ignore if WebView is not ready
+        }
     }
 
     private void enableHighRefreshRate() {
-        Window window = getWindow();
-        if (window == null) return;
+        try {
+            Window window = getWindow();
+            if (window == null) return;
 
-        WindowManager.LayoutParams params = window.getAttributes();
-        params.preferredRefreshRate = TARGET_REFRESH_RATE;
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.preferredRefreshRate = TARGET_REFRESH_RATE;
 
-        Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                ? getDisplay()
-                : getWindowManager().getDefaultDisplay();
+            Display display = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? getDisplay()
+                    : getWindowManager().getDefaultDisplay();
 
-        if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Display.Mode current = display.getMode();
-            Display.Mode bestMode = current;
-            for (Display.Mode mode : display.getSupportedModes()) {
-                boolean sameResolution = mode.getPhysicalWidth() == current.getPhysicalWidth()
-                        && mode.getPhysicalHeight() == current.getPhysicalHeight();
-                if (sameResolution && mode.getRefreshRate() > bestMode.getRefreshRate()
-                        && mode.getRefreshRate() <= TARGET_REFRESH_RATE) {
-                    bestMode = mode;
+            if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Display.Mode current = display.getMode();
+                Display.Mode bestMode = current;
+                for (Display.Mode mode : display.getSupportedModes()) {
+                    boolean sameResolution = mode.getPhysicalWidth() == current.getPhysicalWidth()
+                            && mode.getPhysicalHeight() == current.getPhysicalHeight();
+                    if (sameResolution && mode.getRefreshRate() > bestMode.getRefreshRate()
+                            && mode.getRefreshRate() <= TARGET_REFRESH_RATE) {
+                        bestMode = mode;
+                    }
+                }
+                if (bestMode != null) {
+                    params.preferredDisplayModeId = bestMode.getModeId();
+                    params.preferredRefreshRate = bestMode.getRefreshRate();
                 }
             }
-            if (bestMode != null) {
-                params.preferredDisplayModeId = bestMode.getModeId();
-                params.preferredRefreshRate = bestMode.getRefreshRate();
-            }
+            window.setAttributes(params);
+        } catch (Throwable ignored) {
+            // Fallback gracefully
         }
-        window.setAttributes(params);
     }
 
     @SuppressLint("SetJavaScriptEnabled")
