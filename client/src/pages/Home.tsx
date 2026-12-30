@@ -69,8 +69,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] text-[#111315]">
-      <header className="sticky top-0 z-40 border-b border-[#e6e9ef]/80 bg-[#f5f6f8]/95 md:backdrop-blur-md">
+    <div className="atmos-bg min-h-screen w-full max-w-full overflow-x-clip text-[#0f172a]">
+      <header className="sticky top-0 z-40 border-b border-white/20 bg-white/10 md:backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 lg:px-8">
           {/* Brand */}
           <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" aria-label="Career OS home">
@@ -265,26 +265,24 @@ export default function Home() {
               <div className="eyebrow mb-4 flex items-center gap-2 lg:mb-6">
                 <span className="h-px w-7 bg-[#d29e38]" /> CAREER READINESS INTELLIGENCE
               </div>
-              <h1 className="font-display text-[2.5rem] font-semibold leading-[1.06] tracking-[-.04em] text-[#111315] sm:text-5xl md:text-6xl">
+              <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-.04em] text-white sm:text-5xl md:text-6xl">
                 Measure skills.<br />
-                <span className="lime-pill mt-1 inline-block rounded-full bg-[#ebff85] px-4 py-0.5 text-[#111315]">
-                  Discover gaps.
-                </span><br />
-                <span className="font-light text-[#475467]">Build your career.</span>
+                <span className="text-white/80 font-light">Discover gaps.</span><br />
+                Build your career.
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-7 text-[#667085] sm:mt-7 sm:text-lg sm:leading-8">
+              <p className="mt-5 max-w-lg text-base leading-7 text-white/85 sm:mt-7 sm:text-lg sm:leading-8">
                 An evidence-based career readiness platform that helps students understand what they can demonstrate — backed by real academic records, verified artifacts, and transparent intelligence.
               </p>
               <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/student"
-                  className="inline-flex items-center justify-center rounded-full bg-[#0c0e11] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
+                  className="hero-cta-pill inline-flex items-center justify-center px-6 py-3.5 text-sm font-medium"
                 >
                   Check my readiness <ArrowRight className="ml-2 inline" size={16} />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex items-center justify-center rounded-full border border-[#e6e9ef] bg-white px-6 py-3.5 text-sm font-semibold text-[#111315] transition hover:border-[#cfd5de]"
+                  className="glass-pill inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold"
                 >
                   Explore platform
                 </a>

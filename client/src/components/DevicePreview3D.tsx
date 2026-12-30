@@ -71,7 +71,7 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
     >
       <div
         ref={cardRef}
-        className="bento-card overflow-hidden transition-transform duration-300 ease-out will-change-transform"
+        className="atmos-hero-card overflow-hidden transition-transform duration-300 ease-out will-change-transform"
         style={{
           transform: prefersReducedMotion
             ? "none"
@@ -79,87 +79,59 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Top App Header Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#eceef2] px-4 py-3.5 sm:px-6 sm:py-4 bg-[#f8f9fb]">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#111315]" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#ebff85] border border-black/10" />
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#d0d5dd]" />
-            <span className="ml-1 truncate font-display text-xs font-semibold text-[#111315] whitespace-nowrap">
-              Career OS · Bento Passport
-            </span>
+        {/* Atmospheric Focus Preview */}
+        <div className="atmos-bg p-6 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="font-display text-2xl font-medium">Today</p>
+              <p className="text-xs text-white/75">Verified Career Focus</p>
+            </div>
+            <div className="grid h-14 w-14 place-items-center rounded-full border-2 border-white/85 bg-white/10 text-center">
+              <span className="font-display text-xs font-bold leading-none">82%</span>
+            </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#ebff85] px-2.5 py-1 text-[10px] font-bold text-[#111315]">
-            <ShieldCheck size={12} className="shrink-0" /> Live Verified
-          </span>
-        </div>
 
-        {/* 3D Content Grid */}
-        <div className="grid grid-cols-1 gap-0 md:grid-cols-[.9fr_1.1fr]">
-          {/* Left: Score Card (Pastel Lavender + Textured Navy Bars) */}
-          <div className="pastel-lavender rounded-none border-b border-[#d5dbf6] p-6 md:border-b-0 md:border-r text-[#141926]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#4b5575]">Readiness Index</p>
-            <div className="mt-3 flex items-center gap-2">
-              <div className="font-display text-5xl font-bold tracking-tight text-[#141926]">
-                +82%
-              </div>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#059669]">
-                ↗ Live
+          <div className="mt-5 rounded-[26px] border border-white/90 bg-white/95 p-5 text-[#0f172a] shadow-xl">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium text-[#64748b]">Today&apos;s focus</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[10px] font-semibold text-[#0369a1]">
+                <ShieldCheck size={11} /> Live Verified
               </span>
             </div>
-            <div className="mt-5 grid h-24 grid-cols-5 items-end gap-2">
-              {[72, 60, 84, 68, 92].map((val, i) => (
-                <div key={i} className="flex h-full flex-col justify-end gap-1">
-                  <div className="bar-stipple-lavender w-full rounded-t-md" style={{ height: `${Math.round(val * 0.28)}%` }} />
-                  <div className="bar-hatch-lavender w-full rounded-[4px]" style={{ height: `${Math.round(val * 0.28)}%` }} />
-                  <div className="bar-grad-navy w-full rounded-md" style={{ height: `${Math.round(val * 0.34)}%` }} />
-                </div>
-              ))}
+            <h3 className="font-display mt-3 text-xl font-medium leading-tight text-[#0f172a]">
+              Strengthen Evidence Portfolio
+            </h3>
+            <p className="mt-1.5 text-xs text-[#475569]">
+              Cross-verified with GitHub repositories, LinkedIn profile, and OCR documents.
+            </p>
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-white">
+                <Sparkles size={12} /> Start step · 2 min
+              </span>
+              <span className="text-[11px] text-[#64748b]">4/4 sources</span>
             </div>
           </div>
+        </div>
 
-          {/* Right: Real Verified Signals Breakdown */}
-          <div className="p-6 bg-white flex flex-col justify-between">
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#111315]">Credential Pillars</span>
-                <span className="text-[11px] text-[#667085]">Live Weights</span>
+        {/* Lower Clean Pillars */}
+        <div className="bg-white/90 p-5 text-[#0f172a]">
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            {[
+              ["Project Portfolio", 92],
+              ["Document Verification", 84],
+              ["Academic Records", 80],
+              ["Platform Depth", 76],
+            ].map(([label, value]) => (
+              <div key={label as string}>
+                <div className="mb-1 flex justify-between">
+                  <span className="truncate text-[#475569]">{label}</span>
+                  <span className="font-display font-bold text-[#0f172a]">{value}%</span>
+                </div>
+                <div className="data-bar">
+                  <span style={{ width: `${value}%` }} />
+                </div>
               </div>
-              <div className="space-y-3.5">
-                {[
-                  ["Project Portfolio", 92, "30%"],
-                  ["Academic Performance", 84, "25%"],
-                  ["Document Verification", 80, "25%"],
-                  ["Platform Skill Depth", 72, "20%"],
-                ].map(([label, value, weight]) => (
-                  <div key={label as string}>
-                    <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-[#344054] font-medium">{label}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-[#98a2b3]">{weight}</span>
-                        <span className="font-bold text-[#111315]">{value}%</span>
-                      </div>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-[#eceef2] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#111315] dark:bg-[#ebff85] transition-all duration-700"
-                        style={{ width: `${value}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom Insight Pill */}
-            <div className="mt-5 rounded-xl border border-[#e1ece5] bg-[#f8faf8] p-3">
-              <div className="flex items-center gap-2 text-xs text-[#31574d]">
-                <Sparkles size={14} className="text-[#d29e38] shrink-0" />
-                <p className="text-[11px] leading-relaxed">
-                  Cross-verified with <strong>GitHub Repos</strong> and <strong>PaddleOCR Transcripts</strong>.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

@@ -69,15 +69,15 @@ export default function OrgAuthGate({ role, onAuthenticated }: OrgAuthGateProps)
   const Icon = isCollege ? Building2 : BriefcaseBusiness;
 
   return (
-    <div className="bento-card mx-auto my-6 w-full max-w-md p-6 sm:p-7 animate-in">
+    <div className="atmos-hero-card mx-auto my-6 w-full max-w-md p-6 sm:p-7 animate-in text-[#0f172a]">
       <div className="text-center">
-        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[#0c0e11] text-[#ebff85]">
-          <Icon size={22} />
+        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-[#0a0a0c] text-white">
+          <Icon size={21} />
         </div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[#111315]">
+        <h2 className="font-display text-2xl font-medium tracking-tight text-[#0f172a]">
           {isCollege ? "College Login" : "Recruiter Login"}
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#667085]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
           {isCollege
             ? "Sign in with your official college email and password to review and approve students."
             : "Sign in with your corporate email and password to view college-approved talent."}
@@ -85,14 +85,14 @@ export default function OrgAuthGate({ role, onAuthenticated }: OrgAuthGateProps)
       </div>
 
       {/* Mode Switcher */}
-      <div className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-[#f0f2f5] p-1 text-xs font-semibold">
+      <div className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-[#0f172a]/8 p-1 text-xs font-semibold">
         <button
           type="button"
           onClick={() => setMode("login")}
           className={`rounded-full py-2 transition ${
             mode === "login"
-              ? "bento-pill-active"
-              : "text-[#667085] hover:text-[#111315]"
+              ? "bg-[#0a0a0c] text-white shadow-sm"
+              : "text-[#475569] hover:text-[#0f172a]"
           }`}
         >
           Sign In
@@ -102,8 +102,8 @@ export default function OrgAuthGate({ role, onAuthenticated }: OrgAuthGateProps)
           onClick={() => setMode("register")}
           className={`rounded-full py-2 transition ${
             mode === "register"
-              ? "bento-pill-active"
-              : "text-[#667085] hover:text-[#111315]"
+              ? "bg-[#0a0a0c] text-white shadow-sm"
+              : "text-[#475569] hover:text-[#0f172a]"
           }`}
         >
           Create Account
@@ -206,7 +206,7 @@ export default function OrgAuthGate({ role, onAuthenticated }: OrgAuthGateProps)
         <Button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-full bg-[#0c0e11] py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
+          className="hero-cta-pill w-full py-3 text-xs font-semibold"
         >
           {submitting ? (
             <>

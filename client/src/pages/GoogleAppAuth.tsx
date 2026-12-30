@@ -78,18 +78,15 @@ export default function GoogleAppAuth() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-[#111315] flex items-center justify-center px-5 py-10">
-      <div className="bento-card w-full max-w-sm p-7 text-center">
-        <div
-          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0c0e11] p-2.5"
-          style={{ ["--logo-mark" as any]: "#ffffff", ["--logo-accent" as any]: "#ebff85" }}
-        >
-          <BrandLogo className="h-8 w-auto" />
+    <div className="atmos-bg min-h-screen flex items-center justify-center px-5 py-10">
+      <div className="atmos-hero-card w-full max-w-sm p-7 text-center text-[#0f172a]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0a0a0c] p-2.5 text-white">
+          <BrandLogo className="h-7 w-auto" />
         </div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[#111315]">
+        <h1 className="font-display text-2xl font-medium tracking-tight text-[#0f172a]">
           Sign in to Career OS
         </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#667085]">
+        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
           {deepLink
             ? "Account verified! Returning you to the Career OS app..."
             : "Select a Google account from your device to continue."}
@@ -103,23 +100,20 @@ export default function GoogleAppAuth() {
 
         {deepLink ? (
           <div className="mt-6 space-y-3">
-            <Button
-              asChild
-              className="w-full rounded-full bg-[#0c0e11] py-2.5 text-sm font-semibold text-white hover:opacity-90 dark:bg-[#ebff85] dark:text-[#111315]"
-            >
+            <Button asChild className="hero-cta-pill w-full py-3 text-sm font-medium">
               <a href={deepLink}>
                 Open Career OS App <ExternalLink className="ml-2 h-4 w-4" />
               </a>
             </Button>
-            <p className="text-[11px] text-[#667085]">
+            <p className="text-[11px] text-[#64748b]">
               Tap the button above if the app didn&apos;t reopen automatically.
             </p>
           </div>
         ) : (
           <div className="mt-6 flex min-h-[48px] flex-col items-center justify-center gap-3">
             {loading && (
-              <div className="flex items-center gap-2 text-xs text-[#667085]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#111315]" />
+              <div className="flex items-center gap-2 text-xs text-[#475569]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#0f172a]" />
                 <span>Loading Google accounts...</span>
               </div>
             )}
@@ -127,10 +121,10 @@ export default function GoogleAppAuth() {
           </div>
         )}
 
-        <div className="mt-6 border-t border-[#eceef2] pt-4">
+        <div className="mt-6 border-t border-[#0f172a]/10 pt-4">
           <a
             href="careeros://auth/cancel"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#667085] hover:text-[#111315]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#0f172a]"
           >
             <ArrowLeft size={13} /> Back to Career OS App
           </a>

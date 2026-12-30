@@ -312,6 +312,85 @@ function PastelDualBarChart({ values }: { values: number[] }) {
   );
 }
 
+function AtmosProgressRing({ percent, label = "Overall" }: { percent: number; label?: string }) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const r = 34;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (clamped / 100) * circ;
+  return (
+    <div className="relative grid h-[82px] w-[82px] shrink-0 place-items-center">
+      <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80" aria-label={`${clamped}% ${label}`}>
+        <circle cx="40" cy="40" r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="2.5" />
+        <circle
+          cx="40"
+          cy="40"
+          r={r}
+          fill="none"
+          stroke="rgba(255,255,255,0.95)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 500ms ease" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
+        <span className="font-display text-sm font-semibold leading-none">{clamped}%</span>
+        <span className="mt-0.5 text-[8px] leading-tight text-white/75">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+function ThisWeekStrip() {
+  const now = new Date();
+  const jsDay = now.getDay(); // 0=Sun..6=Sat
+  const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + mondayOffset);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
+  const days = dayLabels.map((lbl, idx) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + idx);
+    const isToday = d.toDateString() === now.toDateString();
+    return { lbl, num: d.getDate(), isToday, key: d.toISOString() };
+  });
+
+  const rangeText = `${monday.toLocaleDateString("en-US", { month: "short", day: "numeric" })}–${sunday.getDate()}`;
+
+  return (
+    <section className="px-1">
+      <div className="mb-3 flex items-center justify-between text-xs">
+        <span className="font-semibold text-[#1e293b]">This week</span>
+        <span className="font-medium text-[#475569]">{rangeText}</span>
+      </div>
+      <div className="grid grid-cols-7 gap-1 items-center">
+        {days.map((d) => (
+          <div
+            key={d.key}
+            className={`flex flex-col items-center justify-center py-2.5 transition ${
+              d.isToday
+                ? "week-pill-active"
+                : "text-[#334155]"
+            }`}
+          >
+            <span className={`text-[10px] font-medium ${d.isToday ? "text-[#475569]" : "text-[#64748b]"}`}>
+              {d.lbl}
+            </span>
+            <span className="font-display mt-0.5 text-sm font-semibold text-[#0f172a]">
+              {d.num}
+            </span>
+            <span className={`mt-1 h-1 w-1 rounded-full ${d.isToday ? "bg-[#3b5bfd]" : "bg-[#94a3b8]/45"}`} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function resolvePriorityDestination(item: { title?: string; reason?: string; skill?: string }): {
   label: string;
   tab?: string;
@@ -429,11 +508,11 @@ function SwipePriorityStep({
   return (
     <div
       ref={trackRef}
-      className="relative overflow-hidden rounded-2xl bg-[#d7eafa] dark:bg-[#23324a]"
+      className="relative overflow-hidden rounded-[22px] bg-[#dbeafe]"
     >
-      {/* Revealed Pastel Sky Action Layer Under the Message */}
+      {/* Revealed Soft Sky Action Layer Under the Message */}
       <div
-        className="pointer-events-none absolute inset-0 flex items-center justify-between px-4 text-[#141926] dark:text-[#e2e8f0]"
+        className="pointer-events-none absolute inset-0 flex items-center justify-between px-4 text-[#0f172a]"
         style={{ opacity: dragX > 4 ? Math.min(1, 0.35 + progress * 0.65) : 0 }}
         aria-hidden="true"
       >
@@ -443,7 +522,7 @@ function SwipePriorityStep({
         </span>
       </div>
 
-      {/* Foreground Swipeable Message Card */}
+      {/* Foreground Frosted Swipeable Message Card */}
       <div
         role="button"
         tabIndex={0}
@@ -462,23 +541,23 @@ function SwipePriorityStep({
           transition: dragging ? "none" : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
           touchAction: "pan-y",
         }}
-        className="relative z-10 flex min-w-0 cursor-grab select-none items-center gap-3 rounded-2xl border border-[#e2e6f0] bg-[#f4f6fc] p-3 active:cursor-grabbing dark:border-[#2c354c] dark:bg-[#1f2637]"
+        className="relative z-10 flex min-w-0 cursor-grab select-none items-center gap-3 rounded-[22px] border border-white/80 bg-white/90 p-3.5 active:cursor-grabbing"
         aria-label={`${item.title}. Swipe right to open ${dest.label}`}
       >
         <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-colors ${
-            triggered ? "bg-[#e3e7fb] text-[#141926]" : "bg-[#141926] text-white dark:bg-[#e3e7fb] dark:text-[#141926]"
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+            triggered ? "bg-[#3b5bfd] text-white" : "bg-[#0a0a0c] text-white"
           }`}
         >
           <ArrowRight size={13} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-[#141926] break-words">{item.title}</p>
+          <p className="text-xs font-semibold text-[#0f172a] break-words">{item.title}</p>
           <p className="truncate text-[11px] text-[#64748b]">{item.reason}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-0.5">
-          {item.time && <span className="text-[10px] font-semibold text-[#64748b]">{item.time}</span>}
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#141926] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#e3e7fb] dark:text-[#141926]">
+          {item.time && <span className="text-[10px] font-medium text-[#64748b]">{item.time}</span>}
+          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-[#0f172a]/55">
             Swipe <ChevronRight size={9} />
           </span>
         </div>
@@ -738,31 +817,33 @@ export default function Platform({ role }: { role: Role }) {
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#eef1f7] text-[#141926]">
+    <div className="atmos-bg flex min-h-screen w-full max-w-full overflow-x-clip text-[#0f172a]">
       {/* Mobile Slide-Out Drawer Backdrop */}
       {mobileNav && (
         <div
-          className="fixed inset-0 z-40 bg-[#141926]/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#020617]/50 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileNav(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile Crisp White Slide-Out Drawer */}
+      {/* Mobile Frosted Slide-Out Sheet */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[256px] max-w-[82vw] flex-col rounded-r-[28px] border-r border-[#e2e6f0] bg-white px-4 py-6 shadow-2xl transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] max-w-[82vw] flex-col rounded-r-[32px] border-r border-white/60 bg-white/95 px-5 py-7 text-[#0f172a] shadow-2xl transition-transform duration-200 lg:hidden ${
           mobileNav ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <PastelLogoMark className="h-9 w-9 shrink-0" />
-            <span className="font-display text-lg font-bold tracking-tight text-[#141926]">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#0a0a0c] text-white">
+              <Sparkles size={16} />
+            </span>
+            <span className="font-display text-lg font-semibold tracking-tight text-[#0f172a]">
               Career OS
             </span>
           </Link>
           <button
-            className="grid h-8 w-8 place-items-center rounded-full bg-[#eef1f7] text-[#141926]"
+            className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f5f9] text-[#0f172a]"
             onClick={() => setMobileNav(false)}
             aria-label="Close menu"
           >
@@ -770,7 +851,7 @@ export default function Platform({ role }: { role: Role }) {
           </button>
         </div>
 
-        <nav className="mt-7 space-y-1.5" aria-label="Mobile workspace navigation">
+        <nav className="mt-8 space-y-1.5" aria-label="Mobile workspace navigation">
           {navByRole[role].map((item) => {
             const Icon = item.icon;
             const isActive = active === item.id;
@@ -781,10 +862,10 @@ export default function Platform({ role }: { role: Role }) {
                   setActive(item.id);
                   setMobileNav(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm transition ${
+                className={`flex w-full items-center gap-3 rounded-full px-4 py-3 text-left text-sm transition ${
                   isActive
-                    ? "bg-[#141926] font-semibold text-white shadow-sm dark:bg-[#e3e7fb] dark:text-[#141926]"
-                    : "text-[#64748b] hover:bg-[#eef1f7] hover:text-[#141926]"
+                    ? "bg-[#0a0a0c] font-semibold text-white shadow-md"
+                    : "text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a]"
                 }`}
               >
                 <Icon size={17} />
@@ -795,24 +876,24 @@ export default function Platform({ role }: { role: Role }) {
           <Link
             href="/"
             onClick={() => setMobileNav(false)}
-            className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm text-[#64748b] hover:bg-[#eef1f7] hover:text-[#141926]"
+            className="flex w-full items-center gap-3 rounded-full px-4 py-3 text-left text-sm text-[#64748b] hover:bg-[#f1f5f9]"
           >
             <Home size={17} />
-            <span>Portals</span>
+            <span>Switch Portal</span>
           </Link>
         </nav>
 
-        <div className="mt-auto space-y-2.5 pt-4 border-t border-[#e2e6f0]">
-          <div className="flex items-center gap-2.5 px-1">
+        <div className="mt-auto space-y-3 border-t border-[#e2e8f0] pt-4">
+          <div className="flex items-center gap-3">
             {displayAvatar ? (
               <img src={displayAvatar} alt={displayName} className="h-9 w-9 shrink-0 rounded-full object-cover" referrerPolicy="no-referrer" />
             ) : (
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e3e7fb] text-xs font-bold text-[#141926]">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0a0a0c] text-xs font-bold text-white">
                 {displayInitial}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#141926]">{displayName}</p>
+              <p className="truncate text-xs font-semibold text-[#0f172a]">{displayName}</p>
               <p className="truncate text-[10px] text-[#64748b]">{displayEmail}</p>
             </div>
           </div>
@@ -825,7 +906,7 @@ export default function Platform({ role }: { role: Role }) {
                 setMobileNav(false);
                 toast.success("Signed out");
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-[#e2e6f0] bg-[#eef1f7] py-2 text-xs font-semibold text-[#141926]"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#f1f5f9] py-2.5 text-xs font-semibold text-[#0f172a]"
             >
               <LogOut size={14} />
               <span>Sign out</span>
@@ -834,13 +915,12 @@ export default function Platform({ role }: { role: Role }) {
         </div>
       </aside>
 
-      {/* Desktop Slim White Vertical Icon Rail (matching Ronas IT reference) */}
-      <aside className="hidden lg:flex w-[76px] shrink-0 flex-col items-center justify-between border-r border-[#e2e6f0] bg-white py-5 sticky top-0 h-screen">
+      {/* Desktop Translucent Icon Rail */}
+      <aside className="hidden lg:flex w-[80px] shrink-0 flex-col items-center justify-between border-r border-white/25 bg-white/20 py-6 sticky top-0 h-screen">
         <div className="flex flex-col items-center gap-6">
-          <Link href="/" title="Career OS Home" aria-label="Career OS Home">
-            <PastelLogoMark className="h-10 w-10" />
+          <Link href="/" title="Career OS Home" aria-label="Career OS Home" className="grid h-10 w-10 place-items-center rounded-full bg-[#0a0a0c] text-white shadow-md">
+            <Sparkles size={17} />
           </Link>
-
           <nav className="flex flex-col items-center gap-2" aria-label="Workspace navigation">
             {navByRole[role].map((item) => {
               const Icon = item.icon;
@@ -851,10 +931,10 @@ export default function Platform({ role }: { role: Role }) {
                   onClick={() => setActive(item.id)}
                   title={item.label}
                   aria-label={item.label}
-                  className={`grid h-11 w-11 place-items-center rounded-2xl transition ${
+                  className={`grid h-11 w-11 place-items-center rounded-full transition ${
                     isActive
-                      ? "bg-[#141926] text-white shadow-md dark:bg-[#e3e7fb] dark:text-[#141926]"
-                      : "text-[#64748b] hover:bg-[#eef1f7] hover:text-[#141926]"
+                      ? "bg-[#0a0a0c] text-white shadow-lg dark:bg-white dark:text-[#0a0a0c]"
+                      : "text-white/80 hover:bg-white/20 hover:text-white"
                   }`}
                 >
                   <Icon size={18} />
@@ -865,12 +945,7 @@ export default function Platform({ role }: { role: Role }) {
         </div>
 
         <div className="flex flex-col items-center gap-2">
-          <Link
-            href="/"
-            title="Portal switcher"
-            aria-label="Portal switcher"
-            className="grid h-10 w-10 place-items-center rounded-2xl text-[#64748b] hover:bg-[#eef1f7] hover:text-[#141926]"
-          >
+          <Link href="/" title="Portals" aria-label="Portals" className="grid h-10 w-10 place-items-center rounded-full text-white/80 hover:bg-white/20">
             <Home size={17} />
           </Link>
           {(role === "student" ? isAuthenticated && user : orgSession && orgRole) && (
@@ -883,7 +958,7 @@ export default function Platform({ role }: { role: Role }) {
               }}
               title="Sign out"
               aria-label="Sign out"
-              className="grid h-10 w-10 place-items-center rounded-2xl text-[#64748b] hover:bg-[#fef3f2] hover:text-[#b42318]"
+              className="grid h-10 w-10 place-items-center rounded-full text-white/80 hover:bg-white/20"
             >
               <LogOut size={17} />
             </button>
@@ -891,77 +966,41 @@ export default function Platform({ role }: { role: Role }) {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden bg-[#eef1f7]">
-        {/* Clean Airy Top Bar (Greeting/Menu on Left, Search Pill + Theme + Avatar on Right) */}
-        <header className="flex flex-wrap items-center justify-between gap-2.5 px-4 pt-3.5 pb-1 sm:px-6 lg:px-7 lg:pt-5">
-          <div className="flex min-w-0 items-center gap-2.5">
+      {/* Main Serene Atmospheric Content Column */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        {/* Minimal Floating App Top Bar */}
+        <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-4 pb-1 sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
             <button
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#141926] text-white lg:hidden dark:bg-[#e3e7fb] dark:text-[#141926]"
+              className="glass-icon-btn grid h-10 w-10 shrink-0 place-items-center lg:hidden"
               onClick={() => setMobileNav(true)}
               aria-label="Open menu"
             >
               <Menu size={17} />
             </button>
             <div className="min-w-0">
-              <p className="truncate font-display text-sm sm:text-base font-bold tracking-tight text-[#141926] lg:hidden">
-                Career OS
-              </p>
-              <p className="truncate text-[10px] text-[#64748b] lg:hidden">
+              <p className="truncate font-display text-sm font-semibold text-white">
                 {navByRole[role].find((n) => n.id === active)?.label ?? title}
               </p>
-              <div className="hidden lg:flex items-center gap-2.5">
-                {displayAvatar ? (
-                  <img src={displayAvatar} alt={displayName} className="h-8 w-8 rounded-full object-cover ring-2 ring-white" referrerPolicy="no-referrer" />
-                ) : (
-                  <div className="grid h-8 w-8 place-items-center rounded-full bg-[#e3e7fb] text-xs font-bold text-[#141926]">
-                    {displayInitial}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[#141926]">{displayName}</p>
-                  <p className="truncate text-[10px] text-[#64748b]">{displayEmail}</p>
-                </div>
-              </div>
+              <p className="truncate text-[10px] text-white/75">{displayEmail}</p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {/* Search Pill */}
-            <div className="hidden md:flex items-center gap-2 rounded-full border border-[#e2e6f0] bg-white px-4 py-2 text-xs text-[#64748b] shadow-xs">
-              <Search size={14} />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && searchTerm.trim()) {
-                    const q = searchTerm.toLowerCase();
-                    const hit = navByRole[role].find((n) => n.label.toLowerCase().includes(q));
-                    if (hit) setActive(hit.id);
-                    setSearchTerm("");
-                  }
-                }}
-                placeholder="Search..."
-                className="w-40 lg:w-56 bg-transparent text-xs text-[#141926] placeholder:text-[#94a3b8] focus:outline-none"
-              />
-            </div>
-
-            <ThemeToggle className="h-9 w-9 rounded-full" />
-
+            <ThemeToggle className="glass-icon-btn h-10 w-10" />
             <button
               type="button"
               onClick={() => setActive(role === "student" ? "profiles" : role === "college" ? "evidence" : "candidates")}
-              className="grid h-9 w-9 place-items-center rounded-full border border-[#e2e6f0] bg-white text-[#141926] hover:bg-[#f4f6fc]"
+              className="glass-icon-btn grid h-10 w-10 place-items-center"
               aria-label="Quick settings"
             >
-              <Cog size={15} />
+              <Cog size={16} />
             </button>
           </div>
         </header>
 
-        {/* Mobile Horizontal Pill Tab Strip */}
-        <div className="w-full min-w-0 px-4 pt-2 pb-1 sm:px-6 lg:hidden">
+        {/* Smooth Horizontal Pill Tab Switcher */}
+        <div className="mx-auto w-full min-w-0 max-w-5xl px-5 pt-2 pb-1 sm:px-7">
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {navByRole[role].map((item) => {
               const isActive = active === item.id;
@@ -971,7 +1010,7 @@ export default function Platform({ role }: { role: Role }) {
                   type="button"
                   onClick={() => setActive(item.id)}
                   className={`shrink-0 whitespace-nowrap px-4 py-1.5 text-xs font-semibold transition ${
-                    isActive ? "bento-pill-active" : "bento-pill"
+                    isActive ? "glass-pill-active" : "glass-pill"
                   }`}
                 >
                   {item.label}
@@ -981,7 +1020,7 @@ export default function Platform({ role }: { role: Role }) {
           </div>
         </div>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5 lg:px-7 lg:py-6">
+        <main className="mx-auto min-w-0 w-full max-w-5xl flex-1 overflow-x-hidden px-5 py-4 sm:px-7 sm:py-6">
           {role === "student" && <StudentWorkspace active={active} setActive={setActive} />}
           {role === "college" && (
             orgSession ? (
@@ -1035,21 +1074,21 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="bento-card mx-auto my-8 max-w-md p-7 text-center animate-in">
-        <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#0c0e11] text-[#ebff85]">
-          <LockKeyhole size={22} />
+      <div className="atmos-hero-card mx-auto my-8 max-w-md p-7 text-center animate-in text-[#0f172a]">
+        <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#0a0a0c] text-white">
+          <LockKeyhole size={21} />
         </div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[#111315]">
+        <h2 className="font-display text-2xl font-medium tracking-tight text-[#0f172a]">
           Student Sign In
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-[#667085]">
-          Continue with your Google account to view your live readiness score, source coverage, roadmap, and employability passport.
+        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+          Continue with your Google account to view your live readiness score, focus steps, roadmap, and employability passport.
         </p>
         <div className="mt-6 space-y-2.5">
-          <GoogleSignInButton label="Continue with Google" fullWidth className="py-2.5" />
+          <GoogleSignInButton label="Continue with Google" fullWidth className="!bg-[#0a0a0c] !text-white !border-[#0a0a0c] py-3" />
           <Link
             href="/"
-            className="inline-flex w-full items-center justify-center rounded-full border border-[#e6e9ef] bg-[#f5f6f8] py-2.5 text-xs font-semibold text-[#344054] transition hover:border-[#cfd5de]"
+            className="inline-flex w-full items-center justify-center rounded-full bg-white/80 py-2.5 text-xs font-semibold text-[#0f172a]"
           >
             Back to Portals
           </Link>
@@ -1150,232 +1189,200 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
     { name: "Identity", pct: idScore, icon: GraduationCap, tab: "passport" },
   ];
 
+  const dateShort = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const primaryAction = priorityActions[0] || null;
+  const secondaryActions = priorityActions.slice(1);
+  const primaryDest = primaryAction ? resolvePriorityDestination(primaryAction) : { label: "Profiles", tab: "profiles" };
+
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      {/* Greeting Row */}
-      <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full min-w-0 max-w-2xl lg:max-w-4xl animate-in space-y-4 pb-6">
+      {/* Atmospheric "Today" Greeting + Circular Progress Ring */}
+      <div className="flex items-center justify-between gap-4 px-1 pt-1">
         <div className="min-w-0">
-          <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#141926]">
-            Good morning{firstName ? `, ${firstName}` : ""}
+          <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-white">
+            Today
           </h2>
-          <p className="mt-1 text-xs text-[#64748b] break-words">
-            {analyzedCount} of {totalChecks} sources synced · {approvalStatus === "APPROVED" ? "College approved" : approvalStatus === "REJECTED" ? "Approval rejected" : "Pending college approval"}
+          <p className="mt-0.5 text-sm font-normal text-white/75">
+            {dateShort}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => recalculateMutation.mutate()}
-          disabled={recalculateMutation.isPending}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#141926] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-60 dark:bg-[#e3e7fb] dark:text-[#141926]"
-        >
-          {recalculateMutation.isPending ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-          <span>{recalculateMutation.isPending ? "Scanning..." : "Run AI Analysis"}</span>
-        </button>
+        <AtmosProgressRing percent={score} label="Overall progress" />
       </div>
 
-      {/* Main Split: Left 3 Pastel KPI Cards + Pipeline Matrix, Right Insights + Swipeable Priority Steps */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_316px]">
-        <div className="min-w-0 space-y-4">
-          {/* 3 Signature Pastel KPI Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {/* 1. Lavender — Readiness Score */}
-            <section className="pastel-lavender min-w-0 overflow-hidden p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#141926]">Readiness Score</span>
-                <Target size={15} className="shrink-0 text-[#4b5575]" />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141926]">
-                  +{score}%
-                </span>
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#059669]">
-                  ↗ Live
-                </span>
-              </div>
-              <p className="mt-0.5 text-[10px] text-[#4b5575]">out of 100 verified</p>
-              <PastelTriBarChart values={[techScore, evidScore, impactScore, idScore, score]} />
-            </section>
+      {/* Frosted Overall Progress Strip */}
+      <div className="glass-strip flex items-center justify-between gap-3 px-4 py-3 text-xs">
+        <div className="flex items-center gap-2.5 text-[#0f172a] dark:text-white">
+          <span className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent" />
+          <span className="font-medium">Overall progress</span>
+        </div>
+        <span className="font-display text-xs font-bold text-[#0f172a] dark:text-white">
+          {score}% · {analyzedCount}/{totalChecks}
+        </span>
+      </div>
 
-            {/* 2. Sky Blue — Verified Evidence */}
-            <section className="pastel-sky min-w-0 overflow-hidden p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#141926]">Verified Evidence</span>
-                <FileCheck2 size={15} className="shrink-0 text-[#3c5978]" />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141926]">
-                  +{String(verifiedCount).padStart(2, "0")}
-                </span>
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#0284c7]">
-                  {totalCount} total
-                </span>
-              </div>
-              <p className="mt-0.5 text-[10px] text-[#3c5978]">audited artifacts</p>
-              <PastelSolidBarChart values={[verifiedCount * 20, totalCount * 15, evidScore, placementReadiness, score]} />
-            </section>
+      {/* HERO FROSTED FOCUS CARD (exact centerpiece of reference) */}
+      <section className="atmos-hero-card relative overflow-hidden p-6 sm:p-8">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-[#64748b]">Today&apos;s focus</span>
+          {user?.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={user.fullName}
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-white shadow-sm"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#0a0a0c] text-xs font-bold text-white">
+              {firstName ? firstName.charAt(0).toUpperCase() : "C"}
+            </span>
+          )}
+        </div>
 
-            {/* 3. Blush Pink — Source Coverage */}
-            <section className="pastel-pink min-w-0 overflow-hidden p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#141926]">Source Coverage</span>
-                <Sparkles size={15} className="shrink-0 text-[#6f4e7d]" />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141926]">
-                  +{profileCompletion}%
-                </span>
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#059669]">
-                  {analyzedCount}/{totalChecks}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[10px] text-[#6f4e7d]">sources connected</p>
-              <PastelDualBarChart values={[profileCompletion, techScore, idScore, placementReadiness, evidScore]} />
-            </section>
+        <h3 className="font-display mt-5 text-[1.75rem] sm:text-3xl font-medium leading-[1.15] tracking-[-0.025em] text-[#0f172a] break-words">
+          {primaryAction ? primaryAction.title : "All Career Sources Verified"}
+        </h3>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#475569] break-words">
+          {primaryAction
+            ? primaryAction.reason
+            : "Your Google, GitHub, LinkedIn, and evidence records are synced. Run a fresh AI scan anytime to update your readiness."}
+        </p>
+
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (primaryAction) {
+                if (primaryDest.route) setLocation(primaryDest.route);
+                else if (primaryDest.tab) setActive(primaryDest.tab);
+              } else {
+                recalculateMutation.mutate();
+              }
+            }}
+            disabled={recalculateMutation.isPending}
+            className="hero-cta-pill inline-flex w-full sm:w-auto items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-medium"
+          >
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#0a0a0c]">
+              {recalculateMutation.isPending ? (
+                <Loader2 size={11} className="animate-spin" />
+              ) : (
+                <Play size={10} className="fill-current ml-0.5" />
+              )}
+            </span>
+            <span>{primaryAction ? `Start step · ${primaryAction.time || "1 min"}` : "Run AI Analysis"}</span>
+          </button>
+
+          {!primaryAction && (
+            <span className="text-xs font-medium text-[#64748b]">
+              {approvalStatus === "APPROVED" ? "Approved by college" : "Pending review"}
+            </span>
+          )}
+        </div>
+      </section>
+
+      {/* "Next Up" Swipeable Priority Steps */}
+      <div className="space-y-2.5 pt-1">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs font-semibold text-[#475569]">Next Up</span>
+          <span className="text-[11px] font-medium text-[#64748b]">Swipe right to open</span>
+        </div>
+        {secondaryActions.length > 0 ? (
+          <div className="space-y-2">
+            {secondaryActions.slice(0, 3).map((item: any) => (
+              <SwipePriorityStep
+                key={item.title}
+                item={item}
+                onNavigate={(dest) => {
+                  if (dest.route) setLocation(dest.route);
+                  else if (dest.tab) setActive(dest.tab);
+                }}
+              />
+            ))}
           </div>
+        ) : primaryAction ? (
+          <SwipePriorityStep
+            item={primaryAction}
+            onNavigate={(dest) => {
+              if (dest.route) setLocation(dest.route);
+              else if (dest.tab) setActive(dest.tab);
+            }}
+          />
+        ) : (
+          <div className="glass-card px-4 py-3 text-xs text-[#475569]">
+            All priority steps complete — keep adding verified evidence.
+          </div>
+        )}
+      </div>
 
-          {/* Signature Pipeline Matrix Card (mirrors "Hiring pipeline") */}
-          <section className="bento-card min-w-0 overflow-hidden p-5">
-            <div className="flex items-center justify-between gap-2 pb-4">
-              <div>
-                <h3 className="font-display text-base font-bold text-[#141926]">Readiness Pipeline</h3>
-                <p className="text-[11px] text-[#64748b]">Live breakdown across every verified pillar</p>
+      {/* Signature "This week" 7-Day Elevated Pill Strip */}
+      <div className="pt-2">
+        <ThisWeekStrip />
+      </div>
+
+      {/* Compact Signals & Evidence Row */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 pt-1">
+        <section className="glass-card p-5">
+          <div className="flex items-center justify-between pb-3 border-b border-[#0f172a]/8">
+            <span className="text-xs font-semibold text-[#0f172a]">Signal Pillars</span>
+            <Link href="/student/profile-data" className="text-[11px] font-semibold text-[#334155] hover:underline">
+              Matrix ↗
+            </Link>
+          </div>
+          <div className="mt-3.5 grid grid-cols-2 gap-3 text-xs">
+            {[
+              ["Technical", techScore],
+              ["Evidence", evidScore],
+              ["Impact", impactScore],
+              ["Identity", idScore],
+            ].map(([lbl, val]) => (
+              <div key={lbl as string}>
+                <div className="mb-1 flex justify-between">
+                  <span className="text-[#475569]">{lbl}</span>
+                  <span className="font-display font-bold text-[#0f172a]">{val}%</span>
+                </div>
+                <div className="data-bar">
+                  <span style={{ width: `${val}%` }} />
+                </div>
               </div>
-              <Link href="/student/profile-data" className="rounded-full border border-[#e2e6f0] bg-[#f4f6fc] px-3 py-1 text-[11px] font-semibold text-[#141926] hover:bg-[#e3e7fb]">
-                Full Matrix ↗
-              </Link>
-            </div>
-            <div className="space-y-2.5">
-              {pipelineRows.map((row) => (
-                <div key={row.name} className="grid grid-cols-1 gap-2 sm:grid-cols-[110px_minmax(0,1fr)] sm:items-center">
-                  <span className="text-xs font-semibold text-[#475569]">{row.name}</span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {row.cells.map((cell) => (
-                      <div
-                        key={cell.k}
-                        className={`${row.cls} flex min-w-0 flex-col items-center justify-center rounded-2xl px-2.5 py-2.5 text-center`}
-                      >
-                        <span className="font-display text-sm font-bold text-[#141926] truncate">{cell.v}</span>
-                        <span className="text-[10px] font-medium text-[#475569] truncate">{cell.k}</span>
-                      </div>
-                    ))}
-                  </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="glass-card p-5">
+          <div className="flex items-center justify-between pb-3 border-b border-[#0f172a]/8">
+            <span className="text-xs font-semibold text-[#0f172a]">Recent Evidence</span>
+            <button type="button" onClick={() => setActive("evidence")} className="text-[11px] font-semibold text-[#334155] hover:underline">
+              All ({totalCount})
+            </button>
+          </div>
+          {data?.evidence && data.evidence.length > 0 ? (
+            <div className="mt-2 divide-y divide-[#0f172a]/6">
+              {data.evidence.slice(0, 3).map((item: any) => (
+                <div key={item.id} className="flex items-center justify-between gap-2 py-2.5 first:pt-1">
+                  <p className="min-w-0 truncate text-xs font-medium text-[#0f172a]">{item.title}</p>
+                  <span className="shrink-0">
+                    <StatusPill status={item.verificationStatus} />
+                  </span>
                 </div>
               ))}
             </div>
-          </section>
+          ) : (
+            <p className="py-5 text-center text-xs text-[#64748b]">
+              No evidence yet. Tap Evidence to add your first artifact.
+            </p>
+          )}
+        </section>
+      </div>
 
-          {/* Recent Evidence */}
-          <section className="bento-card min-w-0 overflow-hidden p-5">
-            <div className="flex items-center justify-between gap-2 border-b border-[#e2e6f0] pb-3">
-              <h3 className="font-display text-sm sm:text-base font-bold text-[#141926]">Recent Evidence</h3>
-              <button
-                type="button"
-                onClick={() => setActive("evidence")}
-                className="text-[11px] font-semibold text-[#141926] hover:underline"
-              >
-                View all ({totalCount})
-              </button>
-            </div>
-            {data?.evidence && data.evidence.length > 0 ? (
-              <div className="mt-2 divide-y divide-[#eef1f7]">
-                {data.evidence.slice(0, 4).map((item: any) => (
-                  <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#e3e7fb] text-[#141926]">
-                        <FileCheck2 size={15} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#141926]">{item.title}</p>
-                        <p className="truncate text-[10px] text-[#64748b]">{item.type} · {item.source}</p>
-                      </div>
-                    </div>
-                    <div className="shrink-0">
-                      <StatusPill status={item.verificationStatus} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="py-8 text-center text-xs text-[#64748b]">
-                No evidence yet — open Evidence to add your first artifact.
-              </div>
-            )}
-          </section>
-        </div>
-
-        {/* Right Panel — Platform Insights + Swipeable Priority Steps */}
-        <aside className="min-w-0 space-y-4">
-          <section className="bento-card p-5">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e2e6f0]">
-              <h3 className="font-display text-sm font-bold text-[#141926]">Platform Insights</h3>
-              <button
-                type="button"
-                onClick={() => setActive("profiles")}
-                className="text-[10px] font-semibold text-[#64748b] hover:text-[#141926]"
-              >
-                Manage
-              </button>
-            </div>
-            <div className="mt-3.5 space-y-3.5">
-              {platformInsights.map((src) => {
-                const Icon = src.icon;
-                return (
-                  <button
-                    key={src.name}
-                    type="button"
-                    onClick={() => setActive(src.tab)}
-                    className="flex w-full items-center gap-3 text-left group"
-                  >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#141926] text-white transition group-hover:scale-105 dark:bg-[#e3e7fb] dark:text-[#141926]">
-                      <Icon size={16} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#141926]">{src.name}</span>
-                        <span className="text-[10px] font-semibold text-[#64748b]">{src.pct}%</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eef1f7] dark:bg-[#283044]">
-                        <div
-                          className="h-full rounded-full bg-[#141926] dark:bg-[#a5b4fc]"
-                          style={{ width: `${Math.max(8, src.pct)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Swipeable Priority Steps (kept right in the dashboard!) */}
-          <section className="bento-card min-w-0 overflow-hidden p-5">
-            <div className="flex items-center justify-between gap-2 border-b border-[#e2e6f0] pb-3">
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-bold text-[#141926]">Priority Steps</h3>
-                <p className="text-[10px] text-[#64748b]">Swipe right on a step to open</p>
-              </div>
-              <span className="rounded-full bg-[#e3e7fb] px-2.5 py-0.5 text-[10px] font-bold text-[#141926]">
-                {priorityActions.length}
-              </span>
-            </div>
-            <div className="mt-3 space-y-2">
-              {priorityActions.length > 0 ? (
-                priorityActions.slice(0, 4).map((item: any) => (
-                  <SwipePriorityStep
-                    key={item.title}
-                    item={item}
-                    onNavigate={(dest) => {
-                      if (dest.route) setLocation(dest.route);
-                      else if (dest.tab) setActive(dest.tab);
-                    }}
-                  />
-                ))
-              ) : (
-                <p className="py-5 text-center text-xs text-[#64748b]">All primary actions complete.</p>
-              )}
-            </div>
-          </section>
-        </aside>
+      {/* Signature Centered Floating Prompt Pill ("I want to become...") */}
+      <div className="flex justify-center pt-2">
+        <button
+          type="button"
+          onClick={() => setActive("roadmap")}
+          className="floating-prompt-pill inline-flex items-center gap-2 px-6 py-3 text-xs font-medium transition hover:scale-[1.02]"
+        >
+          <Sparkles size={13} className="text-[#3b5bfd]" />
+          <span>{profile?.targetRole ? `I want to become · ${profile.targetRole}` : "I want to become..."}</span>
+        </button>
       </div>
     </div>
   );
@@ -2297,81 +2304,77 @@ function CollegeWorkspace({ active, setActive, session }: { active: string; setA
   }));
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#141926]">
-            Campus Overview
+    <div className="mx-auto w-full min-w-0 max-w-2xl lg:max-w-4xl animate-in space-y-4 pb-6">
+      <div className="flex items-center justify-between gap-4 px-1 pt-1">
+        <div className="min-w-0">
+          <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-white">
+            Campus
           </h2>
-          <p className="mt-1 text-xs text-[#64748b]">
+          <p className="mt-0.5 truncate text-sm text-white/75">
             {session.organization || overview?.collegeName || "Institution Intelligence"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setActive("evidence")}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#141926] px-4 py-2 text-xs font-semibold text-white dark:bg-[#e3e7fb] dark:text-[#141926]"
-        >
-          <span>Review Queue</span>
-          <span className="rounded-full bg-[#f3dcf5] px-1.5 py-0.5 text-[10px] font-bold text-[#141926]">{pendingCount}</span>
-        </button>
+        <AtmosProgressRing percent={readyPct} label="Ready" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <section className="pastel-lavender min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Placement Ready</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{readyPct}%</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#059669]">Live</span>
-          </div>
-          <PastelTriBarChart values={[readyPct, verifiedPct, 65, readyPct, 80]} />
-        </section>
-
-        <section className="pastel-sky min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Verified Evidence</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{verifiedPct}%</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#0284c7]">
-              {overview?.metrics?.totalStudents ?? 0} students
-            </span>
-          </div>
-          <PastelSolidBarChart values={[verifiedPct, readyPct, 48, 72, verifiedPct]} />
-        </section>
-
-        <section className="pastel-pink min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Pending Reviews</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{pendingCount}</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#6f4e7d]">Queue</span>
-          </div>
-          <PastelDualBarChart values={[pendingCount * 20, readyPct, verifiedPct, 55, 42]} />
-        </section>
+      <div className="glass-strip flex items-center justify-between gap-3 px-4 py-3 text-xs">
+        <span className="font-medium text-[#0f172a] dark:text-white">Verified evidence</span>
+        <span className="font-display font-bold text-[#0f172a] dark:text-white">
+          {verifiedPct}% · {overview?.metrics?.totalStudents ?? 0} students
+        </span>
       </div>
 
-      <section className="bento-card min-w-0 overflow-hidden p-5">
-        <div className="flex items-center justify-between gap-2 pb-4">
-          <h3 className="font-display text-base font-bold text-[#141926]">Department Pipeline</h3>
-          <button type="button" onClick={() => setActive("roster")} className="text-xs font-semibold text-[#141926] hover:underline">
-            Roster ↗
+      <section className="atmos-hero-card p-6 sm:p-8">
+        <span className="text-xs font-medium text-[#64748b]">Admin focus</span>
+        <h3 className="font-display mt-4 text-[1.75rem] sm:text-3xl font-medium leading-[1.15] text-[#0f172a]">
+          {pendingCount > 0 ? `${pendingCount} Student Review${pendingCount === 1 ? "" : "s"} Pending` : "All Student Profiles Reviewed"}
+        </h3>
+        <p className="mt-2.5 text-sm text-[#475569]">
+          Approve registered students to unlock their verified capabilities in the Recruiter Workspace.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={() => setActive("evidence")}
+            className="hero-cta-pill inline-flex items-center gap-2 px-6 py-3 text-sm font-medium"
+          >
+            <Play size={11} className="fill-current" /> Open Review Queue
+          </button>
+          <button
+            type="button"
+            onClick={() => setActive("roster")}
+            className="rounded-full bg-white/90 border border-[#e2e8f0] px-5 py-3 text-sm font-medium text-[#0f172a]"
+          >
+            View Roster
+          </button>
+        </div>
+      </section>
+
+      <div className="pt-1">
+        <ThisWeekStrip />
+      </div>
+
+      <section className="glass-card p-5">
+        <div className="flex items-center justify-between pb-3 border-b border-[#0f172a]/8">
+          <h3 className="text-xs font-semibold text-[#0f172a]">Department Readiness</h3>
+          <button type="button" onClick={() => setActive("heatmap")} className="text-[11px] font-semibold text-[#334155] hover:underline">
+            Heatmap ↗
           </button>
         </div>
         {deptBars.length > 0 ? (
-          <div className="space-y-2.5">
-            {deptBars.map((d, i) => {
-              const cls = ["pastel-lavender", "pastel-sky", "pastel-pink", "pastel-mint"][i % 4];
-              return (
-                <div key={d.label} className="grid grid-cols-1 gap-2 sm:grid-cols-[120px_minmax(0,1fr)] sm:items-center">
-                  <span className="text-xs font-semibold text-[#475569]">{d.label}</span>
-                  <div className={`${cls} flex items-center justify-between rounded-2xl px-4 py-2.5`}>
-                    <span className="text-[11px] font-medium text-[#475569]">Avg Readiness</span>
-                    <span className="font-display text-sm font-bold text-[#141926]">{d.value}%</span>
-                  </div>
+          <div className="mt-3.5 space-y-3 text-xs">
+            {deptBars.map((d) => (
+              <div key={d.label}>
+                <div className="mb-1 flex justify-between">
+                  <span className="font-medium text-[#0f172a]">{d.label}</span>
+                  <span className="font-display font-bold text-[#0f172a]">{d.value}%</span>
                 </div>
-              );
-            })}
+                <div className="data-bar"><span style={{ width: `${d.value}%` }} /></div>
+              </div>
+            ))}
           </div>
         ) : (
-          <p className="py-8 text-center text-xs text-[#64748b]">
+          <p className="py-6 text-center text-xs text-[#64748b]">
             Students appear here once they sign in with Google.
           </p>
         )}
@@ -2727,76 +2730,69 @@ function RecruiterWorkspace({ active, setActive, session }: { active: string; se
   const poolRatio = consented > 0 ? Math.round((eligible / consented) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl animate-in space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#141926]">
-            Hiring Overview
+    <div className="mx-auto w-full min-w-0 max-w-2xl lg:max-w-4xl animate-in space-y-4 pb-6">
+      <div className="flex items-center justify-between gap-4 px-1 pt-1">
+        <div className="min-w-0">
+          <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-white">
+            Hiring
           </h2>
-          <p className="mt-1 text-xs text-[#64748b]">
+          <p className="mt-0.5 truncate text-sm text-white/75">
             {session.organization || overview?.companyName || "Recruiter Intelligence"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setActive("candidates")}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#141926] px-4 py-2 text-xs font-semibold text-white dark:bg-[#e3e7fb] dark:text-[#141926]"
-        >
-          <span>Approved Talent</span>
-          <span className="rounded-full bg-[#d2f4e8] px-1.5 py-0.5 text-[10px] font-bold text-[#141926]">{consented}</span>
-        </button>
+        <AtmosProgressRing percent={poolRatio} label="Pool fit" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <section className="pastel-lavender min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Eligible Candidates</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{eligible}</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#059669]">{poolRatio}% fit</span>
-          </div>
-          <PastelTriBarChart values={[poolRatio, eligible * 20, 62, consented * 18, 70]} />
-        </section>
-
-        <section className="pastel-sky min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Open Roles</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{openRoles}</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#0284c7]">Active</span>
-          </div>
-          <PastelSolidBarChart values={[openRoles * 25, 45, eligible * 15, 68, poolRatio]} />
-        </section>
-
-        <section className="pastel-pink min-w-0 overflow-hidden p-5">
-          <p className="text-xs font-semibold text-[#141926]">Shortlisted</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#141926]">+{shortlist.length}</span>
-            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#6f4e7d]">Saved</span>
-          </div>
-          <PastelDualBarChart values={[shortlist.length * 25, consented * 20, poolRatio, 54, openRoles * 20]} />
-        </section>
+      <div className="glass-strip flex items-center justify-between gap-3 px-4 py-3 text-xs">
+        <span className="font-medium text-[#0f172a] dark:text-white">College-approved pool</span>
+        <span className="font-display font-bold text-[#0f172a] dark:text-white">
+          {eligible} eligible · {openRoles} roles
+        </span>
       </div>
 
-      <section className="bento-card min-w-0 overflow-hidden p-5">
-        <div className="flex items-center justify-between gap-2 pb-3">
-          <h3 className="font-display text-base font-bold text-[#141926]">Hiring Pipeline</h3>
-          <button type="button" onClick={() => setActive("jobs")} className="text-xs font-semibold text-[#141926] hover:underline">
-            Manage Roles ↗
+      <section className="atmos-hero-card p-6 sm:p-8">
+        <span className="text-xs font-medium text-[#64748b]">Talent focus</span>
+        <h3 className="font-display mt-4 text-[1.75rem] sm:text-3xl font-medium leading-[1.15] text-[#0f172a]">
+          {eligible > 0 ? `${eligible} Verified Candidate${eligible === 1 ? "" : "s"} Ready` : "Discover College-Approved Talent"}
+        </h3>
+        <p className="mt-2.5 text-sm text-[#475569]">
+          Showing strictly college-approved students with explicit recruiter sharing consent.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={() => setActive("candidates")}
+            className="hero-cta-pill inline-flex items-center gap-2 px-6 py-3 text-sm font-medium"
+          >
+            <Play size={11} className="fill-current" /> Browse Candidates
+          </button>
+          <button
+            type="button"
+            onClick={() => setActive("jobs")}
+            className="rounded-full bg-white/90 border border-[#e2e8f0] px-5 py-3 text-sm font-medium text-[#0f172a]"
+          >
+            Post Role
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {[
-            { label: "Consented", val: consented, cls: "pastel-lavender" },
-            { label: "Eligible", val: eligible, cls: "pastel-sky" },
-            { label: "Open Roles", val: openRoles, cls: "pastel-pink" },
-            { label: "Shortlisted", val: shortlist.length, cls: "pastel-mint" },
-          ].map((c) => (
-            <div key={c.label} className={`${c.cls} p-4 text-center`}>
-              <p className="font-display text-2xl font-bold text-[#141926]">{c.val}</p>
-              <p className="text-[11px] font-medium text-[#475569]">{c.label}</p>
-            </div>
-          ))}
-        </div>
       </section>
+
+      <div className="pt-1">
+        <ThisWeekStrip />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { label: "Consented", val: consented },
+          { label: "Eligible", val: eligible },
+          { label: "Open Roles", val: openRoles },
+          { label: "Shortlisted", val: shortlist.length },
+        ].map((c) => (
+          <div key={c.label} className="glass-card p-4 text-center">
+            <p className="font-display text-2xl font-bold text-[#0f172a]">{c.val}</p>
+            <p className="text-[11px] text-[#64748b]">{c.label}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -106,22 +106,22 @@ export default function ProfileDataVerification() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#f5f6f8] flex items-center justify-center px-4 py-12">
-        <div className="bento-card w-full max-w-md p-7 text-center animate-in">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#0c0e11] text-[#ebff85]">
+      <div className="atmos-bg min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="atmos-hero-card w-full max-w-md p-7 text-center animate-in text-[#0f172a]">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#0a0a0c] text-white">
             <ShieldCheck size={22} />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#111315]">
+          <h1 className="font-display text-2xl font-medium text-[#0f172a]">
             Sign in required
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-[#667085]">
+          <p className="mt-2 text-xs leading-relaxed text-[#475569]">
             Continue with your Google account to access your Profile Data & Verification Matrix.
           </p>
           <div className="mt-6 space-y-2.5">
-            <GoogleSignInButton label="Continue with Google" fullWidth className="py-2.5" />
+            <GoogleSignInButton label="Continue with Google" fullWidth className="!bg-[#0a0a0c] !text-white !border-[#0a0a0c] py-3" />
             <Link
               href="/"
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#e6e9ef] bg-[#f5f6f8] py-2.5 text-xs font-semibold text-[#344054]"
+              className="inline-flex w-full items-center justify-center rounded-full bg-white/80 py-2.5 text-xs font-semibold text-[#0f172a]"
             >
               Back to Home
             </Link>
@@ -136,19 +136,19 @@ export default function ProfileDataVerification() {
   const accounts = matrixQuery.data?.connectedAccounts;
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#f5f6f8] flex flex-col">
-      {/* Compact Native App Header */}
-      <header className="px-4 sm:px-6 pt-3.5 pb-2 sticky top-0 z-30 bg-[#f5f6f8]/95">
-        <div className="max-w-7xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link href="/student" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0c0e11] text-white">
+    <div className="atmos-bg min-h-screen w-full max-w-full overflow-x-clip flex flex-col">
+      {/* Compact Atmospheric Header */}
+      <header className="px-4 sm:px-6 pt-4 pb-2 sticky top-0 z-30">
+        <div className="max-w-5xl mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/student" className="glass-icon-btn grid h-10 w-10 shrink-0 place-items-center">
               <ChevronLeft size={17} />
             </Link>
             <div className="min-w-0">
-              <h1 className="truncate font-display text-sm sm:text-base font-bold text-[#111315]">
+              <h1 className="truncate font-display text-base font-medium text-white">
                 Verification Matrix
               </h1>
-              <p className="truncate text-[11px] text-[#667085]">
+              <p className="truncate text-[11px] text-white/75">
                 Cross-source consistency check
               </p>
             </div>
