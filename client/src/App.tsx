@@ -11,7 +11,21 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import ProfileDataVerification from "@/pages/ProfileDataVerification";
 import AppLoginHub from "@/components/AppLoginHub";
 import GoogleAppAuth from "@/pages/GoogleAppAuth";
-import { parseGoogleCredential, storeGoogleSession } from "@/lib/googleAuth";
+import {
+  consumeGoogleCredentialFromUrl,
+  parseGoogleCredential,
+  storeGoogleSession,
+} from "@/lib/googleAuth";
+
+function StudentRoute() {
+  return <Platform role="student" />;
+}
+function CollegeRoute() {
+  return <Platform role="college" />;
+}
+function RecruiterRoute() {
+  return <Platform role="recruiter" />;
+}
 
 function Router() {
   return (
@@ -24,9 +38,9 @@ function Router() {
       <Route path="/register/:rest*">{() => <Redirect to="/" />}</Route>
       <Route path="/auth/:rest*">{() => <Redirect to="/" />}</Route>
       <Route path="/student/profile-data" component={ProfileDataVerification} />
-      <Route path="/student" component={() => <Platform role="student" />} />
-      <Route path="/college" component={() => <Platform role="college" />} />
-      <Route path="/recruiter" component={() => <Platform role="recruiter" />} />
+      <Route path="/student" component={StudentRoute} />
+      <Route path="/college" component={CollegeRoute} />
+      <Route path="/recruiter" component={RecruiterRoute} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -37,26 +51,41 @@ function GoogleCredentialListener() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const consumeHash = () => {
-      if (typeof window === "undefined") return;
-      const hash = window.location.hash || "";
-      if (!hash.startsWith("#google_credential=")) return;
+    const handleToken = (rawToken: string): boolean => {
       try {
-        const raw = decodeURIComponent(hash.slice("#google_credential=".length));
-        const user = parseGoogleCredential(raw);
-        storeGoogleSession(user, raw);
+        const user = parseGoogleCredential(rawToken);
+        storeGoogleSession(user, rawToken);
         toast.success(`Signed in as ${user.fullName}`);
         window.history.replaceState(null, "", "/student");
         setLocation("/student");
-      } catch {
-        toast.error("Google sign-in token could not be verified.");
-        window.history.replaceState(null, "", window.location.pathname);
+        return true;
+      } catch (err: any) {
+        toast.error(err?.message || "Google sign-in token could not be verified.");
+        return false;
       }
+    };
+
+    const consumeHash = () => {
+      const user = consumeGoogleCredentialFromUrl();
+      if (user) {
+        toast.success(`Signed in as ${user.fullName}`);
+        setLocation("/student");
+      }
+    };
+
+    // Expose direct JS bridge for Android Credential Manager (zero reload handoff)
+    (window as any).__careerosNativeGoogleLogin = (idToken: string) => {
+      return handleToken(String(idToken || "")) ? "ok" : "error";
     };
 
     consumeHash();
     window.addEventListener("hashchange", consumeHash);
-    return () => window.removeEventListener("hashchange", consumeHash);
+    return () => {
+      window.removeEventListener("hashchange", consumeHash);
+      if ((window as any).__careerosNativeGoogleLogin) {
+        delete (window as any).__careerosNativeGoogleLogin;
+      }
+    };
   }, [setLocation]);
 
   return null;

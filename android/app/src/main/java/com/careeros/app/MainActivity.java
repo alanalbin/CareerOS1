@@ -38,6 +38,8 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 
+import org.json.JSONObject;
+
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
@@ -191,9 +193,16 @@ public class MainActivity extends Activity {
                                 runOnUiThread(() -> {
                                     hasMainFrameError = false;
                                     errorOverlay.setVisibility(View.GONE);
-                                    webView.loadUrl(
-                                            "https://" + APP_HOST + "/student#google_credential=" + Uri.encode(idToken)
-                                    );
+                                    String js = "window.__careerosNativeGoogleLogin ? window.__careerosNativeGoogleLogin("
+                                            + JSONObject.quote(idToken)
+                                            + ") : 'missing'";
+                                    webView.evaluateJavascript(js, result -> {
+                                        if (result == null || !result.contains("ok")) {
+                                            webView.loadUrl(
+                                                    "https://" + APP_HOST + "/student#google_credential=" + Uri.encode(idToken)
+                                            );
+                                        }
+                                    });
                                 });
                             } else {
                                 runOnUiThread(() ->

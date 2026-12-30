@@ -19,10 +19,13 @@ export function useAuth(_options?: UseAuthOptions) {
 
   useEffect(() => {
     const sync = () => setUser(getStoredGoogleUser());
+    sync();
     window.addEventListener("careeros:auth-change", sync);
+    window.addEventListener("hashchange", sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener("careeros:auth-change", sync);
+      window.removeEventListener("hashchange", sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

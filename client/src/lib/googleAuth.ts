@@ -75,7 +75,8 @@ export function loadGoogleIdentityScript(): Promise<void> {
 }
 
 function decodeJwtPayload(jwt: string): Record<string, any> {
-  const parts = jwt.split(".");
+  const clean = jwt.trim();
+  const parts = clean.split(".");
   if (parts.length !== 3) {
     throw new Error("Invalid Google credential token.");
   }
@@ -85,6 +86,67 @@ function decodeJwtPayload(jwt: string): Record<string, any> {
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   const json = new TextDecoder().decode(bytes);
   return JSON.parse(json);
+}
+
+function safeDecodeToken(raw: string): string {
+  let token = raw.trim();
+  // Strip any extra hash/query params if present
+  const ampIdx = token.indexOf("&");
+  if (ampIdx > 0 && !token.includes(".")) {
+    token = token.slice(0, ampIdx);
+  } else if (ampIdx > 0) {
+    token = token.slice(0, ampIdx);
+  }
+  for (let i = 0; i < 2; i++) {
+    if (token.includes("%")) {
+      try {
+        token = decodeURIComponent(token);
+      } catch {
+        break;
+      }
+    }
+  }
+  return token;
+}
+
+export function consumeGoogleCredentialFromUrl(): GoogleUser | null {
+  if (typeof window === "undefined") return null;
+  const hash = window.location.hash || "";
+  const search = window.location.search || "";
+
+  let rawToken: string | null = null;
+  let fromHash = false;
+
+  if (hash.includes("google_credential=")) {
+    const start = hash.indexOf("google_credential=") + "google_credential=".length;
+    rawToken = hash.slice(start);
+    fromHash = true;
+  } else if (search.includes("google_credential=")) {
+    const params = new URLSearchParams(search);
+    rawToken = params.get("google_credential");
+  }
+
+  if (!rawToken) return null;
+
+  try {
+    const token = safeDecodeToken(rawToken);
+    const user = parseGoogleCredential(token);
+    storeGoogleSession(user, token);
+    if (fromHash) {
+      window.history.replaceState(null, "", "/student");
+    } else {
+      const next = new URLSearchParams(search);
+      next.delete("google_credential");
+      const qs = next.toString();
+      window.history.replaceState(null, "", `/student${qs ? `?${qs}` : ""}`);
+    }
+    return user;
+  } catch {
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch {}
+    return null;
+  }
 }
 
 export function parseGoogleCredential(credential: string): GoogleUser {
@@ -111,6 +173,10 @@ export function parseGoogleCredential(credential: string): GoogleUser {
 
 export function getStoredGoogleUser(): GoogleUser | null {
   if (typeof window === "undefined") return null;
+  // Synchronously ingest any #google_credential= or ?google_credential= before first React paint
+  const fromUrl = consumeGoogleCredentialFromUrl();
+  if (fromUrl) return fromUrl;
+
   try {
     const raw = localStorage.getItem(GOOGLE_USER_KEY);
     if (!raw) return null;
@@ -127,6 +193,8 @@ export function storeGoogleSession(user: GoogleUser, credential: string): void {
   try {
     localStorage.setItem(GOOGLE_USER_KEY, JSON.stringify(user));
     localStorage.setItem(GOOGLE_TOKEN_KEY, credential);
+  } catch {}
+  try {
     // Register student in the shared College/Recruiter registry (starts as PENDING college approval)
     upsertRegisteredStudent({
       id: user.id,
@@ -145,6 +213,8 @@ export function storeGoogleSession(user: GoogleUser, credential: string): void {
       totalEvidence: 0,
       recruiterVisibility: "CONSENTED",
     });
+  } catch {}
+  try {
     window.dispatchEvent(new Event("careeros:auth-change"));
   } catch {}
 }
