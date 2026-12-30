@@ -13,11 +13,11 @@ export default function AppLoginHub() {
   const recruiterSignedIn = Boolean(getOrgSession("RECRUITER"));
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#ededee] text-[#18191b] flex flex-col px-4 py-5 sm:px-6 sm:py-7">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#eef1f7] text-[#141926] flex flex-col px-4 py-5 sm:px-6 sm:py-7">
       {/* Minimal Native App Bar */}
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#18191b] px-3.5 py-1.5 text-[11px] font-semibold text-white">
-          <span className="h-2 w-2 rounded-full bg-[#dcf86f]" />
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#141926] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+          <span className="h-2 w-2 rounded-full bg-[#d7eafa]" />
           <span>Career OS</span>
         </div>
         <ThemeToggle className="h-9 w-9 rounded-full" />
@@ -30,30 +30,30 @@ export default function AppLoginHub() {
           <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#0c0e11] p-2.5 shadow-md" style={{ ["--logo-mark" as any]: "#ffffff", ["--logo-accent" as any]: "#ebff85" }}>
             <BrandLogo className="h-8 w-auto" />
           </div>
-          <h1 className="font-display text-[2rem] leading-[1.12] tracking-[-0.03em] text-[#111315]">
+          <h1 className="font-display text-[2rem] leading-[1.12] tracking-[-0.03em] text-[#141926]">
             <span className="font-semibold">Powering Your</span>
             <br />
-            <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475467]">
+            <span className="mt-1 inline-flex flex-wrap items-center gap-2 font-light text-[#475569]">
               <span>career</span>
-              <span className="lime-pill inline-flex items-center gap-1 rounded-full bg-[#ebff85] px-3 py-0.5 text-lg font-semibold text-[#111315]">
+              <span className="pastel-pink inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-lg font-semibold text-[#141926]">
                 <Sparkles size={14} /> Readiness
               </span>
             </span>
           </h1>
-          <p className="mt-2 text-xs text-[#667085]">
+          <p className="mt-2 text-xs text-[#64748b]">
             Choose your workspace to sign in and continue.
           </p>
         </div>
 
-        {/* Student Card — Soft Lavender Signature Highlight */}
-        <div className="bento-card-lavender p-5">
+        {/* Student Card — Soft Pastel Lavender Highlight */}
+        <div className="pastel-lavender p-5">
           <div className="flex items-center gap-3 mb-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#18191b] text-[#dcf86f]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#141926] text-white">
               <GraduationCap size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-base font-bold text-[#18191b]">Student Portal</h2>
-              <p className="truncate text-[11px] text-[#18191b]/75">
+              <h2 className="font-display text-base font-bold text-[#141926]">Student Portal</h2>
+              <p className="truncate text-[11px] text-[#475569]">
                 {isAuthenticated && user
                   ? `Signed in as ${user.fullName}`
                   : "Google sign-in · GitHub & LinkedIn"}
@@ -63,7 +63,7 @@ export default function AppLoginHub() {
           {isAuthenticated && user ? (
             <Link
               href="/student"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#18191b] py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#141926] py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
             >
               <span>Open Workspace</span>
               <ArrowRight size={14} />
@@ -78,38 +78,38 @@ export default function AppLoginHub() {
           )}
         </div>
 
-        {/* College & Recruiter — Clean 2-Row Bento Cards */}
+        {/* College & Recruiter — Pastel Sky & Mint Bento Cards */}
         <div className="grid grid-cols-1 gap-3">
           <Link
             href="/college"
-            className="bento-card flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
+            className="pastel-sky flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#141926] text-white">
               <Building2 size={19} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-sm font-bold text-[#111315]">College Portal</h2>
-              <p className="truncate text-[11px] text-[#667085]">
+              <h2 className="font-display text-sm font-bold text-[#141926]">College Portal</h2>
+              <p className="truncate text-[11px] text-[#475569]">
                 {collegeSignedIn ? "Signed in · Manage approvals" : "Email & password · Approve students"}
               </p>
             </div>
-            <ArrowUpRight size={17} className="shrink-0 text-[#98a2b3]" />
+            <ArrowUpRight size={17} className="shrink-0 text-[#475569]" />
           </Link>
 
           <Link
             href="/recruiter"
-            className="bento-card flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
+            className="pastel-mint flex items-center gap-3.5 p-4 transition hover:-translate-y-0.5"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#f5f6f8] text-[#111315]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#141926] text-white">
               <BriefcaseBusiness size={19} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-sm font-bold text-[#111315]">Recruiter Portal</h2>
-              <p className="truncate text-[11px] text-[#667085]">
+              <h2 className="font-display text-sm font-bold text-[#141926]">Recruiter Portal</h2>
+              <p className="truncate text-[11px] text-[#475569]">
                 {recruiterSignedIn ? "Signed in · View approved talent" : "Email & password · Hire talent"}
               </p>
             </div>
-            <ArrowUpRight size={17} className="shrink-0 text-[#98a2b3]" />
+            <ArrowUpRight size={17} className="shrink-0 text-[#475569]" />
           </Link>
         </div>
 

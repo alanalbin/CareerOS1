@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#dcf86f</color>
-    <color name="brand_dark">#111214</color>
-    <color name="brand_bg">#111214</color>
-    <color name="brand_surface">#1b1c20</color>
-    <color name="brand_text">#f4f4f6</color>
-    <color name="brand_muted">#a1a1aa</color>
-    <color name="brand_border">#2a2b31</color>
-    <color name="brand_nav_pill">#dcf86f</color>
-    <color name="brand_nav_active">#18191b</color>
+    <color name="brand_primary">#e3e7fb</color>
+    <color name="brand_dark">#11141c</color>
+    <color name="brand_bg">#11141c</color>
+    <color name="brand_surface">#191e2b</color>
+    <color name="brand_text">#f1f5f9</color>
+    <color name="brand_muted">#94a3b8</color>
+    <color name="brand_border">#283044</color>
+    <color name="brand_nav_pill">#e3e7fb</color>
+    <color name="brand_nav_active">#141926</color>
 </resources>

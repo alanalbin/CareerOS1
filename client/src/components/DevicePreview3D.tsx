@@ -96,29 +96,25 @@ export default function DevicePreview3D({ className = "" }: DevicePreview3DProps
 
         {/* 3D Content Grid */}
         <div className="grid grid-cols-1 gap-0 md:grid-cols-[.9fr_1.1fr]">
-          {/* Left: Score Card (Soft Lavender + Acid-Lime bubble accent) */}
-          <div className="bento-card-lavender rounded-none border-b border-[#eceef2] p-6 md:border-b-0 md:border-r text-[#18191b]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#18191b]/70">Readiness Index</p>
-            <div className="mt-4 flex items-start gap-2">
-              <div className="font-display text-6xl font-bold tracking-tight text-[#18191b]">
-                82<span className="text-2xl">%</span>
+          {/* Left: Score Card (Pastel Lavender + Textured Navy Bars) */}
+          <div className="pastel-lavender rounded-none border-b border-[#d5dbf6] p-6 md:border-b-0 md:border-r text-[#141926]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#4b5575]">Readiness Index</p>
+            <div className="mt-3 flex items-center gap-2">
+              <div className="font-display text-5xl font-bold tracking-tight text-[#141926]">
+                +82%
               </div>
-              <span className="flux-badge-lime px-2.5 py-0.5 text-[10px]">
-                +10%
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#059669]">
+                ↗ Live
               </span>
             </div>
-            <div className="relative mt-5 h-24 w-full">
-              <div className="absolute left-0 top-1 grid h-16 w-16 place-items-center rounded-full bg-[#18191b] text-xs font-bold text-white">
-                Tech
-              </div>
-              <div className="absolute left-12 top-5 grid h-14 w-14 place-items-center rounded-full bg-[#dcf86f] text-[11px] font-bold text-[#18191b] ring-2 ring-[#c3bdf9]">
-                Evid.
-              </div>
-            </div>
-            <div className="mt-2">
-              <span className="text-[11px] font-semibold text-[#18191b] bg-black/10 px-2.5 py-1 rounded-full">
-                High Employability Tier
-              </span>
+            <div className="mt-5 grid h-24 grid-cols-5 items-end gap-2">
+              {[72, 60, 84, 68, 92].map((val, i) => (
+                <div key={i} className="flex h-full flex-col justify-end gap-1">
+                  <div className="bar-stipple-lavender w-full rounded-t-md" style={{ height: `${Math.round(val * 0.28)}%` }} />
+                  <div className="bar-hatch-lavender w-full rounded-[4px]" style={{ height: `${Math.round(val * 0.28)}%` }} />
+                  <div className="bar-grad-navy w-full rounded-md" style={{ height: `${Math.round(val * 0.34)}%` }} />
+                </div>
+              ))}
             </div>
           </div>
 
