@@ -820,6 +820,7 @@ function StudentWorkspace({ active, setActive }: { active: string; setActive: (t
 
   const firstName = profile?.name ? profile.name.split(" ")[0] : null;
   const profileCompletion = profile?.profileCompletion ?? 0;
+  const placementReadiness = profile?.placementReadiness ?? 0;
   const techScore = data?.assessment?.technicalScore ?? 0;
   const evidScore = data?.assessment?.evidenceStrengthScore ?? 0;
   const impactScore = data?.assessment?.problemSolvingScore ?? 0;
