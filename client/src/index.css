@@ -39,9 +39,9 @@
   --logo-sub: #64748b;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
-body { margin: 0; max-width: 100%; overflow-x: clip; background: var(--background); color: var(--foreground); font-family: 'DM Sans', sans-serif; overscroll-behavior-x: none; }
+body { margin: 0; max-width: 100%; overflow-x: clip; background: var(--background); color: var(--foreground); font-family: 'DM Sans', sans-serif; overscroll-behavior-x: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 #root { max-width: 100%; overflow-x: clip; }
 img, video, canvas { max-width: 100%; }
 button, a, input, textarea, select { font: inherit; }

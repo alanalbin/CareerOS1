@@ -59,7 +59,10 @@ export default function Home() {
   const isAppMode =
     typeof window !== "undefined" &&
     (new URLSearchParams(window.location.search).get("mode") === "app" ||
-      navigator.userAgent.includes("CareerOSApp"));
+      navigator.userAgent.includes("CareerOSApp") ||
+      navigator.userAgent.includes("CareerOSiOS") ||
+      (window.navigator as any).standalone === true ||
+      window.matchMedia?.("(display-mode: standalone)").matches);
 
   if (isAppMode) {
     return <AppLoginHub />;
